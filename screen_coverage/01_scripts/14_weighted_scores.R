@@ -8,7 +8,8 @@
 # numbers every tuning run is compared with. Each screen's frames are averaged with the curve's weights, then screens
 # are averaged; 95% intervals resample whole games.
 #
-# Writes screen_coverage/03_outputs/weighted_scores/: scores.csv, scores_by_game.csv, paired_gain.csv, curves.png.
+# Writes screen_coverage/03_outputs/weighted_scores/: scores.csv, scores_by_game.csv, paired_gain.csv, curves.png, and
+# paired_gain_vs_previous.csv against the live model it replaced.
 ## ═════════════════════════════════════════════════════════════════════════════
 
 source_root <- function() {
@@ -61,6 +62,9 @@ for (g in unique(X$game_id)) {
   mix[rows, ] <- matrix(share, length(rows), length(calls), byrow = TRUE)
 }
 models <- list(transformer = TF$prob, logistic = L$prob[[LOGISTIC]], league_mix = mix)
+# The live model it replaced (2026-11-19 to 2026-11-28), once its snapshot exists (43_promote_pairs.R).
+prev_dir <- do.call(file.path, c(list(root), SEQ_SWITCH_DIR))
+if (dir.exists(prev_dir)) models$previous_live <- load_seqheads(root, prev_dir)$prob
 
 
 
@@ -109,6 +113,16 @@ paired <- gain[, c(.(gain = sum(sum) / sum(n)), setNames(boot_ci(.SD), c("lo", "
 fwrite(paired[, .(curve, score, gain = round(gain, 4), lo = round(lo, 4), hi = round(hi, 4))],
        file.path(out_dir, "paired_gain.csv"))
 print(paired, digits = 3)
+
+# The same paired gain of the live transformer over the model it replaced (positive = live better).
+if (!is.null(models$previous_live)) {
+  gp <- dcast(long[model %in% c("transformer", "previous_live")], curve + score + idx + game_id ~ model, value.var = "loss")
+  gp <- gp[, .(sum = sum(previous_live - transformer), n = .N, better = sum(previous_live > transformer)), by = .(curve, score, game_id)]
+  pp <- gp[, c(.(gain = sum(sum) / sum(n), games_better = sum(sum > 0)), setNames(boot_ci(.SD), c("lo", "hi"))), by = .(curve, score)]
+  fwrite(pp[, .(curve, score, gain = round(gain, 4), lo = round(lo, 4), hi = round(hi, 4), games_better)],
+         file.path(out_dir, "paired_gain_vs_previous.csv"))
+  print(pp, digits = 3)
+}
 
 
 

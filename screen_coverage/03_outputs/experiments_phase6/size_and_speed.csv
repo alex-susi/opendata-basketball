@@ -1,0 +1,5 @@
+model,weights,seconds_per_2000_rows
+matched baseline,45347,0.107
+B4,45412,0.111
+B2,45795,0.105
+B5,45347,0.262

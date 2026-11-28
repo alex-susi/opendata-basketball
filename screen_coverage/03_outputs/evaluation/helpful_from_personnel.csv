@@ -1,0 +1,17 @@
+model,big_in_screen,with_time,before_15ft,approach_unknown
+live,TRUE,681,145,0
+matched,TRUE,704,154,0
+matched_s5_8,TRUE,720,153,0
+b4,TRUE,709,150,1
+b2,TRUE,758,141,1
+b5,TRUE,681,151,0
+live,FALSE,61,4,1
+logistic,FALSE,45,4,0
+matched,FALSE,68,3,1
+matched_s5_8,FALSE,74,5,1
+b4,FALSE,70,5,1
+b2,FALSE,105,6,1
+b5,FALSE,75,5,1
+logistic,TRUE,506,95,0
+so_far,TRUE,58,41,0
+so_far,FALSE,2,2,0

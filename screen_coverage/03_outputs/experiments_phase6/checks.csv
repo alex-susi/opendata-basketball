@@ -1,0 +1,17 @@
+experiment,check,value,pass
+B2,distance and closing speed match raw coordinates (40 frames),3.5527136788005e-14,TRUE
+B2,"closing speed +5 ft/s toward, -5 ft/s away",0,TRUE
+B2,"stacked, still players give finite zeros",1,TRUE
+B2,missing pairs are zero with ok = 0,0,TRUE
+B2,rows other than the two defenders are zero,0,TRUE
+B2,channels up to a frame ignore every later frame,0,TRUE
+B4,copied weights give the one-show probabilities,0,TRUE
+B4,five probabilities sum to 1,1.04308128356934e-07,TRUE
+B4,a new network starts with show | over = show | under,0,TRUE
+B4,gradient on show | over (row norm),0.576030406835157,TRUE
+B4,gradient on show | under (row norm),0.0939015693832316,TRUE
+B5,"weights, space first minus time first",0,TRUE
+B5,reordering the other attackers changes nothing (time_first),1.78813934326172e-07,TRUE
+B5,reordering the other attackers changes nothing (space_first),5.96046447753906e-08,TRUE
+B5,the oldest history step reaches the output,0.00394827127456665,TRUE
+B2,forward pass is finite with the pair channels,0,TRUE

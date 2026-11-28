@@ -8,8 +8,10 @@
 //     the fact. Shown (Full review, the site's mode since 2026-11-24; the card itself reads "TBD" until the pick
 //     frame) except during the blind play review. Predict mode (hidden until revealed) stays for the tests
 //   - the screen being read: picked by the user (pinned) or, when nothing is pinned, the earliest screen whose
-//     −2 s to +1 s window holds the frame. Earliest-first keeps one screen's read until its window ends instead of
-//     jumping to a re-screen half-way; Phase 4 replaces this provisional rule with the reviewed episode rules.
+//     forecast is still running at the frame (from −2 s to its stop or +1.5 s, whichever comes first), else the
+//     latest whose −2 s to +1.5 s window holds the frame. Earliest-first keeps one screen's read until its
+//     episode stops (the handler's pass, the next screen, a dead ball, the end of the chance) instead of jumping to
+//     a re-screen half-way, and a stopped screen gives way to the next one (Phase 4 episode rules, Phase 7).
 //
 // Hiding is done at the source: guardRecordedCoverage() turns each pick's covUse / covScr into getters that answer
 // undefined while the screen is hidden, so the court's screen tags, the trace panel's hover cards and the season
@@ -21,8 +23,8 @@ import type { AnnScreen, Play } from "./types";
 // the card on 2026-11-24 (owner's request). The card is the Classic one, and its Actual column reads "TBD" until the
 // pick frame (CoveragePanel.svelte). Predict mode stays here for the tests.
 export type CoverageMode = "predict" | "full";
-/** Prediction window around each pick frame, in frames (matches coverage_frames.json offsets: −2 s to +1 s). */
-export const WINDOW: [number, number] = [-50, 25];
+/** Prediction window around each pick frame, in frames (matches coverage_frames.json offsets: −2 s to +1.5 s). */
+export const WINDOW: [number, number] = [-50, 38];
 
 export const covView = $state({
   /** Predict: recorded coverages hidden until revealed. Full review: shown throughout. */
@@ -37,7 +39,14 @@ export const covView = $state({
   pause: -1,
   /** A jump requested before its possession has loaded (App.svelte applies it once the play is in). */
   pendingJump: null as { poss: string; frame: number } | null,
+  /** Each screen's stop, frames from its pick frame ("<possession>:<pick frame>", coverage_frames.json). */
+  stops: {} as Record<string, number>,
 });
+
+/** Note each screen's stop once the coverage file has loaded (CoveragePanel.svelte). */
+export function setStops(stops: Record<string, number>): void {
+  covView.stops = stops;
+}
 
 export function setMode(mode: CoverageMode): void {
   covView.mode = mode;
@@ -87,13 +96,15 @@ export interface Selection {
   pinned: boolean;
   /** Seconds from its pick frame to the current frame. */
   t: number;
-  /** Inside its −2 s to +1 s window. */
+  /** Inside its −2 s to +1.5 s window. */
   inWindow: boolean;
   /** Another pick whose window also holds this frame (a re-screen the read is not following). */
   other: AnnScreen | null;
 }
 
 const inWin = (frame: number, f: number) => frame - f >= WINDOW[0] && frame - f <= WINDOW[1];
+/** Inside the window and before the screen's stop. */
+const running = (poss: string, frame: number, f: number) => inWin(frame, f) && frame - f < (covView.stops[screenKey(poss, f)] ?? Infinity);
 
 /** The screen the coverage read follows at a frame, or null when nothing is pinned and no window holds the frame. */
 export function selectedScreen(play: Play | null, frame: number): Selection | null {
@@ -102,7 +113,8 @@ export function selectedScreen(play: Play | null, frame: number): Selection | nu
   const pin = covView.pinned[play.id];
   let index = pin != null ? list.findIndex((s) => s.f === pin) : -1;
   const pinned = index >= 0;
-  if (!pinned) index = list.findIndex((s) => inWin(frame, s.f));
+  if (!pinned) index = list.findIndex((s) => running(play.id, frame, s.f));
+  for (let i = list.length - 1; index < 0 && i >= 0; i--) if (inWin(frame, list[i].f)) index = i;
   if (index < 0) return null;
   const pick = list[index];
   const other = list.find((s) => s !== pick && inWin(frame, s.f)) ?? null;

@@ -29,6 +29,62 @@ The play review replaces these with measured intervals.
 - The earliest-window rule keeps one screen's read through a re-screen until its window ends. The panel names the other screen and offers to switch to it
 - Probabilities are the exported whole percents. A higher-precision export belongs to the Phase 7 export contract
 
+## Evaluation decisions
+
+Set by the owner on 2026-11-27, before Phase 5 and before any model was scored on them.
+
+- **Primary score** · the main curve (`R/window_weights.R`, set 2026-11-15 from tracking and event timing). Weight builds from −1.8 s, is full from −0.9 s to +0.24 s and is gone by +0.5 s
+  - The Pass 1 review agrees with it. The forecast helped from about −0.3 s and the handler's decision closed at a median +0.54 s
+  - Two secondary scores are always reported next to it. An even weight from −1 s to the pick marker, and an even weight from −0.3 s to +0.54 s (the review's useful stretch)
+  - Every comparison uses the same pick markers, windows and rows. Phase 4 showed a 0.08 s marker shift moves the score by about 0.025
+- **Forecast helpful from** · worked out the same way for every screen
+  - The first frame where the recorded coverage is the card's clear favorite and stays the clear favorite until the handler's decision closes
+  - Clear favorite is the card's display rule (45% and a 10-point lead now, the value Phase 5 sets on validation games)
+  - The decision closes at the reviewer's "Decision open until" stamp on reviewed plays and at +0.5 s on the rest
+  - A screen whose forecast never gets there has no helpful-from time
+  - Leans that come from who is in the screen count. A switch favored early because no big is in the screen is still a forecast a coach could use
+  - Phase 5 also reports how many helpful-from times come before the handler and screener are within 15 ft, split by whether a big is in the screen, so leans from personnel stay visible
+  - The owner's Pass 1 stamps (28 plays) check the rule. That check waits until Pass 2 is done
+
+## Evaluation policy
+
+Frozen 2026-11-27, before any model was scored on the episode rows. Used by `40_evaluate_horizons.R` for the live model, the logistic baseline and every Phase 6 candidate.
+
+- **Rows** · the eligible rows of episode rules version 2 (`R/episode_eligibility.R`). −2 s to +1.5 s, all 1,496 five-coverage screens, each row a pick id and a frame
+  - Each screen's frames are averaged first (with the score's weights over its eligible rows), then screens count equally
+  - A screen with no eligible row inside a score's window is left out of that score and counted
+  - The old cohort (1,463 screens, −2 s to +1 s) keeps its main, narrow and flat scores for reproducing past results
+- **Scores** · lower is better
+  - Primary · joint log loss on the main curve
+  - Secondary · joint log loss even from −1 s to just before the pick marker, and even from −0.28 s to +0.52 s (frames −7 to +13)
+  - Each defender's log loss (over, under or switch · show, drop or switch) and the switch-or-not log loss, on the main curve
+  - Brier score on the main curve
+  - References · an even split (1.609) and the defense's coverages so far tonight
+- **Horizons** · −0.8, −0.4, 0, +0.4, +0.8, +1.2 and +1.52 s
+  - Each reports screens, coverage mix, log loss and how often the top coverage is right
+  - Time-specific (every screen eligible then) and common cohort (screens eligible at every horizon from −0.8 to +0.8 s). A later horizon has fewer screens and another coverage mix, so its drop in loss is no proof the model improved
+- **Calibration** · the top coverage's stated chance against how often it was right, in 10-point bins, for −2 to −1 s, −1 s to the marker, the marker to +0.5 s and +0.5 to +1.5 s. Expected calibration error weighted by frames
+- **Uncertainty** · every model difference is paired by screen, with a 95% interval from resampling whole games (2,000 draws, seed 1) and the number of games that got worse. Frames are never treated as independent plays
+- **Clear favorite** · chosen for each game from the other nine games' held-out forecasts, so the scored game never helps choose it
+  - Candidates · leader at 35, 40, 45, 50, 55 or 60% and a lead of 0, 5, 10, 15 or 20 points
+  - Pick · among rules whose favorite is right at least 75% of the time on main-curve frames, the one that names a favorite on the most main-curve frames. Ties go to the stricter rule. If none reaches 75%, the strictest rule
+  - The card's current 45% and 10 points is reported beside it
+- **Forecast helpful from** · the rule in Evaluation decisions, using each game's chosen clear-favorite rule. The decision closes at +0.5 s, or at the screen's stop when that comes first
+  - Reports · share of screens with a helpful-from time, its median, share by −0.9 s and by the marker, by coverage
+  - Personnel · how many come before the handler and screener are within 15 ft (`37_audit_timing.R`), split by whether any of the four screen players is a big in that game's groups
+- **Switch alert** · P(switch) at or above a threshold for 0.2 s straight, firing at the end of that run, from −2 s on
+  - The threshold is chosen for each game from the other nine games' held-out forecasts, at the rule where 10% of non-switch screens get an alert by +0.5 s. A 20% point is reported too
+  - Reports · switches alerted by the marker, by +0.5 s and by +1.5 s, false alerts, the median first alert, switches never alerted
+  - The first alert is compared with the matchups table's hand-over (both sides) as a separate clock. An early alert is a forecast, not proof the defenders have exchanged
+- **Waits for Pass 2** · every diagnostic that uses the play review (the helpful-from check against the stamps and errors by reviewed pattern)
+- **What earns a Phase 6 promotion**, all of these
+  1. The primary score improves with its 95% interval entirely below 0
+  2. Better in at least 6 of the 10 games
+  3. Neither secondary score gets worse
+  4. Calibration error on the main curve rises by no more than 0.02
+  5. Switches alerted by +0.5 s at the 10% false-alert point do not drop
+  - A gain also has to be larger than what retraining the matched baseline with other random starts gives (Phase 5b)
+
 ## Usability task list
 
 A reviewer should manage each without help.

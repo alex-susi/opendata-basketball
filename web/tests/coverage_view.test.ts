@@ -1,8 +1,8 @@
 // Screen selection, recorded-coverage hiding and the forecast helpers of the Screen Coverage Read
 // (lib/coverageView.svelte.ts, lib/coverage.ts; coverage product plan Phase 3).
 import { beforeEach, describe, expect, it } from "vitest";
-import { BALL_PARTS, BIG_PARTS, favorite, partSeries, readAt, stripPolygons, traceOf, type CoverageFile } from "../src/lib/coverage";
-import { covView, guardRecordedCoverage, rawCoverage, recordedVisible, selectedScreen, setMode } from "../src/lib/coverageView.svelte";
+import { BALL_PARTS, BIG_PARTS, coverageSchemaOk, favorite, partSeries, readAt, stopFrames, stripPolygons, traceOf, type CoverageFile, type CoverageScreen } from "../src/lib/coverage";
+import { covView, guardRecordedCoverage, rawCoverage, recordedVisible, selectedScreen, setMode, setStops } from "../src/lib/coverageView.svelte";
 import type { AnnScreen, Play } from "../src/lib/types";
 
 const pick = (f: number, extra: Partial<AnnScreen> = {}): AnnScreen =>
@@ -17,6 +17,7 @@ beforeEach(() => {
   covView.pinned = {};
   covView.revealed = {};
   covView.blind = null;
+  setStops({});
   setMode("predict");
 });
 
@@ -28,7 +29,17 @@ describe("selected screen", () => {
     const mid = selectedScreen(play, 1020)!;                    // both windows hold it, the nearer tag is the second
     expect(mid.pick.f).toBe(1000);
     expect(mid.other?.f).toBe(1030);
-    expect(selectedScreen(play, 1026)?.pick.f).toBe(1030);      // the first window has ended (+1.04 s)
+    expect(selectedScreen(play, 1026)?.pick.f).toBe(1000);      // still inside the first window (+1.04 s)
+    expect(selectedScreen(play, 1039)?.pick.f).toBe(1030);      // the first window has ended (+1.56 s)
+  });
+
+  it("gives way to the next screen once the first screen's forecast has stopped", () => {
+    const play = makePlay();
+    setStops({ "possession-1:1000": 16 });                     // the handler passed at +0.64 s
+    expect(selectedScreen(play, 1015)?.pick.f).toBe(1000);
+    expect(selectedScreen(play, 1016)?.pick.f).toBe(1030);
+    setStops({ "possession-1:1000": 16, "possession-1:1030": 0 }); // both stopped · the latest one shows why
+    expect(selectedScreen(play, 1036)?.pick.f).toBe(1030);
   });
 
   it("keeps a pinned screen while scrubbing, even outside its window", () => {
@@ -71,21 +82,35 @@ describe("recorded coverage", () => {
 
 describe("forecast helpers", () => {
   const calls = ["over + show", "over + drop", "under + drop", "under + show", "switch"];
-  const series = (v: number) => Array.from({ length: 76 }, (_, i) => v + (i === 75 ? 1 : 0));
-  const file = { offsets: [-50, 25], calls, possessions: {} } as unknown as CoverageFile;
-  const screen = { id: "p", f0: 1000, h: 1, s: 2, bd: 3, sd: 4, call: "switch", p: [series(30), series(25), series(20), series(15), series(10)] };
+  const codes = ["eligible", "short_history", "players_missing", "other_possession", "after_stop"];
+  // 89 frames from −2 s to +1.52 s. The first two frames are short of history, the last nine after the stop.
+  const status = Array.from({ length: 89 }, (_, i) => (i < 2 ? 1 : i >= 80 ? 4 : 0));
+  const series = (v: number) => status.map((c, i) => (c === 0 ? v + (i === 79 ? 1 : 0) : null));
+  const file = { schema_version: 2, fps: 25, offsets: [-50, 38], calls, status_codes: codes, possessions: {} } as unknown as CoverageFile;
+  const screen: CoverageScreen = { id: "p", f0: 1000, h: 1, s: 2, bd: 3, sd: 4, recorded: { call: "switch" }, stop: { t: 1.2, kind: "handler pass" },
+    forecast: { p: [series(30), series(25), series(20), series(15), series(10)], status } };
 
-  it("reads the frame's probabilities inside the window only", () => {
+  it("reads the frame's probabilities and status inside the window only", () => {
     expect(readAt(file, screen, 949)).toBeNull();
-    expect(readAt(file, screen, 1026)).toBeNull();
-    expect(readAt(file, screen, 950)!.pct).toEqual([30, 25, 20, 15, 10]);
-    expect(readAt(file, screen, 1025)!.t).toBe(1);
+    expect(readAt(file, screen, 1039)).toBeNull();
+    expect(readAt(file, screen, 950)).toMatchObject({ status: "short_history", pct: null });
+    expect(readAt(file, screen, 952)!.pct).toEqual([30, 25, 20, 15, 10]);
+    expect(readAt(file, screen, 1030)).toMatchObject({ status: "after_stop", pct: null, t: 1.2 });
+    expect(readAt(file, screen, 1038)!.t).toBe(1.52);
   });
 
-  it("stops the trace at the current frame until revealed", () => {
-    expect(traceOf(file, screen, 960)).toHaveLength(11);
-    expect(traceOf(file, screen, null)).toHaveLength(76);
+  it("stops the trace at the current frame and leaves out frames without a forecast", () => {
+    expect(traceOf(file, screen, 960)).toHaveLength(9);
+    expect(traceOf(file, screen, null)).toHaveLength(78);
     expect(traceOf(file, screen, 940)).toHaveLength(0);
+  });
+
+  it("refuses another schema and keys each screen's stop in frames", () => {
+    expect(coverageSchemaOk(file)).toBe(true);
+    expect(coverageSchemaOk({})).toBe(false);
+    expect(coverageSchemaOk({ schema_version: 1 })).toBe(false);
+    const withScreen = { ...file, possessions: { "possession-1": [screen] } } as CoverageFile;
+    expect(stopFrames(withScreen)).toEqual({ "possession-1:1000": 30 });
   });
 
   it("sums each defender's options and stacks a strip to 100%", () => {

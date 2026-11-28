@@ -75,82 +75,82 @@ model,off,t,accuracy
 "live transformer, v1 (until 2026-11-12)",23,0.92,0.6842
 "live transformer, v1 (until 2026-11-12)",24,0.96,0.6828
 "live transformer, v1 (until 2026-11-12)",25,1,0.6828
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-50,-2,0.393
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-49,-1.96,0.3958
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-48,-1.92,0.4026
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-47,-1.88,0.4005
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-46,-1.84,0.3951
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-45,-1.8,0.4026
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-44,-1.76,0.4046
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-43,-1.72,0.4053
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-42,-1.68,0.406
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-41,-1.64,0.406
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-40,-1.6,0.4067
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-39,-1.56,0.4053
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-38,-1.52,0.4129
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-37,-1.48,0.4122
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-36,-1.44,0.417
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-35,-1.4,0.419
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-34,-1.36,0.4163
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-33,-1.32,0.417
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-32,-1.28,0.4122
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-31,-1.24,0.4245
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-30,-1.2,0.4293
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-29,-1.16,0.4347
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-28,-1.12,0.4361
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-27,-1.08,0.4395
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-26,-1.04,0.4484
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-25,-1,0.4477
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-24,-0.96,0.4518
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-23,-0.92,0.4539
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-22,-0.88,0.4539
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-21,-0.84,0.4607
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-20,-0.8,0.4614
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-19,-0.76,0.4627
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-18,-0.72,0.4675
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-17,-0.68,0.486
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-16,-0.64,0.4928
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-15,-0.6,0.5058
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-14,-0.56,0.5092
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-13,-0.52,0.5167
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-12,-0.48,0.5256
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-11,-0.44,0.5359
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-10,-0.4,0.5441
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-9,-0.36,0.5578
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-8,-0.32,0.5632
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-7,-0.28,0.5817
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-6,-0.24,0.5995
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-5,-0.2,0.6029
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-4,-0.16,0.62
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-3,-0.12,0.6336
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-2,-0.08,0.6466
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",-1,-0.04,0.6617
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",0,0,0.6705
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",1,0.04,0.6787
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",2,0.08,0.6924
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",3,0.12,0.7006
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",4,0.16,0.7075
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",5,0.2,0.7109
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",6,0.24,0.7157
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",7,0.28,0.717
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",8,0.32,0.7204
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",9,0.36,0.7218
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",10,0.4,0.7239
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",11,0.44,0.7218
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",12,0.48,0.7204
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",13,0.52,0.7163
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",14,0.56,0.7116
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",15,0.6,0.7102
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",16,0.64,0.702
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",17,0.68,0.7006
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",18,0.72,0.6986
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",19,0.76,0.6951
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",20,0.8,0.6924
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",21,0.84,0.6938
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",22,0.88,0.6842
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",23,0.92,0.6774
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",24,0.96,0.6658
-"live transformer, v2 inputs + position groups in the switch part (since 2026-11-19)",25,1,0.6569
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-50,-2,0.3917
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-49,-1.96,0.3917
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-48,-1.92,0.3964
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-47,-1.88,0.3964
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-46,-1.84,0.3971
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-45,-1.8,0.3992
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-44,-1.76,0.4019
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-43,-1.72,0.4012
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-42,-1.68,0.4053
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-41,-1.64,0.4046
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-40,-1.6,0.4074
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-39,-1.56,0.4019
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-38,-1.52,0.4026
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-37,-1.48,0.4074
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-36,-1.44,0.4087
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-35,-1.4,0.4094
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-34,-1.36,0.4094
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-33,-1.32,0.4081
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-32,-1.28,0.4101
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-31,-1.24,0.4176
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-30,-1.2,0.4258
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-29,-1.16,0.4252
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-28,-1.12,0.434
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-27,-1.08,0.4313
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-26,-1.04,0.4327
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-25,-1,0.4375
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-24,-0.96,0.4422
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-23,-0.92,0.4463
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-22,-0.88,0.4511
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-21,-0.84,0.4586
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-20,-0.8,0.4607
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-19,-0.76,0.4689
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-18,-0.72,0.4778
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-17,-0.68,0.4867
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-16,-0.64,0.4894
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-15,-0.6,0.4921
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-14,-0.56,0.5003
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-13,-0.52,0.5181
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-12,-0.48,0.5297
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-11,-0.44,0.5332
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-10,-0.4,0.5509
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-9,-0.36,0.555
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-8,-0.32,0.5666
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-7,-0.28,0.5755
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-6,-0.24,0.5878
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-5,-0.2,0.596
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-4,-0.16,0.6124
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-3,-0.12,0.6275
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-2,-0.08,0.6466
+"live transformer, pair distances on the episode rows (since 2026-11-28)",-1,-0.04,0.6576
+"live transformer, pair distances on the episode rows (since 2026-11-28)",0,0,0.6705
+"live transformer, pair distances on the episode rows (since 2026-11-28)",1,0.04,0.6849
+"live transformer, pair distances on the episode rows (since 2026-11-28)",2,0.08,0.6883
+"live transformer, pair distances on the episode rows (since 2026-11-28)",3,0.12,0.7006
+"live transformer, pair distances on the episode rows (since 2026-11-28)",4,0.16,0.717
+"live transformer, pair distances on the episode rows (since 2026-11-28)",5,0.2,0.7211
+"live transformer, pair distances on the episode rows (since 2026-11-28)",6,0.24,0.7191
+"live transformer, pair distances on the episode rows (since 2026-11-28)",7,0.28,0.7266
+"live transformer, pair distances on the episode rows (since 2026-11-28)",8,0.32,0.73
+"live transformer, pair distances on the episode rows (since 2026-11-28)",9,0.36,0.7348
+"live transformer, pair distances on the episode rows (since 2026-11-28)",10,0.4,0.7389
+"live transformer, pair distances on the episode rows (since 2026-11-28)",11,0.44,0.7526
+"live transformer, pair distances on the episode rows (since 2026-11-28)",12,0.48,0.7539
+"live transformer, pair distances on the episode rows (since 2026-11-28)",13,0.52,0.756
+"live transformer, pair distances on the episode rows (since 2026-11-28)",14,0.56,0.7614
+"live transformer, pair distances on the episode rows (since 2026-11-28)",15,0.6,0.7676
+"live transformer, pair distances on the episode rows (since 2026-11-28)",16,0.64,0.7676
+"live transformer, pair distances on the episode rows (since 2026-11-28)",17,0.68,0.769
+"live transformer, pair distances on the episode rows (since 2026-11-28)",18,0.72,0.7676
+"live transformer, pair distances on the episode rows (since 2026-11-28)",19,0.76,0.7683
+"live transformer, pair distances on the episode rows (since 2026-11-28)",20,0.8,0.7662
+"live transformer, pair distances on the episode rows (since 2026-11-28)",21,0.84,0.7635
+"live transformer, pair distances on the episode rows (since 2026-11-28)",22,0.88,0.7642
+"live transformer, pair distances on the episode rows (since 2026-11-28)",23,0.92,0.7614
+"live transformer, pair distances on the episode rows (since 2026-11-28)",24,0.96,0.7594
+"live transformer, pair distances on the episode rows (since 2026-11-28)",25,1,0.7601
 "logistic baseline, v2",-50,-2,0.3766
 "logistic baseline, v2",-49,-1.96,0.3821
 "logistic baseline, v2",-48,-1.92,0.3848

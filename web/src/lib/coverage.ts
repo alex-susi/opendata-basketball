@@ -1,32 +1,50 @@
-// Live screen-coverage probabilities for the Coverage Read card (Annotations.svelte).
+// Live screen-coverage forecasts for the Screen Coverage Read card (CoveragePanel.svelte).
 //
-// coverage_frames.json is written by screen_coverage/01_scripts/06_export_live.R (live model: the time-aware transformer with
-// two linked heads, 10_train_seq_transformer.R, unless another is exported): for every on-ball screen it scored, the
-// held-out probability of each joint call (over + show, over + drop, under + drop, under + show, switch) at every
-// frame from 2 s before the screen tag to 1 s after it. The live model (named in the file's `model`) is never told when
-// the screen comes: it reads each of the ten players' last 1.6 s, time to act, the defense's earlier calls in the game
-// and how close the handler has come to the screener; each game's screens come from the network trained without that
-// game. The card shows each frame's raw value and sums it to each
-// defender's call (the Raw / 0.08 s average switch was removed 2026-11-16). (The file's smooth_frames, 5, is no longer used.)
+// coverage_frames.json is written by screen_coverage/01_scripts/06_export_live.R in export schema 2 (coverage product
+// plan Phase 7, 2026-11-28). For every five-coverage screen it keeps three things apart:
+//   forecast   the live model's held-out probability of each joint coverage (over + show, over + drop, under + drop,
+//              under + show, switch) at every frame from 2 s before the pick frame to 1.5 s after it, null where the
+//              frame has no forecast, and each frame's status (eligible, or why not)
+//   stop       when and why the screen's forecast ends: the handler's pass, the next screen or hand-off, a dead ball
+//              or the end of the chance
+//   recorded   SkillCorner's coverage for the whole screen. Nothing in the forecast or its status reads it
+// The live model (named in the file's `model`) is never told when the screen comes. Each game's screens come from the
+// networks trained without that game. The loader refuses any other schema version, so an old file fails visibly
+// instead of being misread.
+
+export const COVERAGE_SCHEMA = 2;
+
+/** Why a frame has no forecast, in the file's status_codes order ("eligible" means it has one). */
+export type CoverageStatus = "eligible" | "short_history" | "players_missing" | "other_possession" | "after_stop";
 
 export interface CoverageScreen {
   id: string;
-  /** Screen tag frame (picks.frame). */
+  /** Pick frame (picks.frame). */
   f0: number;
   /** Ball handler, screener, the handler's defender and the screener's defender (raw game ids). */
   h: number; s: number; bd: number; sd: number;
-  /** The call SkillCorner tagged. */
-  call: string;
-  /** Whole-percent probability of each call (outer: calls, inner: frames from offsets[0] to offsets[1]). */
-  p: number[][];
+  forecast: {
+    /** Whole-percent probability of each coverage (outer: calls, inner: frames from offsets[0] to offsets[1]), null
+     * where the frame has no forecast. */
+    p: (number | null)[][];
+    /** Each frame's status, an index into the file's status_codes. */
+    status: number[];
+  };
+  /** When the forecast ends, in seconds from the pick frame, and why. Null when it runs past the window. */
+  stop: { t: number; kind: string } | null;
+  /** SkillCorner's coverage for the whole screen. */
+  recorded: { call: string };
 }
 
 export interface CoverageFile {
+  schema_version: number;
   model: string;
-  smooth_frames: number;
-  /** First and last frame offset relative to the tag, inclusive. */
+  release: string;
+  fps: number;
+  /** First and last frame offset relative to the pick frame, inclusive. */
   offsets: [number, number];
   calls: string[];
+  status_codes: CoverageStatus[];
   generated: string;
   possessions: Record<string, CoverageScreen[]>;
 }
@@ -34,43 +52,71 @@ export interface CoverageFile {
 const base = `${import.meta.env.BASE_URL}data/`;
 let file: Promise<CoverageFile | null> | null = null;
 
-/** Fetched once; null when the file has not been exported (the card then stays hidden). */
+/** Whether a parsed file is the schema this viewer reads. */
+export const coverageSchemaOk = (f: { schema_version?: number } | null): boolean => f?.schema_version === COVERAGE_SCHEMA;
+
+/** Fetched once; null when the file has not been exported or has another schema (the card then stays without a
+ * forecast, and the console says why). */
 export function loadCoverage(): Promise<CoverageFile | null> {
   file ??= fetch(`${base}coverage_frames.json`, { cache: "no-cache" })
     .then((r) => (r.ok ? (r.json() as Promise<CoverageFile>) : null))
+    .then((f) => {
+      if (f && !coverageSchemaOk(f)) {
+        console.error(`coverage_frames.json has schema ${f.schema_version ?? 1}, the viewer reads ${COVERAGE_SCHEMA}: rerun 06_export_live.R`);
+        return null;
+      }
+      return f;
+    })
     .catch(() => null);
   return file;
 }
 
 export interface CoverageRead {
   screen: CoverageScreen;
-  /** Seconds relative to the tag (negative = before the screen). */
+  /** Seconds relative to the pick frame (negative = before the screen). */
   t: number;
-  /** Whole-percent probability per call at the frame, in the file's call order. */
-  pct: number[];
+  /** The frame's status. */
+  status: CoverageStatus;
+  /** Whole-percent probability per coverage at the frame, in the file's call order. Null when the status is not
+   * eligible. */
+  pct: number[] | null;
 }
 
-/** The scored screen with this pick frame in a possession, or null (not scored: tracking incomplete, or a coverage
- * outside the five). */
+/** The scored screen with this pick frame in a possession, or null (not scored: a coverage outside the five). */
 export function screenAt(cov: CoverageFile, possession: string, f0: number): CoverageScreen | null {
   return cov.possessions[possession]?.find((s) => s.f0 === f0) ?? null;
 }
 
-/** A scored screen's whole-percent probabilities at a frame, or null outside its −2 s to +1 s window. */
+/** A scored screen's status and probabilities at a frame, or null outside its −2 s to +1.5 s window. */
 export function readAt(cov: CoverageFile, screen: CoverageScreen, frame: number): CoverageRead | null {
   const [lo, hi] = cov.offsets;
   const o = Math.round(frame - screen.f0);
   if (o < lo || o > hi) return null;
-  return { screen, t: o / 25, pct: screen.p.map((series) => series[o - lo]) };
+  const status = cov.status_codes[screen.forecast.status[o - lo]] ?? "short_history";
+  const pct = screen.forecast.p.map((series) => series[o - lo]);
+  return { screen, t: o / 25, status, pct: status === "eligible" && pct.every((v) => v != null) ? (pct as number[]) : null };
 }
 
-/** A scored screen's probabilities from the start of its window up to a frame (all of it when `upTo` is null): the
- * time trace. Each point is [seconds from the pick frame, the five whole percents]. */
+/** A scored screen's forecast from the start of its window up to a frame (all of it when `upTo` is null): the time
+ * trace. Each point is [seconds from the pick frame, the five whole percents]. Frames without a forecast are left
+ * out. */
 export function traceOf(cov: CoverageFile, screen: CoverageScreen, upTo: number | null): [number, number[]][] {
   const [lo, hi] = cov.offsets;
   const last = upTo == null ? hi : Math.min(hi, Math.round(upTo - screen.f0));
   const out: [number, number[]][] = [];
-  for (let o = lo; o <= last; o++) out.push([o / 25, screen.p.map((series) => series[o - lo])]);
+  for (let o = lo; o <= last; o++) {
+    const r = readAt(cov, screen, screen.f0 + o);
+    if (r?.pct) out.push([r.t, r.pct]);
+  }
+  return out;
+}
+
+/** Each screen's stop as frames from its pick frame, keyed "<possession>:<pick frame>" (lib/coverageView.svelte.ts). */
+export function stopFrames(cov: CoverageFile): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [poss, list] of Object.entries(cov.possessions)) {
+    for (const s of list) if (s.stop) out[`${poss}:${s.f0}`] = Math.round(s.stop.t * cov.fps);
+  }
   return out;
 }
 

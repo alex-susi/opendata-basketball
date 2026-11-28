@@ -1,0 +1,16 @@
+check,value,pass
+logistic inputs on old rows,0,TRUE
+roster on old screens,0,TRUE
+histories on old screens,0,TRUE
+context on old rows,0,TRUE
+switch-part groups on old screens,0,TRUE
+"live probabilities, game 114086",5.21540641784668e-08,TRUE
+"live probabilities, game 114099",4.4703483581543e-08,TRUE
+"live probabilities, game 114169",6.70552253723145e-08,TRUE
+"live probabilities, game 114234",5.21540641784668e-08,TRUE
+"live probabilities, game 114243",5.21540641784668e-08,TRUE
+"live probabilities, game 178442",6.70552253723145e-08,TRUE
+"live probabilities, game 179612",5.96046447753906e-08,TRUE
+"live probabilities, game 184439",5.96046447753906e-08,TRUE
+"live probabilities, game 188630",5.21540641784668e-08,TRUE
+"live probabilities, game 191313",3.72529029846191e-08,TRUE

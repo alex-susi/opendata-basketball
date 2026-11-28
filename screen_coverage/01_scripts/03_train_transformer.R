@@ -49,6 +49,19 @@
 # --out-dir=<folder> (2026-11-21, coverage product plan): write the fold file and networks to that folder instead
 # (relative to the repository root unless absolute), so reruns never land in the live or older experiment folders.
 # Everything else is unchanged; the fold file also records the folder and the arguments it was run with.
+#
+# --data=episodes_v2 (2026-11-27, coverage product plan Phase 5b): train on the episode rows of
+# 39_episode_predictions.R (02_cache/episodes_v2/: rows.rds, sequences.rds, positions.rds) instead of the old cohort.
+# Training and validation use the eligible rows only (episode rules version 2, −2 s to +1.5 s, stopped at the
+# handler's pass). The test game is predicted on all its rows, eligible and old, so both can be scored. Needs
+# --out-dir. Everything else (architecture, stopping on the main curve, frames per epoch, starts) is unchanged.
+#
+# Phase 6 experiments (2026-11-27), each with --data=episodes_v2 and one change only:
+#   --dep-show              B4 · show | over and show | under in place of one show number (R/seq_transformer.R)
+#   --pairs                 B2 · the 14 pair channels of R/pair_geometry.R on the two defender rows, read from
+#                           02_cache/episodes_v2/sequences_pairs.rds (41_coverage_experiments.R), standardised on
+#                           their valid training entries and 0 where the pair is missing
+#   --order=space_first     B5 · players compared at every history step first, then each player along time
 ## ═════════════════════════════════════════════════════════════════════════════
 
 source_root <- function() {
@@ -124,6 +137,15 @@ if (!is.na(OUT_DIR)) {
     stop("--out-dir must not be the live folder 02_cache/tf")
   }
 }
+DATA <- arg("data", NA_character_)
+if (!is.na(DATA) && DATA != "episodes_v2") stop("Unknown --data: ", DATA)
+if (!is.na(DATA) && is.na(OUT_DIR)) stop("--data needs --out-dir")
+data_dir <- if (is.na(DATA)) NA_character_ else file.path(cache_dir, DATA)
+DEP_SHOW <- "--dep-show" %in% commandArgs(TRUE)
+PAIRS <- "--pairs" %in% commandArgs(TRUE)
+ORDER <- arg("order", "time_first")
+if ((DEP_SHOW || PAIRS || ORDER != "time_first") && is.na(DATA)) stop("--dep-show, --pairs and --order need --data")
+if (!is.na(DATA)) seq_path <- file.path(data_dir, if (PAIRS) "sequences_pairs.rds" else "sequences.rds")
 cat("Writing to", tf_dir, "\n")
 dir.create(tf_dir, recursive = TRUE, showWarnings = FALSE)
 out_path <- file.path(tf_dir, sprintf("seqheads_%d.rds", FOLD))
@@ -160,8 +182,9 @@ K_STEPS <- 9L
 ## ═════════════════════════════════════════════════════════════════════════════
 
 # Step-1 rows and step-2 histories. `flat` reshapes the base array so that one row is one (frame, screen) pair.
-L <- readRDS(file.path(cache_dir, "logistic_per_frame.rds"))
+L <- readRDS(if (is.na(DATA)) file.path(cache_dir, "logistic_per_frame.rds") else file.path(data_dir, "rows.rds"))
 SQ <- readRDS(seq_path)
+if (!is.na(DATA) && !identical(SQ$episode_rules, L$episode_rules)) stop(DATA, " rows and sequences were built under other episode rules")
 if (!identical(L$rules, PAST_ONLY_RULES) || !identical(SQ$rules, PAST_ONLY_RULES) || !identical(SQ$screen_ids, L$P$id)) {
   stop("Inputs were built under other rules or for other screens: rerun 01_logistic_baseline.R and 02_build_sequences.R")
 }
@@ -186,7 +209,11 @@ if (identical(EXTRA, "hoop_speed")) {
 }
 # --personnel: this fold's guard / wing / big probabilities as three channels per player (the same at every frame, 0
 # when he is absent), then the possession's memory as context (below).
-if (PERSONNEL) {
+if (PERSONNEL && !is.na(DATA)) {
+  EP <- readRDS(file.path(data_dir, "positions.rds"))
+  if (USE_MEMORY) stop("--data has no possession memory: add --memory=no")
+  PI <- list(pos = EP$pos_hard, pos_hard = EP$pos_hard, pos_cols = EP$cols, screen_ids = EP$screen_ids, rules = EP$rules)
+} else if (PERSONNEL) {
   PI <- readRDS(file.path(cache_dir, "experiments", "personnel", "inputs.rds"))
   if (!identical(PI$rules, PAST_ONLY_RULES) || !identical(PI$screen_ids, L$P$id)) stop("inputs.rds is stale: rerun 29_build_personnel.R")
 }
@@ -233,13 +260,15 @@ if (PERSONNEL && POS_INTO == "switch" && !CONTROL) {
 # Leave one game out: the fold's game is the test set, the next game in order validates, the other eight train.
 games <- sort(unique(X$game_id))
 val_g <- games[(match(FOLD, games) %% length(games)) + 1L]
-tr <- which(!X$game_id %in% c(FOLD, val_g))
-va <- which(X$game_id == val_g & X$off %% EVERY == 0L)
+# --data: only eligible rows train and validate.
+fit_ok <- if (is.na(DATA)) rep(TRUE, nrow(X)) else X$eligible
+tr <- which(!X$game_id %in% c(FOLD, val_g) & fit_ok)
+va <- which(X$game_id == val_g & X$off %% EVERY == 0L & fit_ok)
 te <- which(X$game_id == FOLD)
 # Live and timing runs: validation frames are those with weight on the main curve, and the loss is weighted by it.
 w_va <- rep(1, length(va))
 if (WEIGHTED) {
-  va <- which(X$game_id == val_g & X$off %% EVERY == 0L & window_weight(X$off, "main") > 0)
+  va <- which(X$game_id == val_g & X$off %% EVERY == 0L & window_weight(X$off, "main") > 0 & fit_ok)
   w_va <- window_weight(X$off[va], "main")
 }
 va_all <- which(X$game_id == val_g)
@@ -290,6 +319,10 @@ for (f in unique(unname(masked))) {
   mu[SQ$feats == f] <- 0
   sdv[SQ$feats == f] <- 1
 }
+# Mirrored channels keep a zero centre so mirroring stays exact (a no-op unless a masked channel is mirrored).
+if (length(masked)) {
+  mu[SQ$feats %in% SQ$flip] <- 0
+}
 if (length(masked)) cat("Valid training entries:", paste(names(n_valid), n_valid, sep = " = ", collapse = ", "), "\n")
 norm_x <- list(mu = mu, sdv = sdv, feats = SQ$feats, masked = masked)
 # Model inputs for prediction rows r: standardised histories and context. The validation inputs are built once.
@@ -325,7 +358,7 @@ t0 <- Sys.time()
 fit_seed <- function(seed) {
   torch_manual_seed(seed)
   set.seed(seed)
-  net <- seq_heads_transformer(n_feat = NF, n_ctx = ncol(ctx_all), n_steps = K_STEPS, n_sw = if (is.null(sw_all)) 0L else ncol(sw_all),
+  net <- seq_heads_transformer(n_feat = NF, n_ctx = ncol(ctx_all), n_steps = K_STEPS, n_sw = if (is.null(sw_all)) 0L else ncol(sw_all), dep_show = DEP_SHOW, order = ORDER,
                                split = PERSONNEL && POS_INTO == "switch")
   opt <- optim_adamw(net$parameters, lr = LR, weight_decay = WD)
   best <- Inf
@@ -427,6 +460,11 @@ if (PERSONNEL) {
                           settings = saved$stopping$settings)
 }
 if (!is.na(OUT_DIR)) saved$run <- list(out_dir = tf_dir, args = commandArgs(TRUE))
+if (!is.na(DATA)) saved$data <- list(name = DATA, episode_rules = L$episode_rules, train_rows = length(tr), val_rows = length(va), dep_show = DEP_SHOW, pairs = PAIRS, order = ORDER, pair_version = SQ$pair_version)
+if (PAIRS) {
+  saved$norm$feats <- SQ$feats
+  saved$norm$masked <- masked
+}
 saveRDS(saved, out_path)
 message(sprintf("seqheads fold %d: best epochs %s, val log loss %s, %.0f s", FOLD,
                 paste(vapply(fits, `[[`, 0L, "best_ep"), collapse = "/"),

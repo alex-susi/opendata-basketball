@@ -1,0 +1,4 @@
+model,main_minus_matched,lo,hi,c1_interval_below_0,c2_better_in_6_games,c3_secondary_not_worse,c4_calibration_within_0.02,c5_switch_alerts_not_fewer,beats_start_noise,start_noise,promote
+b4,0.0037,-0.0017,0.0091,FALSE,TRUE,FALSE,TRUE,FALSE,FALSE,0.0046,FALSE
+b2,-0.0077,-0.0142,-0.0015,TRUE,TRUE,TRUE,TRUE,FALSE,TRUE,0.0046,FALSE
+b5,0.0059,-0.0018,0.0131,FALSE,FALSE,FALSE,TRUE,TRUE,FALSE,0.0046,FALSE

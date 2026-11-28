@@ -91,6 +91,11 @@ cached <- readRDS(file.path(cache_dir, "per_frame_features.rds"))
 P5 <- cached$P[order(game_id, f0)][call %in% CALLS]           # every five-call screen, as counted by "so far"
 NS <- nrow(P)
 FLAT <- matrix(SQ$base, nrow = NS * dim(SQ$base)[2])
+# Since 2026-11-28 the live networks read the episode rows and the pair channels (43_promote_pairs.R), which this
+# script does not rebuild. Their test is 42_test_past_only_episodes.R.
+if (!is.null(readRDS(file.path(tf_dir, sprintf("seqheads_%d.rds", P$game_id[1])))$episodes)) {
+  stop("The live folds read the episode rows: run 42_test_past_only_episodes.R instead")
+}
 K_STEPS <- readRDS(file.path(tf_dir, sprintf("seqheads_%d.rds", P$game_id[1])))$k_steps
 
 # Sample: per game, screens with an earlier same-defense screen tagged within 2 s first (the old leak), then random.

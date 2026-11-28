@@ -1,0 +1,9 @@
+model,ece_main
+live,0.0257
+logistic,0.0172
+so_far,0.04
+matched,0.0235
+matched_s5_8,0.0213
+b4,0.0255
+b2,0.0198
+b5,0.0229

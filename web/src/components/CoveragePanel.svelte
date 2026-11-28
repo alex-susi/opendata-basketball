@@ -8,18 +8,21 @@
   // (probability strips, screen picker, pause controls), the Predict / Full review switch and the Reveal button were
   // taken off on 2026-11-24 at the owner's request; the strip helpers stay in lib/coverage.ts.
   //
-  // The screen is the pinned one, or, when nothing is pinned, the earliest screen whose −2 s to +1 s window holds the
-  // frame (lib/coverageView.svelte.ts). The pick frame (picks.frame) is the reference marker of the data, so the
-  // status reads "Before pick marker" / "Play unfolding" around it.
-  import { defenderParts, loadCoverage, PART_COLORS, partOf, readAt, screenAt, type CoverageFile, type PartRow } from "../lib/coverage";
-  import { forecastVisible, rawCoverage, recordedVisible, selectedScreen } from "../lib/coverageView.svelte";
+  // The screen is the pinned one, or, when nothing is pinned, the earliest screen whose forecast is still running
+  // (lib/coverageView.svelte.ts). The forecast runs from −2 s to +1.5 s around the pick frame and stops at the
+  // handler's pass, the next screen or hand-off, a dead ball or the end of the chance (export schema 2, Phase 7).
+  // Frames without a forecast say why, so a blank card never looks like a loading failure. The pick frame
+  // (picks.frame) is the reference marker of the data, so the status reads "Before pick marker" / "Play unfolding"
+  // around it.
+  import { defenderParts, loadCoverage, PART_COLORS, partOf, readAt, screenAt, stopFrames, type CoverageFile, type PartRow } from "../lib/coverage";
+  import { forecastVisible, rawCoverage, recordedVisible, selectedScreen, setStops } from "../lib/coverageView.svelte";
   import type { Play } from "../lib/types";
   import { live } from "../lib/viewer.svelte";
 
   let { play }: { play: Play | null } = $props();
 
   let cov = $state<CoverageFile | null>(null);
-  $effect(() => { if (!cov) loadCoverage().then((c) => { cov = c; }); });
+  $effect(() => { if (!cov) loadCoverage().then((c) => { cov = c; if (c) setStops(stopFrames(c)); }); });
 
   const frame = $derived(play ? play.frames[Math.min(live.i0, play.frames.length - 1)] : 0);
   const sel = $derived(selectedScreen(play, frame));
@@ -29,6 +32,7 @@
   const shown = $derived(!!(sel && play && recordedVisible(play.id, sel.pick.f)));
   // The Actual column shows once the pick frame has passed ("TBD" before it).
   const actualShown = $derived(!!(shown && read && read.t >= 0));
+  const actual = $derived(scored?.recorded.call ?? "");
 
   // A player as the card names him: jersey number, then last name.
   const who = (id: number) => { const p = play?.players.find((q) => q.id === id); return p ? `#${p.jersey} ${p.last}` : "?"; };
@@ -50,6 +54,8 @@
     : `${cap([...new Set(recorded.split(" + "))].join(" + "))} is outside the five coverages the model reads`);
 
   const lead = (rows: PartRow[]) => rows.find((row) => row.top) ?? rows[0];
+  // Why a screen's forecast ended, in the card's words (the stop kinds of 37_audit_timing.R).
+  const STOP_WORD: Record<string, string> = { "handler pass": "handler passed", "next screen": "next screen", "dead ball": "dead ball", "chance end": "chance over" };
 </script>
 
 {#if play && sel}
@@ -58,7 +64,7 @@
       <i class="event-flag cov-flag" class:set={sel.t >= 0} title={sel.t >= 0 ? "Seconds since the screen was set" : "Seconds until the screen is set"}>{fmtT(sel.t)}</i></span>
     <span class="card-line"><span>Screener</span><span>{who(sel.pick.scr)}</span></span>
     <span class="card-line"><span>Ballhandler</span><span>{who(sel.pick.use)}</span></span>
-    {#if read && cov && scored}
+    {#if read?.pct && cov && scored}
       {@const top = read.pct.indexOf(Math.max(...read.pct))}
       {@const dp = defenderParts(cov.calls, read.pct)}
       {@render bars(`On the Ball · ${who(scored.bd)}`, dp.ball)}
@@ -66,9 +72,9 @@
       <!-- Expected (the model's leading option and its %) against Actual (the recorded coverage), with a mark. -->
       <span class="cov-table">
         <span></span><span></span><span class="cov-th">Expected</span><span></span><span class="cov-th">Actual</span>
-        {#each [{ label: who(scored.bd), exp: lead(dp.ball).label, pct: lead(dp.ball).pct, act: partOf(scored.call, "ball") },
-                { label: who(scored.sd), exp: lead(dp.big).label, pct: lead(dp.big).pct, act: partOf(scored.call, "big") },
-                { label: "Combined", exp: cov.calls[top], pct: read.pct[top], act: scored.call }] as row, i (i)}
+        {#each [{ label: who(scored.bd), exp: lead(dp.ball).label, pct: lead(dp.ball).pct, act: partOf(actual, "ball") },
+                { label: who(scored.sd), exp: lead(dp.big).label, pct: lead(dp.big).pct, act: partOf(actual, "big") },
+                { label: "Combined", exp: cov.calls[top], pct: read.pct[top], act: actual }] as row, i (i)}
           <span class="cov-k" class:combined={i === 2}>{row.label}</span>
           <span></span>
           <span class="cov-exp" class:combined={i === 2}>{@render callName(row.exp)}</span>
@@ -103,7 +109,16 @@
       {:else if !scored}
         <i>No forecast for this screen</i><small>{noForecastWhy}</small>
       {:else if !read}
-        <i>Outside prediction range</i><small>The forecast runs from 2 s before to 1 s after the pick marker ({fmtT(sel.t)})</small>
+        <i>Outside prediction range</i><small>The forecast runs from 2 s before to 1.5 s after the pick marker ({fmtT(sel.t)})</small>
+      {:else if read.status === "after_stop"}
+        <i>Forecast ended · {STOP_WORD[scored.stop?.kind ?? ""] ?? "episode over"}{scored.stop ? ` at ${fmtT(scored.stop.t)}` : ""}</i>
+        <small>A forecast covers one screen until the handler passes, the next screen comes, the ball is dead or the chance ends</small>
+      {:else if read.status === "short_history"}
+        <i>Tracking too thin · {fmtT(read.t)}</i><small>The four screen players are tracked in fewer than 7 of the last 9 moments</small>
+      {:else if read.status === "players_missing"}
+        <i>Tracking insufficient · {fmtT(read.t)}</i><small>A screen player is not tracked at this moment</small>
+      {:else if read.status === "other_possession"}
+        <i>Outside this possession · {fmtT(read.t)}</i>
       {:else}
         <i class:after={read.t >= 0}>{read.t < 0 ? "Before pick marker" : "Play unfolding"} · {fmtT(read.t)}</i>
       {/if}

@@ -1,0 +1,10 @@
+curve,score,gain,lo,hi,games_better
+flat,joint,0.0266,0.0148,0.0385,9
+flat,guard,0.0177,0.009,0.0274,8
+flat,big,0.0182,0.0072,0.0299,9
+main,joint,-0.0053,-0.0166,0.0066,5
+main,guard,-0.0084,-0.0179,8e-04,3
+main,big,-9e-04,-0.0119,0.0107,5
+narrow,joint,-0.0052,-0.0168,0.0079,4
+narrow,guard,-0.0102,-0.0188,-8e-04,4
+narrow,big,-1e-04,-0.011,0.0123,4

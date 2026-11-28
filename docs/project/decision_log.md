@@ -2819,3 +2819,81 @@ Owner's requests on the play viewer. No model or data changed.
 - **Timeline captions.** Closeouts read "Closeout", cuts read "Cut" and pick-and-pops read "Pop". The hover card keeps what followed the closeout and the cut's type (a pop's Type row now says "Pick and Pop" instead of "Off-ball Screen, Out"). The play list chips and filters still say "Pick and Pop", since they come from the data export.
 - **Hover card wording and layout.** On the shot card "Closest Defender" is now "Defender" and the Pass row gives the passer alone (no "From"). Overlapping actions on the timeline open side by side with their titles level instead of stacked.
 - 116 tests pass, type check clean.
+
+## 2026-11-27 — Evaluation decisions before Phase 5 (coverage product plan)
+
+The owner accepted both recommendations. Written into `docs/project/coverage_product_task.md` (Evaluation decisions). No model scored.
+
+- **Primary score.** The main curve stays primary. The Pass 1 review agrees with it (helpful from about −0.3 s, decision closed at a median +0.54 s). Always reported with two secondary scores, even −1 s to the pick marker and even −0.3 s to +0.54 s. All comparisons share pick markers, windows and rows.
+- **Forecast helpful from.** The first frame the recorded coverage is the card's clear favorite (45% and a 10-point lead for now, the value Phase 5 sets on validation games) and stays so until the decision closes (the reviewer's stamp, else +0.5 s). Leans from personnel count. Phase 5 reports how many come before the pair is within 15 ft, split by whether a big is in the screen. Checked against the owner's 28 Pass 1 stamps after Pass 2.
+- **Status.** Pass 2 not exported yet (only Pass 1 rows in `review_cases.csv`). Phase 5 starts on the owner's go.
+
+## 2026-11-27 (later) — Phase 5a · evaluation policy frozen, evaluator and first report (coverage product plan)
+
+The owner said start Phase 5. Split in two. 5a (this entry) evaluates the unchanged live model. 5b retrains the same architecture on the episode rows as the matched baseline and waits for the owner's go. Report in `docs/project/coverage_evaluation_report.md`.
+
+- **Policy frozen before scoring.** `docs/project/coverage_product_task.md` (Evaluation policy) · rows, primary and secondary scores, horizons with time-specific and common cohorts, calibration spans, whole-game intervals, the clear-favorite rule chosen per game from the other nine (target 75% right), the helpful-from rule, the switch alert at 10% and 20% false-alert points, and the five conditions a Phase 6 candidate must meet.
+- **Scripts.** `39_episode_predictions.R` builds all inputs on the episode rows (124,664 eligible rows, 1,496 screens, plus the old cohort's rows) and runs the frozen live networks, a logistic baseline refitted on the eligible rows and the so-far shares. `40_evaluate_horizons.R` is the evaluator. Experiments move to 41, export to 42. Caches in `02_cache/episodes_v2/`, outputs in `03_outputs/evaluation/`.
+- **Checks.** Rebuilt inputs equal the cached ones on the old rows. The frozen networks return their saved probabilities within 7e-8. The old main-curve score comes back as 1.117.
+- **Scores.** Main curve live 1.118, logistic 1.205 (+0.087, +0.059 to +0.114, worse in 9 of 10 games), so far 1.451. −1 s to the marker 1.161 against 1.252. −0.28 to +0.52 s 0.840 against 0.959.
+- **Horizons.** The live read is best at +0.4 s (0.751, top coverage right 72%) and fades to 1.198 by +1.52 s, in the common cohort too. It was never tuned on frames past +0.5 s. The refitted logistic fades less (1.174).
+- **Calibration.** Main-curve error live 0.026, logistic 0.017. The live model overstates before −1 s and understates after the marker.
+- **Clear favorite.** The 75% target is met only at the strictest candidate (60% and a 20-point lead), chosen in every game. Held out it is right 69–81% of the time on 31–48% of main-curve frames. The card's 45% and 10 points is right about 64% on about 68% of frames. Owner's call whether the card changes.
+- **Helpful from.** 742 of 1,496 screens (50%), median −0.28 s, mostly the over coverages. Switches 19%, under + show 10%. 149 come before the pair is within 15 ft, 4 of them with no big in the screen.
+- **Switch alert.** At 10% false alerts the live model flags 93 of 218 switches by +0.5 s (53 by the marker), 124 by +1.5 s, a median second before the matchups table's hand-over. The logistic catches more late (159 by +1.5 s).
+- **Open.** The card's clear-favorite rule, the go for 5b, and the review-based checks after Pass 2.
+
+## 2026-11-27 (night) — Phase 5b · matched baseline retrained on the episode rows (coverage product plan)
+
+The owner said start 5b. Report section "Matched baseline (5b)" in `docs/project/coverage_evaluation_report.md`.
+
+- **Trainer.** `03_train_transformer.R --data=episodes_v2` reads `02_cache/episodes_v2/` (rows, sequences, positions), trains and validates on eligible rows only and predicts the test game's eligible and old rows. Needs `--out-dir`. Nothing else changes. A one-epoch smoke test passed first.
+- **Runs.** Live settings (`--personnel --positions=hard --pos-into=switch --memory=no`), 10 folds × starts 1–4 into `02_cache/experiments/coverage_product/matched_v2_s1-4/`, and starts 5–8 into `matched_v2_s5-8/` to measure random-start noise. 20 processes in parallel, 28–37 minutes each.
+- **`40_evaluate_horizons.R`** now adds any complete run in `02_cache/experiments/coverage_product/` and pairs every model against both the live model and the matched baseline (`paired_differences.csv`).
+- **Scores.** Main curve matched 1.128 against live 1.118 (+0.011, +0.004 to +0.018, worse in 7 of 10), mostly the ball handler's defender. Starts 5–8 score 1.124, −0.005 (−0.012 to +0.003) against starts 1–4. That spread is the bar a Phase 6 gain must clear.
+- **Late read.** The matched baseline keeps its read after +0.4 s (log loss at +1.2 s 0.823 against 1.011, at +1.52 s 0.958 against 1.198) and alerts on more switches at 10% false alerts (105 by +0.5 s against 93, 139 by +1.5 s against 124).
+- **Decision.** The matched baseline (starts 1–4) is the Phase 6 reference. The live model stays live, since the matched baseline fails promotion condition 1 against it. Which model the card shows after +0.5 s is the owner's call.
+- **Not done.** `05_test_past_only.R` on the retrained networks, before any promotion.
+
+## 2026-11-27 (late night) — Phase 6 · B4, B2 and B5 scored, none promoted (coverage product plan)
+
+The owner said start Phase 6. Write-up in `docs/project/coverage_experiments.md` (Results).
+
+- **Runs.** B4 (`--dep-show`), B2 (`--pairs`) and B5 (`--order=space_first`), each with the matched baseline's settings, 10 folds × starts 1–4 into `02_cache/experiments/coverage_product/{b4,b2,b5}_s1-4/`. 30 processes in parallel, 42–77 minutes each.
+- **Promotion check** (`promotion_check.csv`). Main curve minus matched · B4 +0.004 (−0.002 to +0.009), B2 −0.008 (−0.014 to −0.002), B5 +0.006 (−0.002 to +0.013).
+- **B2** passes conditions 1–4 and beats random-start noise (0.0077 against 0.0046). It fails condition 5 by one switch · 104 alerted by +0.5 s at 10% false alerts against matched's 105. Starts 5–8 of the matched baseline move that count by 3, but the frozen rule has no noise allowance.
+- **What B2 does.** Much sharper after the screen (log loss at +0.8 s 0.628 against 0.733, top coverage right 77% against 72%, review stretch −0.029 and better in all 10 games). Same as matched before the screen. Later on the first switch signals (49 alerted by the marker against 66) but catches 171 switches by +1.5 s against 139. Calibration error 0.020 against 0.024. Helpful-from share 58% against 52%.
+- **B4 and B5** score a little worse than matched and fail conditions 1 and 3. B5 costs 2.6× the time per prediction.
+- **Decision.** Nothing is promoted and the live model stays live. No combinations are run, since B4 and B5 earned no place. B2 is the lead for any later run, with its early-switch cost as the thing to fix.
+- **Not done.** `05_test_past_only.R` on retrained networks (needed only for a run put forward). Pass 2 diagnostics.
+
+## 2026-11-28 — B2 made the live model (owner's choice, coverage product plan)
+
+The owner said "add B2 to the live model then move to phase 7", after the Phase 6 write-up showed B2 one switch short of promotion condition 5 (104 against 105 alerted by +0.5 s).
+
+- **Past-only test.** `42_test_past_only_episodes.R --run=b2_s1-4`, the 05 test on the episode rows with the pair channels rebuilt from raw tracking. 199 of 199 rows pass at −2, −1, −0.4, 0, +0.48, +1 and +1.52 s (30 screens, 20 re-screens). Scrambling the prediction frame changes the pair channels on 198 of 198 rows with a pair present. None of the sampled screens is one of the 33 new screens.
+- **Promotion.** `43_promote_pairs.R` keeps the outgoing folds in `02_cache/v2_switch_2026-11-19/tf/` (`SEQ_SWITCH_DIR`), copies B2's networks into `02_cache/tf/`, writes fold files on the rows of `logistic_per_frame.rds` (matched by screen and frame, every row has a forecast) with the full episode forecasts under `episodes`, reruns `06_export_live.R` and freezes release `live_2026-11-28_pairs` (61 files, rerun difference at most 7e-8). Release `live_2026-11-19_switch_positions` stays for rollback.
+- **`05_test_past_only.R`** now stops with a pointer to 42 when the live folds read the episode rows. `R/predictions.R` names the new model and adds `SEQ_SWITCH_DIR`. `14_weighted_scores.R` adds the previous live model and `paired_gain_vs_previous.csv`.
+- **On the 1,463 graded screens** (−2 s to +1 s, the site's window). Main curve 1.123 against 1.117 for the model it replaced (−0.005, −0.017 to +0.007, better in 5 of 10). Before the screen 1.292 against 1.279. After 0.685 against 0.788. Flat curve better by 0.027 (0.015 to 0.039, 9 of 10). Switch AUC 0.771 against 0.770. Against the logistic baseline 0.070 better on the main curve (0.048 to 0.090).
+- **Reruns.** 04, 14, 15, 22, 23, 25, 26 and the site's coverage EDA tab (`web/scripts/explore/build.R coverage`). Model page (`screen_coverage_model.html`, site copy and artifact v9) and reads page (artifact v35) updated.
+- **Not done.** The site still shows the legacy window (1,463 screens, −2 s to +1 s). Showing the episode rows to +1.5 s, the stop states and the 33 new screens is Phase 7's export work.
+
+## 2026-11-28 (later) — Phase 7 step 1 · export schema 2 and the card's forecast states (coverage product plan)
+
+The owner said move to Phase 7. First piece is the plan's export and loader contract, since everything else in Phase 7 reads it.
+
+- **`06_export_live.R` writes export schema 2.** `coverage_frames.json` holds all 1,496 five-coverage screens on the episode rows (−2 s to +1.5 s), with `schema_version`, `release`, `fps`, `status_codes` and held-out provenance at the top. Per screen it has `forecast` (whole-percent probabilities on eligible frames, null elsewhere, and each frame's status), `stop` (time and kind from `37_audit_timing.R`) and `recorded` (the coverage). Nothing in the forecast or status reads `recorded`. Checks · every eligible eligibility row is an eligible episode row, and whole percents sum to 100 within 3. 124,664 eligible frames of 133,144. `coverage_attention.json` follows the same screens, null where a frame has no forecast.
+- **Viewer.** `lib/coverage.ts` reads schema 2 only and logs a schema mismatch instead of misreading. `readAt` returns each frame's status. `lib/coverageView.svelte.ts` window now −2 s to +1.5 s, and an unpinned read follows the earliest screen whose forecast is still running, else the latest screen in its window. The card (`CoveragePanel.svelte`) shows "Tracking too thin", "Tracking insufficient", "Outside this possession" or "Forecast ended · handler passed at +0.60 s" (and the other stop kinds) instead of a blank.
+- **Checks.** 118 web tests (new cases for statuses, the stop handover and the schema check) and svelte-check pass. In the browser, screen pick-114243-1-19 (one of the 33 new screens) steps through tracking too thin, forecast, forecast ended at +0.60 s and no card after +1.52 s.
+- **Note.** Release `live_2026-11-28_pairs` froze the schema 1 site files, so rerunning `43_promote_pairs.R` now stops at its copy check. The model files in the release are unaffected.
+- **Next in Phase 7** (plan section 7, owner's choices of 2026-11-24 kept · no Predict mode or Reveal button). Observed cues beside the forecast (screen-defender depth, the four pair distances and closing speeds, availability), then the scouting view (`#/coverage-scout`), then the leakage audit of every card, trace and filter.
+
+## 2026-11-28 (evening) — Phase 7 · the Observed Cues card (coverage product plan)
+
+The owner chose the observed cues panel as the next Phase 7 piece. The plan keeps three layers apart · the forecast, what the tracking measures now, and the recorded coverage. This adds the middle one.
+
+- **Export.** `44_export_cues.R` writes `web/public/data/coverage_cues.json` (schema 1, 4.7 MB) for the same 1,496 screens and the same −2 s to +1.5 s frames as `coverage_frames.json`. For the handler's defender and the screener's defender at every frame · depth (`lvl`, feet farther from the rim than the screener), distance to the handler and to the screener, and how fast each distance closed over the last 0.2 s (`to_h_*`, `to_s_*` pair channels). These are the live model's own inputs from `episodes_v2/sequences_pairs.rds`, built from that frame and 0.2 s and 0.4 s before it, so they are past-only like the forecast (`42_test_past_only_episodes.R` already rebuilt them from raw tracking). Null where a player is not tracked in the screen's possession. 99.5% of frames have every cue. The file holds the four player ids and the measurements only, no forecast, recorded coverage or stop. Checks · each distance equals the length of its offset, each depth equals the hoop distances' difference, distances within the court.
+- **Why existing channels instead of new geometry.** The plan asks to reuse `lvl` and the pair measurements rather than add a duplicate low / level / high input, and to prefer measured quantities over scheme assertions. Showing the model's own inputs also means the card and the forecast never disagree about where a player stood.
+- **Viewer.** New Display toggle Observed Cues (off by default, like the other annotation cards). `CuesPanel.svelte` sits under the Screen Coverage Read card and follows the same screen (`selectedScreen`). Per defender · Depth (`2.9 ft higher` / `3.4 ft deeper`), Handler and Screener (distance, `closing` or `opening` with speed). A value is drawn faint when one of its players is off camera at that frame (tracking `isDetected` = 0, an estimated position). "Not tracked" where a cue is null. Fixed columns, so the card stays 296 px wide and the same height through playback. The card names no coverage. File loaded only when the toggle is on (`lib/cues.ts`, schema check like the coverage file).
+- **Not done.** No exchange (switch) flag. The plan wants a separately tested persistence rule before the card says an exchange happened, and that stays a later step.
+- **Checks.** 121 web tests (3 new · the lookup, the window edges and the published file's contract with the coverage file, including no forecast or recorded fields) and svelte-check pass. In the browser on pick-114243-1-19 the card's values match the file. At the pick frame the handler's defender is 2.9 ft higher than the screener and 4.2 ft from the handler, and the screener's defender 3.4 ft deeper · recorded over + drop. The coverage toggle's hover text now says the read runs to +1.5 s.

@@ -1,9 +1,9 @@
 window,comparison,change,lo,hi,games_lower,games
-before the screen (-2.0 to -0.04 s),live transformer: v2 minus v1,0.0028,-0.0104,0.0161,4,10
-at and after the screen (0 to +1.0 s),live transformer: v2 minus v1,0.0266,0.0089,0.0464,2,10
+before the screen (-2.0 to -0.04 s),live transformer: v2 minus v1,0.0159,0.0011,0.0285,2,10
+at and after the screen (0 to +1.0 s),live transformer: v2 minus v1,-0.0762,-0.0982,-0.0528,10,10
 before the screen (-2.0 to -0.04 s),logistic baseline: v2 minus v1,-0.0052,-0.0106,-1e-04,6,10
 at and after the screen (0 to +1.0 s),logistic baseline: v2 minus v1,-0.003,-0.0067,6e-04,6,10
-before the screen (-2.0 to -0.04 s),v2: live transformer minus logistic baseline,-0.0571,-0.0824,-0.0303,9,10
-at and after the screen (0 to +1.0 s),v2: live transformer minus logistic baseline,-0.1123,-0.1331,-0.0923,10,10
+before the screen (-2.0 to -0.04 s),v2: live transformer minus logistic baseline,-0.044,-0.0726,-0.0148,8,10
+at and after the screen (0 to +1.0 s),v2: live transformer minus logistic baseline,-0.2152,-0.242,-0.1921,10,10
 before the screen (-2.0 to -0.04 s),v2 logistic baseline: without so far minus with,0.0377,0.0113,0.0645,2,10
 at and after the screen (0 to +1.0 s),v2 logistic baseline: without so far minus with,0.0071,-0.0069,0.0205,4,10
