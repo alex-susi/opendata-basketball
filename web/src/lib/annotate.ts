@@ -53,7 +53,7 @@ interface Ctx {
 // How long markers stay up, in frames.
 // A pass is shown only while the ball is in the air (an interception's cross for a second after); screens, closeouts
 // and fouls for about a second after they happen.
-const HOLD = { dribble: 75, pass: 0, intercept: 25, drive: 37, cut: 25, screenBefore: 8, screenAfter: 20, closeout: 12,
+const HOLD = { dribble: 8, pass: 0, intercept: 25, drive: 37, cut: 25, screenBefore: 8, screenAfter: 20, closeout: 12,
                foul: 12, faded: 75, closest: 50, switch: 37, ghosts: 150, ball: 20 };
 
 /** When the release ghosts of `shot` go: the first event or touch after the release (not before the flight ends), or
@@ -177,6 +177,58 @@ function pathArrow(k: Ctx, path: [number, number][], color: string, width: numbe
   ctx.restore();
 }
 
+/** A dribble arrow along a path (feet): the playbook's zigzag, flattening into a straight run and a filled head at the
+ * end; `trim` px are cut off the end (the edge of the dot there). */
+function squiggleArrow(k: Ctx, path: [number, number][], color: string, width: number, trim = 0): void {
+  const pts = path.map(([x, y]) => [X(k, x), Y(k, y)] as [number, number]);
+  // Arc length along the path, px.
+  const s = [0];
+  for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const total = s[s.length - 1] - trim;
+  if (pts.length < 2 || total < 6) return;
+  // The point at arc length u, and the path's direction there (over a few px either side, so jitter never flips it).
+  let seg = 1;
+  const at = (u: number): [number, number] => {
+    while (seg < pts.length - 1 && s[seg] < u) seg++;
+    while (seg > 1 && s[seg - 1] > u) seg--;
+    const t = (u - s[seg - 1]) / (s[seg] - s[seg - 1] || 1);
+    return [pts[seg - 1][0] + (pts[seg][0] - pts[seg - 1][0]) * t, pts[seg - 1][1] + (pts[seg][1] - pts[seg - 1][1]) * t];
+  };
+  const dir = (u: number): [number, number] => {
+    const [ax, ay] = at(Math.max(0, u - 4)), [bx, by] = at(Math.min(total, u + 4));
+    const d = Math.hypot(bx - ax, by - ay) || 1;
+    return [(bx - ax) / d, (by - ay) / d];
+  };
+  const head = Math.min(9, 0.45 * total);
+  const WAVE = 8, AMP = 3.2, STRAIGHT = head + 5;   // px: zigzag period and height, and the straight run before the tip
+  const { ctx } = k;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  const zig = Math.max(0, total - STRAIGHT);
+  for (let u = 0; u <= zig; u += WAVE / 4) {
+    // A triangle wave (the zigzag), a quarter period per step.
+    const phase = Math.round(u / (WAVE / 4)) % 4, off = phase === 1 ? AMP : phase === 3 ? -AMP : 0;
+    const [x, y] = at(u), [ux, uy] = dir(u);
+    const px = x - uy * off, py = y + ux * off;
+    if (u === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  const [ex, ey] = at(total), [ux, uy] = dir(total - 2);
+  ctx.lineTo(ex - ux * head * 0.6, ey - uy * head * 0.6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(ex, ey);
+  ctx.lineTo(ex - ux * head - uy * head * 0.55, ey - uy * head + ux * head * 0.55);
+  ctx.lineTo(ex - ux * head + uy * head * 0.55, ey - uy * head - ux * head * 0.55);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 /** Where a moving player is now along his action (his tracked spot, held at the action's end once it is over). */
 function routeNow(k: Ctx, pid: number, f0: number, f1: number, fallback: [number, number]): [number, number] {
   const path = pathOf(k, pid, f0, Math.min(Math.max(k.frame, f0), f1));
@@ -259,14 +311,20 @@ function drawEventsUnder(k: Ctx): void {
   const { ctx, play, frame } = k, ann = play.ann!;
   const off = kitOf(play, "off"), def = kitOf(play, "def");
 
-  for (const d of ann.dribbles) {
-    const a = life(frame, d.f, d.f, HOLD.dribble);
+  // Dribbling: the playbook's zigzag arrow along the ball handler's path, from his first dribble of the touch to where
+  // he is now (its head at his dot), fading quickly once the ball leaves his hands (pass, shot, turnover).
+  for (const t of play.touches) {
+    const first = ann.dribbles.find((d) => d.pid === t.pid && d.f >= t.f0 && d.f <= t.f1);
+    if (!first) continue;
+    const a = life(frame, first.f, t.f1, HOLD.dribble);
     if (!a) continue;
-    ctx.globalAlpha = 0.85 * a;
-    ctx.beginPath();
-    ctx.arc(X(k, d.x), Y(k, d.y), 2.6, 0, 2 * Math.PI);
-    ctx.fillStyle = off.mark;
-    ctx.fill();
+    const path = pathOf(k, t.pid, first.f, Math.min(frame, t.f1));
+    if (frame <= t.f1) {   // the head on his drawn (blended) spot now
+      const s = k.spots.get(t.pid);
+      if (s) path.push([s.x, s.y]);
+    }
+    ctx.globalAlpha = 0.9 * a;
+    squiggleArrow(k, path, off.mark, 1.8, k.r + 1);
   }
   ctx.globalAlpha = 1;
 

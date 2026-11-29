@@ -420,7 +420,7 @@ Lower log loss is better. Intervals resample whole games. Live start noise (star
 
 ## History spacing and length on trailing B2
 
-Set up 2026-11-28 (night), not trained. The owner asked whether 9 moments 0.2 s apart (1.6 s) was ever tested. It wasn't. Now that speeds are measured over their own short spans (trailing motion), the spacing between moments and the length of the history can change without changing any input. The no-history run above says where to look · the frame alone matches live from −1.2 s to +0.8 s, and history pays at −2 s and after +1 s.
+Set up 2026-11-28 (night) and trained overnight (finished 2026-11-29 about 04:30). None of the six replaces live. The owner asked whether 9 moments 0.2 s apart (1.6 s) was ever tested. It wasn't. Now that speeds are measured over their own short spans (trailing motion), the spacing between moments and the length of the history can change without changing any input. The no-history run above says where to look · the frame alone matches live from −1.2 s to +0.8 s, and history pays at −2 s and after +1 s.
 
 - **Scripts**
   - `03_train_transformer.R --spacing=<frames> --moments=<n>` (trailing B2 only). The fold file records spacing, moments, reach and the cache it read
@@ -459,3 +459,47 @@ Set before training. Lower log loss is better, intervals resample whole games, l
 - Main curve, the two secondary scores, the early (−2 s to −1 s) and after (+0.52 s to +1.5 s) windows, and every 0.4 s from −2 s to +1.52 s, each run paired against live (a general version of `48_history_compare.R`)
 - A setting replaces 9 × 0.2 s only if it beats live on the main curve by more than start noise with an interval below 0, is not worse on the after window, and passes the five frozen promotion conditions against matched
 - Past-only test on any setting put forward
+
+### Training
+
+- One queue, folds started only while 10 GB of memory was free (`scratchpad` queue script, 2 min apart). The 41-moment folds use about 8 GB each against 3 GB for live, so the grid ran 7 to 12 folds at once and took about 5 hours (23:20 to 04:30)
+- `40_evaluate_horizons.R` lists the six runs (`sp<k>_m<n>`) and checks the five conditions. `50_spacing_compare.R` (new) pairs each against live. Outputs in `screen_coverage/03_outputs/experiments_spacing/` (`windows.csv`, `by_time.csv`, `verdict.csv`)
+
+### Results
+
+Lower log loss is better, difference is run minus live, intervals resample whole games. Live start noise (starts 5–8 minus 1–4) is −0.006 on the main curve, −0.011 on the −0.3 to +0.54 s stretch.
+
+| Run | Spacing | History | Main curve (interval) | −1 s to marker | −0.3 to +0.54 s | Early −2 to −1 s | After +0.52 to +1.5 s (interval) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| live | 0.2 s | 1.6 s | 1.098 | 1.146 | 0.791 | 1.406 | 0.647 |
+| `sp1_m41` | 0.04 s | 1.6 s | +0.009 (+0.003 to +0.015) | +0.008 | +0.013 | +0.005 | +0.016 (−0.000 to +0.031) |
+| `sp2_m21` | 0.08 s | 1.6 s | +0.001 (−0.007 to +0.010) | +0.003 | −0.001 | −0.001 | +0.005 (−0.017 to +0.025) |
+| `sp5_m13` | 0.2 s | 2.4 s | +0.010 (+0.003 to +0.016) | +0.008 | +0.019 | +0.006 | +0.038 (+0.012 to +0.064) |
+| `sp5_m5` | 0.2 s | 0.8 s | −0.006 (−0.014 to +0.004) | −0.005 | −0.013 | +0.013 | −0.006 (−0.023 to +0.012) |
+| `sp2_m11` | 0.08 s | 0.8 s | +0.001 (−0.008 to +0.010) | +0.001 | +0.001 | +0.008 | +0.025 (+0.001 to +0.050) |
+| `sp1_m5` | 0.04 s | 0.16 s | −0.000 (−0.010 to +0.010) | −0.001 | −0.002 | +0.012 | +0.021 (+0.005 to +0.039) |
+| no history | – | 0 | +0.005 (−0.004 to +0.016) | +0.005 | +0.007 | +0.011 | +0.031 (+0.009 to +0.055) |
+
+| Run | −2 s | −0.8 s | Marker | +0.8 s | +1.2 s | +1.52 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| `sp1_m41` | +0.007 | +0.004 | +0.012 | **+0.021** | +0.020 | +0.008 |
+| `sp2_m21` | −0.002 | +0.001 | −0.002 | +0.009 | +0.011 | +0.006 |
+| `sp5_m13` | +0.012 | +0.002 | +0.015 | **+0.042** | **+0.050** | **+0.041** |
+| `sp5_m5` | **+0.030** | −0.005 | −0.013 | −0.014 | +0.002 | +0.021 |
+| `sp2_m11` | +0.018 | +0.000 | −0.001 | +0.021 | **+0.044** | **+0.043** |
+| `sp1_m5` | **+0.029** | −0.004 | −0.003 | +0.005 | **+0.041** | **+0.060** |
+
+Bold · interval above 0.
+
+- **None replaces live.** The rule needed the main curve better by more than start noise with an interval below 0, and the after window not worse. No run passes the first part. All six still pass the five conditions against matched
+- **Closest · `sp5_m5`** (5 moments 0.2 s apart, 0.8 s). −0.006 on the main curve and −0.013 on the review stretch, the same size as live's own start noise (−0.006 and −0.011). It loses at −2 s (+0.030, 9 of 10 games), where a 0.8 s history can't see the play forming
+- **Finer spacing never helped.** At 1.6 s · 0.2 s ≈ 0.08 s, and every frame (0.04 s) is worse at the marker and after it. At 0.8 s · 0.08 s loses the after-screen memory (+0.025) that 0.2 s keeps (−0.006)
+- **Longer is worse.** 2.4 s loses everywhere and most after the screen (+0.04 at +0.8 to +1.5 s). It also read the corrected level hold (see Checks), but with no gain to explain, no control run is needed
+- **Very short histories behave like no history** · level during the decision, worse at −2 s and after +1.2 s
+
+### Reading the results
+
+- **About 1 to 1.6 s at 0.2 s apart is the right shape for this much data.** More moments (finer or longer) give the time attention more to sort through with about 1,200 training screens per fold, and it does worse, most clearly after the screen. Fewer, wider-spaced moments do as well or better
+- **What the history is for.** The court at the frame plus current speeds carries the decision. The history adds where the play came from (early) and how the defenders came through the screen (after). 0.2 s steps cover both well enough. Frame-by-frame detail adds noise, not signal
+- **Live stays live.** Nothing here beats 9 × 0.2 s by more than random starts do
+- **If tested further** · coarser spacing is the only direction left untried (for example 5 moments 0.4 s apart over 1.6 s), since every comparison here favoured 0.2 s over finer spacing. Past-only tests were not rerun, since no setting was put forward

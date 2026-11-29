@@ -164,17 +164,18 @@ describe("readouts", () => {
     expect(rows[at + 1].k).toBe("Region");
     expect(rows[at + 1].v).toMatch(/^[A-Z]/);
     for (const line of card.lines) expect(line.k).toMatch(/^(x[A-Z]|[A-Z])/);   // title case; xFG%, xPoints as written
-    // Shooter speed sits between release time and Space Created, then dribbles; Created From follows Creation; the
+    // Shooter speed sits between touch time and Space Created, then Created From and dribbles; the
     // potential assist has its own line after the pass.
     const keys = rows.map((l) => l.k);
     if (keys.includes("Speed at Release (ft/s)")) {
       expect(card.lines.find((l) => l.k === "Speed at Release (ft/s)")!.v).toMatch(/^\d+\.\d$/);
-      if (keys.includes("Release Time (s)")) expect(keys.indexOf("Release Time (s)")).toBe(keys.indexOf("Speed at Release (ft/s)") - 1);
+      if (keys.includes("Touch Time (s)")) expect(keys.indexOf("Touch Time (s)")).toBe(keys.indexOf("Speed at Release (ft/s)") - 1);
       expect(keys.indexOf("Space Created (ft)")).toBe(keys.indexOf("Speed at Release (ft/s)") + 1);
-      if (keys.includes("Dribbles")) expect(keys.indexOf("Dribbles")).toBe(keys.indexOf("Space Created (ft)") + 1);
+      expect(keys.indexOf("Created From")).toBe(keys.indexOf("Space Created (ft)") + 1);
+      if (keys.includes("Dribbles")) expect(keys.indexOf("Dribbles")).toBe(keys.indexOf("Created From") + 1);
     }
     expect(card.lines.find((l) => l.k === "Space Created (ft)")!.v).toMatch(/^([+-]?\d+\.\d|–)$/);
-    expect(keys.indexOf("Created From")).toBe(keys.indexOf("Creation") + 1);
+    expect(keys).not.toContain("Creation");   // Dribbles and Type say it
     expect(keys.indexOf("Potential Assist")).toBe(keys.indexOf("Pass") + 1);
   });
 

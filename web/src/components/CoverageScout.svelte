@@ -278,7 +278,7 @@
   .sc-open:hover { background: rgba(76, 154, 255, .14); }
   .sc-more { color: var(--muted); font-size: 14px; }
   .cp-plus { color: var(--muted); }
-  .sc-over { color: #3987e5; } .sc-under { color: #199e70; } .sc-switch { color: #d55181; }
-  .sc-show { color: #c98500; } .sc-drop { color: #d95926; }
+  .sc-over { color: #2E86E8; } .sc-under { color: #7CBF2E; } .sc-switch { color: #A463E8; }
+  .sc-show { color: #E0A800; } .sc-drop { color: #EE5A24; }
   @media (max-width: 860px) { .sc-filters { grid-template-columns: minmax(0, 1fr); } }
 </style>

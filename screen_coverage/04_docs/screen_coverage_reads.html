@@ -409,7 +409,7 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
             <li>Confident switch reads before the pick frame are the clearest problem</li>
           </ul></td></tr>
           <tr><td class="lead">Project folder</td><td><ul>
-            <li><span class="file">screen_coverage/01_scripts/</span> · six pipeline scripts (01–06), then checks, experiments and the product plan (07–47)</li>
+            <li><span class="file">screen_coverage/01_scripts/</span> · six pipeline scripts (01–06), then checks, experiments and the product plan (07–50)</li>
             <li><span class="file">02_cache/</span> · intermediates</li>
             <li><span class="file">03_outputs/</span> · results and figures</li>
             <li><span class="file">04_docs/</span> · this page</li>
@@ -456,6 +456,12 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
               <li>Worse at −2 s (+0.024) and after the screen (+0.031 from +0.52 s, about +0.06 at +1.2 s), 9 of 10 games at each end</li>
               <li>Passes the past-only test (199/199)</li>
             </ul></td><td><span class="file">03_outputs/experiments_history/</span></td></tr>
+            <tr><td class="lead">History spacing<br>and length<br>(six runs, 2026-11-29)</td><td><ul>
+              <li>Trailing B2 with 41 × 0.04 s, 21 × 0.08 s, 13 × 0.2 s (2.4 s), 5 × 0.2 s (0.8 s), 11 × 0.08 s and 5 × 0.04 s in place of 9 × 0.2 s</li>
+              <li>Finer spacing never helped. Every frame is worse on the main curve (+0.009, +0.003 to +0.015), 0.08 s ties</li>
+              <li>2.4 s is worse (+0.010), most after the screen (+0.038)</li>
+              <li>Closest · 5 × 0.2 s, −0.006 (−0.014 to +0.004), the size of start noise, and worse at −2 s (+0.030)</li>
+            </ul></td><td><span class="file">03_outputs/experiments_spacing/</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -1735,6 +1741,21 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
       <p class="sub">Every change to the models or this page, newest first</p>
     </div>
     <div class="log">
+      <div class="entry">
+        <time datetime="2026-11-29">2026-11-29 (early morning)</time>
+        <div>
+          <h3>History spacing and length · six runs, live 9 × 0.2 s stays</h3>
+          <ul class="tight">
+            <li>The owner asked whether 9 moments 0.2 s apart was ever tested. With trailing speeds the spacing and length can change on their own, so six settings were trained against live (<span class="file">03_train_transformer.R --spacing --moments</span>)</li>
+            <li>Rule set before training · beat live on the main curve by more than start noise (0.006) with the interval below 0, not worse after +0.52 s, pass the five conditions against matched</li>
+            <li>None passes. Main curve, run minus live · every frame (41 × 0.04 s) +0.009 · 21 × 0.08 s +0.001 · 2.4 s at 0.2 s +0.010 · 0.8 s at 0.2 s −0.006 · 0.8 s at 0.08 s +0.001 · 5 × 0.04 s −0.000</li>
+            <li>After the screen the finer and the longer runs lose the most (every frame +0.016, 0.8 s at 0.08 s +0.025, 2.4 s +0.038). 0.8 s at 0.2 s holds (−0.006) but loses at −2 s (+0.030)</li>
+            <li>Reading · with about 1,200 training screens per fold, more history steps cost more than they add. The court at the frame carries the decision, and 0.2 s steps are enough to remember how the play formed and how the defenders came through the screen</li>
+            <li>New · <span class="file">49_wide_history_cache.R</span> (history cache from −4.4 s for the 2.4 s run) and <span class="file">50_spacing_compare.R</span>. The past-only test's pair control now checks the current step, not the oldest (live still passes, 199 of 199)</li>
+            <li>The 41-moment runs need about 8 GB per fold. Trained 23:20 to 04:30 with a memory-gated queue</li>
+          </ul>
+        </div>
+      </div>
       <div class="entry">
         <time datetime="2026-11-28">2026-11-28 (late night)</time>
         <div>

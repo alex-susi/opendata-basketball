@@ -34,7 +34,7 @@ Screen coverage product plan (`docs/project/Screen_Coverage_Product_Model_Dashbo
 
 - Owner · Pass 2 on the 12 marked plays about 2026-11-26, without opening `review_component_check.csv` or the strata file. Export to `screen_coverage/03_outputs/product_review/review_cases.csv` again.
 - Then rerun `36_review_summary.R` for pass agreement and close Phase 3.
-- Trailing B2 is live since 2026-11-28 (release `live_2026-11-28_trailing`, `47_promote_trailing.R`). No-history test done 2026-11-28, not promoted · the frame alone matches live from −1.2 s to +0.8 s and loses about 0.06 after +1.2 s. Next experiment · history spacing and length (0.04 s or 0.08 s spacing, shorter or longer windows) against it, scored on the after-screen window too, once the owner says go
+- Trailing B2 is live since 2026-11-28 (release `live_2026-11-28_trailing`, `47_promote_trailing.R`). No-history test (2026-11-28) and the spacing and length grid (2026-11-29, six runs) both done, neither promoted · live 9 × 0.2 s stays. Only coarser spacing (0.4 s) is untried
 - Owner · the card's clear-favorite rule (45% and 10 points right about 64% of the time, 60% and 20 points about 75%). The live model now reads to +1.5 s, so the card can show it after +0.5 s too.
 
 ## Blockers and dependencies

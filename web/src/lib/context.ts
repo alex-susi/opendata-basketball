@@ -286,8 +286,8 @@ export function shotCard(play: Play, shot: AnnShot, opts: { peak: boolean; seaso
   ];
 
   const defense: Line[] = [
-    shot.cl ? { k: "Contest", v: `${titleCase(shot.cl)}${shot.est ? " (Est.)" : ""}`, tone } : { k: "Contest", ...blank },
     shot.defId != null ? { k: "Defender", v: nameOf(play, shot.defId), tone } : { k: "Defender", ...blank },   // the closest one at the release
+    shot.cl ? { k: "Contest", v: `${titleCase(shot.cl)}${shot.est ? " (Est.)" : ""}`, tone } : { k: "Contest", ...blank },
     shot.defDist != null ? { k: "Distance (ft)", v: shot.defDist.toFixed(1), tone } : { k: "Distance (ft)", ...blank },   // to that defender
     { k: "Blocked By", v: shot.blocked ? (shot.blocker != null ? nameOf(play, shot.blocker) : "Yes") : "No" },
     { k: "Shooting Foul", v: shot.fouled ? (shot.ft.length ? `FT ${shot.ft.filter(Boolean).length}/${shot.ft.length}` : "Yes") : "No" },
@@ -296,20 +296,21 @@ export function shotCard(play: Play, shot: AnnShot, opts: { peak: boolean; seaso
   const speed = shooterSpeed(play, shot);
   const space = spaceCreated(play, shot);
   const creation: Line[] = [
-    shot.rt != null ? { k: "Release Time (s)", v: shot.rt.toFixed(1) } : { k: "Release Time (s)", ...blank },
+    shot.sc != null ? { k: "Shot Clock", v: shot.sc.toFixed(1) } : { k: "Shot Clock", ...blank },
+    // SkillCorner's releaseTime: from the start of his touch to the release.
+    shot.rt != null ? { k: "Touch Time (s)", v: shot.rt.toFixed(1) } : { k: "Touch Time (s)", ...blank },
     { k: "Speed at Release (ft/s)", v: fmtNum(speed, 1) },
     { k: "Space Created (ft)", v: space == null ? "–" : `${space > 0.05 ? "+" : ""}${Math.abs(space) < 0.05 ? "0.0" : space.toFixed(1)}`, tone: space == null ? MUTED : undefined },
-    shot.drb != null ? { k: "Dribbles", v: String(shot.drb) } : { k: "Dribbles", ...blank },
-    shot.cns != null ? { k: "Creation", v: shot.cns ? "Catch and Shoot" : "Off the Dribble" } : { k: "Creation", ...blank },
     { k: "Created From", v: createdFrom(play, shot) },
+    // No catch-and-shoot / off-the-dribble row: Dribbles and Type already say it (owner, 2026-11-29).
+    shot.drb != null ? { k: "Dribbles", v: String(shot.drb) } : { k: "Dribbles", ...blank },
     shot.type ? { k: "Type", v: titleCase(words(shot.type)) } : { k: "Type", ...blank },
-    shot.sc != null ? { k: "Shot Clock (s)", v: shot.sc.toFixed(1) } : { k: "Shot Clock (s)", ...blank },
     ...passLines(play, shot),
   ];
   // The ball's flight, with Tracking Readouts on.
   if (opts.peak) creation.push({ k: "Max Ball Height (ft)", v: fmtNum(shotPeak(play, shot), 1) });
   // Creation sits under Shot Quality, then Location and Defense, so the two-column card reads Shot Quality and
-  // Creation on the left, Location, Defense and Rebounding Roles on the right (owner, 2026-11-24).
+  // Creation on the left, Location, Defense and Rebounding on the right (owner, 2026-11-24).
   group("Creation", creation);
   group("Location", where);
   group("Defense", defense);
@@ -318,7 +319,7 @@ export function shotCard(play: Play, shot: AnnShot, opts: { peak: boolean; seaso
   // where the roles were not worked out for the shot.
   const roles = (play.ann?.glass ?? []).filter((g) => g.f === shot.f);
   const n = (r: string) => roles.filter((g) => g.role === r).length;
-  group("Rebounding Roles", ([[n("crash") + n("follow"), "Crash"], [n("back"), "Retreat"], [n("safety"), "Safety"], [n("hold"), "Hold"]] as [number, string][])
+  group("Rebounding", ([[n("crash") + n("follow"), "Crash"], [n("back"), "Retreat"], [n("safety"), "Safety"], [n("hold"), "Hold"]] as [number, string][])
     .map(([c, w]) => (roles.length ? { k: w, v: String(c), tone: c ? undefined : MUTED } : { k: w, v: "–", tone: MUTED })));
   if (shot.est) group("Data Note", [{ k: "Shot Context", v: shot.conflict ? `From Tracking, Spot ${shot.three ? "Inside" : "Beyond"} the Arc` : "From Tracking", tone: shot.conflict ? "#F5B02E" : MUTED }]);
   return { title: madeOf(shot), who: nameOf(play, shot.pid), tone: shot.made ? "#2FAE5A" : "#E04848", flag: shot.blocked ? "Blocked" : undefined, lines };
@@ -374,7 +375,7 @@ export function driveLines(play: Play, d: AnnDrive): Line[] {
     { k: "Blow-By", v: d.blowby ? "Yes" : "No" },
     ...gapLines(play, d.pid, d.def, d.f, d.f1),
   ];
-  return [...grouped("Drive", drive), ...grouped("Defense", defense), ...grouped("Movement", movementLines(play, d.pid, d.f, d.f1))];
+  return [...grouped("Drive", drive), ...grouped("Movement", movementLines(play, d.pid, d.f, d.f1)), ...grouped("Defense", defense)];
 }
 
 const CUT_TYPES: Record<AnnCut["kind"], string> = { basket: "Basket Cut", in: "Off-ball Screen", out: "Off-ball Screen", pop: "Pick and Pop" };
@@ -414,7 +415,7 @@ export function cutLines(play: Play, c: AnnCut): Line[] {
     ...gapLines(play, c.pid, m?.def, c.f, c.f1),
   ];
   // The first rows sit under the title, without a subheader of their own.
-  return [...cut, ...grouped("Defense", defense), ...grouped("Movement", movementLines(play, c.pid, c.f, c.f1))];
+  return [...cut, ...grouped("Movement", movementLines(play, c.pid, c.f, c.f1)), ...grouped("Defense", defense)];
 }
 
 /** A closeout, grouped. Closeout: the gap the defender closed (event fields) and what the ball handler did after the

@@ -74,7 +74,12 @@ RUNS <- c(matched = "matched_v2_s1-4", matched_s5_8 = "matched_v2_s5-8", b4 = "b
           b2_trailing_nohist = "b2_trailing_nohist_s1-4")
 # b2_trailing_nohist (owner, 2026-11-28) is trailing B2 reading only the prediction frame: one history step, no level
 # hold, no contact memory (03_train_transformer.R --history=none). Its key pairing is against b2_trailing (live).
-CANDIDATES <- c("b4", "b2", "b5", "b2_trailing", "b2_trailing_s5_8", "b2_trailing_nohist")
+# The spacing and length grid (owner, 2026-11-28): trailing B2 with n history moments every k frames
+# (03_train_transformer.R --spacing=k --moments=n), named sp<k>_m<n>. Live is sp5_m9. Each pairs against b2_trailing.
+GRID <- c(sp2_m21 = "b2_trailing_sp2_m21_s1-4", sp1_m41 = "b2_trailing_sp1_m41_s1-4", sp5_m5 = "b2_trailing_sp5_m5_s1-4",
+          sp2_m11 = "b2_trailing_sp2_m11_s1-4", sp1_m5 = "b2_trailing_sp1_m5_s1-4", sp5_m13 = "b2_trailing_sp5_m13_s1-4")
+RUNS <- c(RUNS, GRID)
+CANDIDATES <- c("b4", "b2", "b5", "b2_trailing", "b2_trailing_s5_8", "b2_trailing_nohist", names(GRID))
 run_dir <- file.path(root, "screen_coverage", "02_cache", "experiments", "coverage_product")
 for (nm in names(RUNS)) {
   f <- file.path(run_dir, RUNS[[nm]], sprintf("seqheads_%d.rds", sort(unique(PR$rows$game_id))))

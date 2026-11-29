@@ -3019,3 +3019,15 @@ The owner said set up the spacing and length tests after trailing B2 went live.
 - **Judging rule set before training** · beats live on the main curve by more than start noise (interval below 0), not worse after +0.52 s, passes the five frozen conditions against matched
 - **Fixed** · the past-only test's pair control read the oldest history step instead of the current one. Now step 1. Live rerun passes, 199 of 199
 - Waiting for the owner's go to train
+
+## 2026-11-29 (early morning) — History spacing and length grid trained · live 9 × 0.2 s stays
+
+The owner said "train all six". Six runs, 10 folds × starts 1–4, trained 23:20 to about 04:30.
+
+- **Memory.** 41-moment folds take about 8 GB each (live about 3). The first launch at 12 at once ran out of memory within 3 minutes and was stopped before anything was saved. Relaunched with a queue that starts a fold only while 10 GB is free
+- **Scoring.** `40_evaluate_horizons.R` (six candidates added) and new `50_spacing_compare.R` (`screen_coverage/03_outputs/experiments_spacing/`), each run paired against live
+- **Main curve, run minus live.** 41 × 0.04 s +0.009 (+0.003 to +0.015) · 21 × 0.08 s +0.001 · 13 × 0.2 s (2.4 s) +0.010 (+0.003 to +0.016) · 5 × 0.2 s (0.8 s) −0.006 (−0.014 to +0.004) · 11 × 0.08 s +0.001 · 5 × 0.04 s −0.000. Start noise 0.006
+- **After the screen (+0.52 to +1.5 s).** Every run but 5 × 0.2 s and 21 × 0.08 s is worse, from +0.016 (every frame) to +0.038 (2.4 s)
+- **Decision.** None passes the rule set before training. Live 9 × 0.2 s stays. 5 × 0.2 s is the closest, inside start noise, and loses at −2 s (+0.030)
+- **Reading.** Finer spacing never helped and longer histories hurt. With about 1,200 training screens per fold, more history steps cost more than they add. Untried · coarser spacing (0.4 s)
+- No past-only test (nothing put forward). Write-up in `docs/project/coverage_experiments.md`

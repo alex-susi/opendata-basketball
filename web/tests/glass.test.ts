@@ -57,7 +57,7 @@ describe("rebounding roles", () => {
       .find(({ play, shot }) => (play.ann!.glass ?? []).some((g) => g.f === shot.f && g.role === "crash"))!;
     // The roles get their own group on the shot card, one line each with how many attackers took it.
     const lines = shotCard(play, shot, { peak: false, season: null }).lines;
-    const at = lines.findIndex((l) => l.head && l.k === "Rebounding Roles");
+    const at = lines.findIndex((l) => l.head && l.k === "Rebounding");
     expect(at).toBeGreaterThan(-1);
     expect(lines.slice(at + 1, at + 5).map((l) => l.k)).toEqual(["Crash", "Retreat", "Safety", "Hold"]);
     expect(Number(lines[at + 1].v)).toBeGreaterThan(0);

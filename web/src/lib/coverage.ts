@@ -237,7 +237,9 @@ export function lanesAt(file: LanesFile, possession: string, frame: number, f0: 
 // over + drop. Switch is one call for both.
 
 export interface PartRow { label: string; pct: number; top: boolean }
-export const PART_COLORS: Record<string, string> = { over: "#3987e5", under: "#199e70", switch: "#d55181", show: "#c98500", drop: "#d95926" };
+// Picked for contrast within each defender's three (owner, 2026-11-29): blue / lime / purple on the ball, yellow /
+// red-orange / purple on the screener. CoveragePanel.svelte and CoverageScout.svelte colour coverage names the same.
+export const PART_COLORS: Record<string, string> = { over: "#2E86E8", under: "#7CBF2E", switch: "#A463E8", show: "#E0A800", drop: "#EE5A24" };
 
 function parts(calls: string[], pct: number[], labels: string[]): PartRow[] {
   const rows = labels.map((label) => ({ label, pct: calls.reduce((s, c, j) => s + (c.split(" + ").includes(label) ? pct[j] : 0), 0), top: false }));

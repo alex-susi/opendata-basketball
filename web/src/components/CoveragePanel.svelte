@@ -169,8 +169,7 @@
     <span class="card-head">{title}</span>
   {/if}
   <!-- One grid for the defender's three rows: colour square, option, %, then the bar (or, with the trace on, one
-       stacked trace across all three rows), then his cues. The squares keep their room with the trace off, so
-       switching moves nothing. -->
+       stacked trace across all three rows), then his cues. Switching the trace changes only the graph column. -->
   <div class="cp-sec" class:traced={viewer.ann.trace}>
     {#each rows as row, i (row.label)}
       {@const k = CUE_ROWS[i]}
@@ -203,7 +202,8 @@
     <rect x="0" y="0" width="100" height="100" class="cp-trace-bg" />
     {#each stackSegments(labels) as seg, j (j)}
       {#each seg as band, b (b)}
-        <polygon points={band} fill={PART_COLORS[labels[b]]} opacity="0.85" />
+        <!-- A thin dark rule round each band, so neighbouring coverages stay apart. -->
+        <polygon points={band} fill={PART_COLORS[labels[b]]} fill-opacity="0.9" class="cp-band" />
       {/each}
     {/each}
     <line x1={tx(0)} x2={tx(0)} y1="0" y2="100" class="cp-trace-pick" />
@@ -250,16 +250,16 @@
   /* Colour square, option, %, bar or trace, then the cue's label, value and motion. Fixed columns, so nothing moves in
      playback or when the trace is switched on. */
   .cp-sec {
-    display: grid; grid-template-columns: 8px 44px 30px minmax(0, 1fr) 54px 42px 70px; grid-auto-rows: 16px;
+    display: grid; grid-template-columns: 8px 40px 28px minmax(0, 1fr) 54px 42px 70px; grid-auto-rows: 16px;
     column-gap: 6px; row-gap: 1px; align-items: center; color: var(--muted); font-variant-numeric: tabular-nums;
   }
   .cp-sec > :global(.cov-label) { grid-column: 2; }
   .cp-sec > :global(.cov-pct) { grid-column: 3; }
   .cp-sec > :global(.cov-bar) { grid-column: 4; }
   .cp-sec .top { color: var(--ink); font-weight: 600; }
-  /* The colour square: room kept with the trace off, shown with it on. */
-  .cp-sq { grid-column: 1; width: 8px; height: 8px; border-radius: 2px; opacity: 0; transition: opacity .15s; }
-  .cp-sec.traced .cp-sq { opacity: 1; }
+  /* The colour key beside each option, with the trace on or off. The option and its % sit close together. */
+  .cp-sq { grid-column: 1; width: 8px; height: 8px; border-radius: 2px; }
+  .cp-band { stroke: #2B303B; stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .cp-sec > .cp-cue-k { grid-column: 5; padding-left: 8px; border-left: 1px solid var(--line); }
   .cp-sec > .cp-cue-v { grid-column: 6; }
   .cp-sec > .cp-cue-v.span { grid-column: 6 / span 2; }
@@ -279,6 +279,6 @@
   .cp-trace-now { stroke: var(--ink); stroke-width: 1; opacity: .6; vector-effect: non-scaling-stroke; }
   .cp-pin button { padding: 0; border: 0; background: none; color: var(--off); font: inherit; cursor: pointer; text-decoration: underline; }
   /* cp-switch, so the site's global .switch toggle style never reaches a coverage name. */
-  .cp-over { color: #3987e5; } .cp-under { color: #199e70; } .cp-switch { color: #d55181; }
-  .cp-show { color: #c98500; } .cp-drop { color: #d95926; }
+  .cp-over { color: #2E86E8; } .cp-under { color: #7CBF2E; } .cp-switch { color: #A463E8; }
+  .cp-show { color: #E0A800; } .cp-drop { color: #EE5A24; }
 </style>
