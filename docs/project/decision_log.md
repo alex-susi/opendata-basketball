@@ -3052,3 +3052,32 @@ Page only. No change to the live model or its numbers.
 - **Recall and precision matrices** · fixed column widths on every slider frame, an Actual coverage row title and a Model's prediction column title, row and column coverage names in one font. The blue titles now read Recall / Precision only
 - **Example Play** · the probabilities are each defender's part (On the Ball over / under / switch, On the Screener show / drop / switch), each with its own trace, as on the play viewer's card. The "On the ball ·" summary line removed
 - Site copy `web/public/docs/screen_coverage_model.html` updated. Artifact not republished
+
+## 2026-11-29 — Trailing B2 without acceleration and turn · not put forward, live unchanged
+
+The owner said retrain without the two inputs the importance check found covered by the history.
+
+- **Change** · `03_train_transformer.R --drop=accel,turn` (new option), run `b2_trailing_noaccelturn_s1-4`, 10 folds × starts 1–4. Judging rule written before training · match live within start noise (0.006) on the main curve, −2 s to −1 s and after the screen
+- **Result** · main curve +0.011 (+0.003 to +0.020) worse than live, 7 of 10 games. −1 s to the marker +0.013, worst at −0.4 s (+0.018). Screener's defender +0.009, ball handler's defender +0.004. Still 0.020 better than matched
+- **Decision** · fails the rule. Acceleration and turn stay in the live model
+- **Reading** · the speed history holds the same information, but the model reads it more easily from the ready-made rate. A swap test near 0 shows redundancy, and only a retrain shows whether the model can do without the input. Write-up in `docs/project/coverage_experiments.md` ("Trailing B2 without acceleration and turn")
+
+## 2026-11-29 — Trailing B2 without turn · matches live
+
+The owner said try dropping turn alone.
+
+- **Change** · `03_train_transformer.R --drop=turn`, run `b2_trailing_noturn_s1-4`, 10 folds × starts 1–4, same rule as the acceleration-and-turn run (set before training)
+- **Result** · main curve −0.001 (−0.009 to +0.007) against live, 3 of 10 games worse. −2 s to −1 s −0.005, after the screen +0.000. Better than matched by 0.032 and passes all five conditions
+- **Verdict** · matches live. So the loss in the earlier run came from acceleration
+- **Not promoted.** Same accuracy with one input fewer. Promotion is the owner's call and would need the past-only test, a promotion script and the Example Play and model page updated
+
+## 2026-11-29 (late afternoon) — Trailing B2 without turn made the live model (owner's choice)
+
+The owner said "Yes, set up promotion" after the run without turn matched live in every window.
+
+- **Past-only test** · `42_test_past_only_episodes.R --run=b2_trailing_noturn_s1-4`, 199 of 199 rows pass. 42 already reads a run's dropped inputs
+- **`52_promote_noturn.R`** (new, modelled on 47). Checks the past-only CSV, keeps trailing B2's folds in `02_cache/v2_trailing_2026-11-28/tf/` (`SEQ_TRAIL_DIR` in `R/predictions.R`), copies the no-turn networks into `02_cache/tf/`, reruns 06, 44 and 45, and freezes release `live_2026-11-29_noturn` (64 files). Its rerun leaves turn out of the trailing histories and matches the saved probabilities to 7e-8. Releases `live_2026-11-28_trailing` and earlier stay for rollback
+- **Shared names** · `LIVE_RELEASE` is `live_2026-11-29_noturn`, `SEQ_MODEL` adds "no turn input". `14_weighted_scores.R` now compares against trailing B2 (`SEQ_TRAIL_DIR`). `04_evaluate.R` label updated. `25_example_play.R` exports only the inputs the live networks read
+- **On the 1,463 graded screens** (−2 s to +1 s) · main curve 1.098 against 1.100, 0.002 better (−0.007 to +0.010), 7 of 10 games. Before the screen 1.275 (was 1.278), after 0.662 (was 0.664). Against the logistic baseline 0.094 better (0.070 to 0.117). Switch AUC 0.78. Top coverage right at the pick frame 68.9%, at −0.4 s 55.5%
+- **Reruns** · 04, 14, 15, 22, 23, 25, 26, 27 and the site's coverage EDA tab. Model page (and site copy) and reads page updated, Example Play and matrices re-embedded, the turn row removed from both replays. In the browser the Coverage Read card shows the new release (pick-114243-1-0 at −0.2 s · over 95%, show 63%, over + show 62%)
+- **Not changed** · the personnel bullet on the model page ("catches 46% of switches with a guard on the screener") still comes from `31_personnel_compare.R`, last run on the 2026-11-19 model

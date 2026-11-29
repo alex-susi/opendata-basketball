@@ -1,4 +1,4 @@
 call,actual_screens,read_screens,recall,precision,habit
-switch,20,10.8003,0.2363,0.4376,0-9 earlier screens
-switch,51,30.1001,0.2388,0.4045,10-29
-switch,140,93.9646,0.2921,0.4352,30+
+switch,20,9.3852,0.209,0.4453,0-9 earlier screens
+switch,51,30.0324,0.2313,0.3928,10-29
+switch,140,90.1739,0.2864,0.4447,30+

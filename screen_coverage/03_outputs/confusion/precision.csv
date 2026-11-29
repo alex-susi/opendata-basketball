@@ -1,133 +1,133 @@
 model,part,moment,actual,read,precision
-live transformer,joint,main curve,over + show,over + show,0.6052
-live transformer,joint,main curve,over + show,over + drop,0.1814
-live transformer,joint,main curve,over + show,under + drop,0.0726
-live transformer,joint,main curve,over + show,under + show,0.1638
-live transformer,joint,main curve,over + show,switch,0.243
-live transformer,joint,main curve,over + drop,over + show,0.1772
-live transformer,joint,main curve,over + drop,over + drop,0.5643
-live transformer,joint,main curve,over + drop,under + drop,0.173
-live transformer,joint,main curve,over + drop,under + show,0.0696
-live transformer,joint,main curve,over + drop,switch,0.1063
-live transformer,joint,main curve,under + drop,over + show,0.0361
-live transformer,joint,main curve,under + drop,over + drop,0.1115
-live transformer,joint,main curve,under + drop,under + drop,0.5222
-live transformer,joint,main curve,under + drop,under + show,0.1582
-live transformer,joint,main curve,under + drop,switch,0.0842
-live transformer,joint,main curve,under + show,over + show,0.0581
-live transformer,joint,main curve,under + show,over + drop,0.0377
-live transformer,joint,main curve,under + show,under + drop,0.1358
-live transformer,joint,main curve,under + show,under + show,0.4161
-live transformer,joint,main curve,under + show,switch,0.138
-live transformer,joint,main curve,switch,over + show,0.1234
-live transformer,joint,main curve,switch,over + drop,0.1052
-live transformer,joint,main curve,switch,under + drop,0.0964
-live transformer,joint,main curve,switch,under + show,0.1923
-live transformer,joint,main curve,switch,switch,0.4286
-live transformer,joint,-0.4 s,over + show,over + show,0.6066
-live transformer,joint,-0.4 s,over + show,over + drop,0.1623
-live transformer,joint,-0.4 s,over + show,under + drop,0.0753
-live transformer,joint,-0.4 s,over + show,under + show,0.1395
-live transformer,joint,-0.4 s,over + show,switch,0.2621
-live transformer,joint,-0.4 s,over + drop,over + show,0.1591
-live transformer,joint,-0.4 s,over + drop,over + drop,0.5852
-live transformer,joint,-0.4 s,over + drop,under + drop,0.1505
-live transformer,joint,-0.4 s,over + drop,under + show,0.0233
-live transformer,joint,-0.4 s,over + drop,switch,0.1379
-live transformer,joint,-0.4 s,under + drop,over + show,0.028
-live transformer,joint,-0.4 s,under + drop,over + drop,0.1246
-live transformer,joint,-0.4 s,under + drop,under + drop,0.4946
-live transformer,joint,-0.4 s,under + drop,under + show,0.2558
-live transformer,joint,-0.4 s,under + drop,switch,0.0966
-live transformer,joint,-0.4 s,under + show,over + show,0.0804
-live transformer,joint,-0.4 s,under + show,over + drop,0.023
-live transformer,joint,-0.4 s,under + show,under + drop,0.172
-live transformer,joint,-0.4 s,under + show,under + show,0.3488
-live transformer,joint,-0.4 s,under + show,switch,0.1241
-live transformer,joint,-0.4 s,switch,over + show,0.1259
-live transformer,joint,-0.4 s,switch,over + drop,0.1049
-live transformer,joint,-0.4 s,switch,under + drop,0.1075
-live transformer,joint,-0.4 s,switch,under + show,0.2326
-live transformer,joint,-0.4 s,switch,switch,0.3793
-live transformer,joint,0.0 s,over + show,over + show,0.728
-live transformer,joint,0.0 s,over + show,over + drop,0.1331
-live transformer,joint,0.0 s,over + show,under + drop,0.0213
-live transformer,joint,0.0 s,over + show,under + show,0.1053
-live transformer,joint,0.0 s,over + show,switch,0.2235
-live transformer,joint,0.0 s,over + drop,over + show,0.1194
-live transformer,joint,0.0 s,over + drop,over + drop,0.723
-live transformer,joint,0.0 s,over + drop,under + drop,0.078
+live transformer,joint,main curve,over + show,over + show,0.6044
+live transformer,joint,main curve,over + show,over + drop,0.1824
+live transformer,joint,main curve,over + show,under + drop,0.0909
+live transformer,joint,main curve,over + show,under + show,0.1725
+live transformer,joint,main curve,over + show,switch,0.2287
+live transformer,joint,main curve,over + drop,over + show,0.1768
+live transformer,joint,main curve,over + drop,over + drop,0.5606
+live transformer,joint,main curve,over + drop,under + drop,0.1882
+live transformer,joint,main curve,over + drop,under + show,0.0741
+live transformer,joint,main curve,over + drop,switch,0.108
+live transformer,joint,main curve,under + drop,over + show,0.0352
+live transformer,joint,main curve,under + drop,over + drop,0.112
+live transformer,joint,main curve,under + drop,under + drop,0.5119
+live transformer,joint,main curve,under + drop,under + show,0.1357
+live transformer,joint,main curve,under + drop,switch,0.0891
+live transformer,joint,main curve,under + show,over + show,0.059
+live transformer,joint,main curve,under + show,over + drop,0.0379
+live transformer,joint,main curve,under + show,under + drop,0.1172
+live transformer,joint,main curve,under + show,under + show,0.4302
+live transformer,joint,main curve,under + show,switch,0.1415
+live transformer,joint,main curve,switch,over + show,0.1245
+live transformer,joint,main curve,switch,over + drop,0.1071
+live transformer,joint,main curve,switch,under + drop,0.0919
+live transformer,joint,main curve,switch,under + show,0.1875
+live transformer,joint,main curve,switch,switch,0.4327
+live transformer,joint,-0.4 s,over + show,over + show,0.6018
+live transformer,joint,-0.4 s,over + show,over + drop,0.1672
+live transformer,joint,-0.4 s,over + show,under + drop,0.0795
+live transformer,joint,-0.4 s,over + show,under + show,0.2264
+live transformer,joint,-0.4 s,over + show,switch,0.2353
+live transformer,joint,-0.4 s,over + drop,over + show,0.1649
+live transformer,joint,-0.4 s,over + drop,over + drop,0.5763
+live transformer,joint,-0.4 s,over + drop,under + drop,0.1818
+live transformer,joint,-0.4 s,over + drop,under + show,0
+live transformer,joint,-0.4 s,over + drop,switch,0.1324
+live transformer,joint,-0.4 s,under + drop,over + show,0.0298
+live transformer,joint,-0.4 s,under + drop,over + drop,0.1234
+live transformer,joint,-0.4 s,under + drop,under + drop,0.5114
+live transformer,joint,-0.4 s,under + drop,under + show,0.2075
+live transformer,joint,-0.4 s,under + drop,switch,0.1029
+live transformer,joint,-0.4 s,under + show,over + show,0.0684
+live transformer,joint,-0.4 s,under + show,over + drop,0.0276
+live transformer,joint,-0.4 s,under + show,under + drop,0.1364
+live transformer,joint,-0.4 s,under + show,under + show,0.3585
+live transformer,joint,-0.4 s,under + show,switch,0.1618
+live transformer,joint,-0.4 s,switch,over + show,0.1351
+live transformer,joint,-0.4 s,switch,over + drop,0.1055
+live transformer,joint,-0.4 s,switch,under + drop,0.0909
+live transformer,joint,-0.4 s,switch,under + show,0.2075
+live transformer,joint,-0.4 s,switch,switch,0.3676
+live transformer,joint,0.0 s,over + show,over + show,0.7369
+live transformer,joint,0.0 s,over + show,over + drop,0.1346
+live transformer,joint,0.0 s,over + show,under + drop,0.0142
+live transformer,joint,0.0 s,over + show,under + show,0.0704
+live transformer,joint,0.0 s,over + show,switch,0.1921
+live transformer,joint,0.0 s,over + drop,over + show,0.1103
+live transformer,joint,0.0 s,over + drop,over + drop,0.7163
+live transformer,joint,0.0 s,over + drop,under + drop,0.0922
 live transformer,joint,0.0 s,over + drop,under + show,0
-live transformer,joint,0.0 s,over + drop,switch,0.0503
-live transformer,joint,0.0 s,under + drop,over + show,0.0117
-live transformer,joint,0.0 s,under + drop,over + drop,0.0594
-live transformer,joint,0.0 s,under + drop,under + drop,0.7092
-live transformer,joint,0.0 s,under + drop,under + show,0.1447
-live transformer,joint,0.0 s,under + drop,switch,0.0726
-live transformer,joint,0.0 s,under + show,over + show,0.0313
-live transformer,joint,0.0 s,under + show,over + drop,0.0126
-live transformer,joint,0.0 s,under + show,under + drop,0.1206
-live transformer,joint,0.0 s,under + show,under + show,0.5395
-live transformer,joint,0.0 s,under + show,switch,0.1564
-live transformer,joint,0.0 s,switch,over + show,0.1096
-live transformer,joint,0.0 s,switch,over + drop,0.0719
-live transformer,joint,0.0 s,switch,under + drop,0.0709
-live transformer,joint,0.0 s,switch,under + show,0.2105
-live transformer,joint,0.0 s,switch,switch,0.4972
-live transformer,guard,main curve,over,over,0.7546
-live transformer,guard,main curve,over,under,0.24
-live transformer,guard,main curve,over,switch,0.3009
-live transformer,guard,main curve,under,over,0.1242
-live transformer,guard,main curve,under,under,0.6276
-live transformer,guard,main curve,under,switch,0.2016
-live transformer,guard,main curve,switch,over,0.1212
-live transformer,guard,main curve,switch,under,0.1324
-live transformer,guard,main curve,switch,switch,0.4975
-live transformer,guard,-0.4 s,over,over,0.7464
-live transformer,guard,-0.4 s,over,under,0.2081
-live transformer,guard,-0.4 s,over,switch,0.3289
-live transformer,guard,-0.4 s,under,over,0.1309
-live transformer,guard,-0.4 s,under,under,0.6309
-live transformer,guard,-0.4 s,under,switch,0.2105
-live transformer,guard,-0.4 s,switch,over,0.1228
-live transformer,guard,-0.4 s,switch,under,0.1611
-live transformer,guard,-0.4 s,switch,switch,0.4605
-live transformer,guard,0.0 s,over,over,0.8452
-live transformer,guard,0.0 s,over,under,0.094
-live transformer,guard,0.0 s,over,switch,0.2555
-live transformer,guard,0.0 s,under,over,0.0586
-live transformer,guard,0.0 s,under,under,0.7692
-live transformer,guard,0.0 s,under,switch,0.2044
-live transformer,guard,0.0 s,switch,over,0.0962
-live transformer,guard,0.0 s,switch,under,0.1368
-live transformer,guard,0.0 s,switch,switch,0.5401
-live transformer,big,main curve,show,show,0.6508
-live transformer,big,main curve,show,drop,0.2179
-live transformer,big,main curve,show,switch,0.3668
-live transformer,big,main curve,drop,show,0.2137
-live transformer,big,main curve,drop,drop,0.6741
-live transformer,big,main curve,drop,switch,0.1513
-live transformer,big,main curve,switch,show,0.1354
-live transformer,big,main curve,switch,drop,0.108
-live transformer,big,main curve,switch,switch,0.4819
-live transformer,big,-0.4 s,show,show,0.6626
-live transformer,big,-0.4 s,show,drop,0.1906
-live transformer,big,-0.4 s,show,switch,0.3951
-live transformer,big,-0.4 s,drop,show,0.193
-live transformer,big,-0.4 s,drop,drop,0.6975
-live transformer,big,-0.4 s,drop,switch,0.1728
-live transformer,big,-0.4 s,switch,show,0.1444
-live transformer,big,-0.4 s,switch,drop,0.1119
-live transformer,big,-0.4 s,switch,switch,0.4321
-live transformer,big,0.0 s,show,show,0.7358
-live transformer,big,0.0 s,show,drop,0.1459
-live transformer,big,0.0 s,show,switch,0.35
-live transformer,big,0.0 s,drop,show,0.1297
-live transformer,big,0.0 s,drop,drop,0.7819
-live transformer,big,0.0 s,drop,switch,0.1
-live transformer,big,0.0 s,switch,show,0.1345
-live transformer,big,0.0 s,switch,drop,0.0722
-live transformer,big,0.0 s,switch,switch,0.55
+live transformer,joint,0.0 s,over + drop,switch,0.0791
+live transformer,joint,0.0 s,under + drop,over + show,0.0077
+live transformer,joint,0.0 s,under + drop,over + drop,0.0628
+live transformer,joint,0.0 s,under + drop,under + drop,0.7163
+live transformer,joint,0.0 s,under + drop,under + show,0.1408
+live transformer,joint,0.0 s,under + drop,switch,0.0734
+live transformer,joint,0.0 s,under + show,over + show,0.0348
+live transformer,joint,0.0 s,under + show,over + drop,0.0162
+live transformer,joint,0.0 s,under + show,under + drop,0.0922
+live transformer,joint,0.0 s,under + show,under + show,0.5634
+live transformer,joint,0.0 s,under + show,switch,0.1638
+live transformer,joint,0.0 s,switch,over + show,0.1103
+live transformer,joint,0.0 s,switch,over + drop,0.07
+live transformer,joint,0.0 s,switch,under + drop,0.0851
+live transformer,joint,0.0 s,switch,under + show,0.2254
+live transformer,joint,0.0 s,switch,switch,0.4915
+live transformer,guard,main curve,over,over,0.7531
+live transformer,guard,main curve,over,under,0.2627
+live transformer,guard,main curve,over,switch,0.2929
+live transformer,guard,main curve,under,over,0.1244
+live transformer,guard,main curve,under,under,0.604
+live transformer,guard,main curve,under,switch,0.2193
+live transformer,guard,main curve,switch,over,0.1226
+live transformer,guard,main curve,switch,under,0.1332
+live transformer,guard,main curve,switch,switch,0.4878
+live transformer,guard,-0.4 s,over,over,0.7451
+live transformer,guard,-0.4 s,over,under,0.2438
+live transformer,guard,-0.4 s,over,switch,0.3467
+live transformer,guard,-0.4 s,under,over,0.1287
+live transformer,guard,-0.4 s,under,under,0.6125
+live transformer,guard,-0.4 s,under,switch,0.2133
+live transformer,guard,-0.4 s,switch,over,0.1262
+live transformer,guard,-0.4 s,switch,under,0.1437
+live transformer,guard,-0.4 s,switch,switch,0.44
+live transformer,guard,0.0 s,over,over,0.8418
+live transformer,guard,0.0 s,over,under,0.087
+live transformer,guard,0.0 s,over,switch,0.2283
+live transformer,guard,0.0 s,under,over,0.0606
+live transformer,guard,0.0 s,under,under,0.7696
+live transformer,guard,0.0 s,under,switch,0.2205
+live transformer,guard,0.0 s,switch,over,0.0976
+live transformer,guard,0.0 s,switch,under,0.1435
+live transformer,guard,0.0 s,switch,switch,0.5512
+live transformer,big,main curve,show,show,0.6506
+live transformer,big,main curve,show,drop,0.2202
+live transformer,big,main curve,show,switch,0.3623
+live transformer,big,main curve,drop,show,0.2112
+live transformer,big,main curve,drop,drop,0.6712
+live transformer,big,main curve,drop,switch,0.1585
+live transformer,big,main curve,switch,show,0.1382
+live transformer,big,main curve,switch,drop,0.1086
+live transformer,big,main curve,switch,switch,0.4792
+live transformer,big,-0.4 s,show,show,0.6484
+live transformer,big,-0.4 s,show,drop,0.1994
+live transformer,big,-0.4 s,show,switch,0.4286
+live transformer,big,-0.4 s,drop,show,0.2009
+live transformer,big,-0.4 s,drop,drop,0.6911
+live transformer,big,-0.4 s,drop,switch,0.1786
+live transformer,big,-0.4 s,switch,show,0.1507
+live transformer,big,-0.4 s,switch,drop,0.1094
+live transformer,big,-0.4 s,switch,switch,0.3929
+live transformer,big,0.0 s,show,show,0.742
+live transformer,big,0.0 s,show,drop,0.1443
+live transformer,big,0.0 s,show,switch,0.3106
+live transformer,big,0.0 s,drop,show,0.1218
+live transformer,big,0.0 s,drop,drop,0.7808
+live transformer,big,0.0 s,drop,switch,0.1364
+live transformer,big,0.0 s,switch,show,0.1362
+live transformer,big,0.0 s,switch,drop,0.075
+live transformer,big,0.0 s,switch,switch,0.553
 logistic baseline,joint,main curve,over + show,over + show,0.5352
 logistic baseline,joint,main curve,over + show,over + drop,0.2042
 logistic baseline,joint,main curve,over + show,under + drop,0.1213

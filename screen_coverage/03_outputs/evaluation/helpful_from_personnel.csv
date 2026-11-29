@@ -9,6 +9,7 @@ b2_trailing,TRUE,785,138,1
 b2_trailing_s5_8,TRUE,809,153,1
 sp2_m21,TRUE,793,148,1
 sp2_m11,TRUE,773,141,1
+noturn,TRUE,778,144,1
 live,FALSE,61,4,1
 logistic,FALSE,45,4,0
 matched,FALSE,68,3,1
@@ -25,11 +26,14 @@ sp5_m5,FALSE,113,7,1
 sp2_m11,FALSE,109,5,1
 sp1_m5,FALSE,102,6,1
 sp5_m13,FALSE,99,4,1
+noaccelturn,FALSE,115,9,1
+noturn,FALSE,112,5,1
 logistic,TRUE,506,95,0
 b2_trailing_nohist,TRUE,774,131,1
 sp1_m41,TRUE,770,146,1
 sp5_m5,TRUE,794,150,1
 sp1_m5,TRUE,776,143,1
 sp5_m13,TRUE,758,142,1
+noaccelturn,TRUE,781,143,1
 so_far,TRUE,58,41,0
 so_far,FALSE,2,2,0

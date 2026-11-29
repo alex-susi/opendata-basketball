@@ -4,11 +4,11 @@ model,call,screens,caught
 "live transformer, v1 (until 2026-11-12)",under + drop,163,0.3681
 "live transformer, v1 (until 2026-11-12)",under + show,109,0.1468
 "live transformer, v1 (until 2026-11-12)",switch,211,0.1991
-"live transformer, trailing speeds and pair distances on the episode rows (since 2026-11-28)",over + show,497,0.6982
-"live transformer, trailing speeds and pair distances on the episode rows (since 2026-11-28)",over + drop,483,0.7391
-"live transformer, trailing speeds and pair distances on the episode rows (since 2026-11-28)",under + drop,163,0.2822
-"live transformer, trailing speeds and pair distances on the episode rows (since 2026-11-28)",under + show,109,0.1376
-"live transformer, trailing speeds and pair distances on the episode rows (since 2026-11-28)",switch,211,0.2607
+"live transformer, trailing speeds and pair distances, no turn, on the episode rows (since 2026-11-29)",over + show,497,0.6901
+"live transformer, trailing speeds and pair distances, no turn, on the episode rows (since 2026-11-29)",over + drop,483,0.735
+"live transformer, trailing speeds and pair distances, no turn, on the episode rows (since 2026-11-29)",under + drop,163,0.2761
+"live transformer, trailing speeds and pair distances, no turn, on the episode rows (since 2026-11-29)",under + show,109,0.1743
+"live transformer, trailing speeds and pair distances, no turn, on the episode rows (since 2026-11-29)",switch,211,0.237
 "logistic baseline, v2",over + show,497,0.7103
 "logistic baseline, v2",over + drop,483,0.6853
 "logistic baseline, v2",under + drop,163,0.1104

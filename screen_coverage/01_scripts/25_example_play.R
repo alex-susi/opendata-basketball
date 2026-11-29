@@ -7,9 +7,10 @@
 # model saw and said:
 #   players   court positions of all ten at every stored frame from -3.6 s (for the 1.6 s trails), in the pages' half
 #             court drawing (10 px per ft, hoop at the top)
-#   inputs    the four screen players' level, level change, time held at a level, speed, speed change and turn
-#             (since trailing B2 went live on 2026-11-28, from episodes_v2/sequences_pairs_trailing.rds, the
-#             histories it reads), and the screen-wide numbers (logistic_per_frame.rds and the context matrix)
+#   inputs    the four screen players' movement inputs that the live model reads, such as level, level change,
+#             time held at a level, speed and speed change (since trailing B2 went live on 2026-11-28, from
+#             episodes_v2/sequences_pairs_trailing.rds, the histories it reads; turn left out since 2026-11-29), and
+#             the screen-wide numbers (logistic_per_frame.rds and the context matrix)
 #   probs     the live transformer's five probabilities (held out, 4 random starts averaged) and the logistic
 #             baseline's, both in percent
 #
@@ -89,7 +90,10 @@ four <- function(f) {
   if (f %in% S$flip) m <- m * flip
   round(m, if (f %in% c("turn", "present")) 0 else if (f == "lvl_hold") 2 else 1)
 }
-inputs <- setNames(lapply(S$feats, four), S$feats)
+# Only the movement inputs the live networks read (turn left out since 2026-11-29, 52_promote_noturn.R).
+live_feats <- readRDS(file.path(root, "screen_coverage", "02_cache", "tf", "seqheads_188630.rds"))$norm$feats
+shown <- S$feats[S$feats %in% live_feats]
+inputs <- setNames(lapply(shown, four), shown)
 ctx <- S$ctx[rows, ]
 screen <- list(tta = round(X$tta_now, 1), d_hs = round(X$d_hs, 1), closeness = round(X$closeness, 2),
                hs_min = round(ctx[, "hs_min"], 1), since_hs_min = round(ctx[, "since_hs_min"], 2),

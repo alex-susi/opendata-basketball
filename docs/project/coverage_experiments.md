@@ -564,3 +564,66 @@ Set before training. The question is whether the simpler model gives up anything
 - **Better than live** · beats live on the main curve by more than start noise with the interval below 0, not worse after the screen
 - Either way it must pass the five frozen conditions against matched and the past-only test before the owner decides on promotion
 - Worse than start noise in any of the three windows means acceleration or turn carried something the history does not
+
+### Training
+
+- 10 folds × starts 1–4, 11:12 to 11:44 on 2026-11-29, all 10 at once (about 3 GB each)
+- Scored with `40_evaluate_horizons.R` (`noaccelturn`) and `50_spacing_compare.R` (`drop_verdict.csv`)
+
+### Results
+
+Run minus live, joint log loss, game-resampled intervals.
+
+| Window | Run | Live | Run minus live (interval) | Games worse |
+|---|---|---|---|---|
+| Main curve | 1.109 | 1.098 | **+0.011** (+0.003 to +0.020) | 7 of 10 |
+| −1 s to the marker | 1.160 | 1.146 | +0.013 (+0.004 to +0.024) | 7 |
+| −2 s to −1 s | 1.411 | 1.406 | +0.005 (−0.005 to +0.014) | 8 |
+| After the screen | 0.655 | 0.647 | +0.007 (−0.015 to +0.034) | 4 |
+
+- **By defender (main curve)** · screener's defender +0.009 (+0.004 to +0.015), ball handler's defender +0.004 (−0.004 to +0.012)
+- **By time** · worst just before the marker, +0.018 at −0.4 s (+0.007 to +0.031). Level with live at +0.4 s
+- **Against matched** · still better by 0.020 and passes all five frozen conditions. The loss is against trailing B2 only
+- **Verdict by the rule set before training** · does not match live (main curve and after-screen window above start noise). Not put forward
+
+### Reading the results
+
+- **The information is in the history, but the model learns it more easily from the ready-made rate.** The swap test showed the speed history carries what acceleration says. A model trained without acceleration still has to work out the speed change across moments itself, and with about 1,200 training screens per fold it does that less well
+- **The loss sits where acceleration mattered most** · just before the screen, and mostly for the screener's defender, the one deciding between showing and dropping
+- **Turn is not separated from acceleration here.** Turn alone was barely used in the importance check, so most of the loss is likely acceleration
+- **Lesson for the importance check** · a swap rise near 0 says the information is redundant, not that the model can do without the ready-made input. The retrain is what decides
+
+## Trailing B2 without turn
+
+The owner said try dropping turn alone after the run without acceleration and turn lost (2026-11-29). Turn was barely used in the importance check (+0.0015 when scrambled).
+
+- **One change against live** · turn left out of every history moment, 29 player inputs in place of 30. Everything else unchanged
+- `03_train_transformer.R ... --pairs --motion=trailing --drop=turn`, run `b2_trailing_noturn_s1-4`
+- **Judged by the same rule, set before training** · matches live if the main curve, −2 s to −1 s and after-screen windows each sit under start noise (0.006). Better than live if it beats live on the main curve by more than start noise with the interval below 0 and is not worse after the screen
+
+### Results
+
+10 folds × starts 1–4, 11:52 to 12:24 on 2026-11-29. Run minus live, joint log loss.
+
+| Window | Run | Live | Run minus live (interval) | Games worse |
+|---|---|---|---|---|
+| Main curve | 1.097 | 1.098 | **−0.001** (−0.009 to +0.007) | 3 of 10 |
+| −1 s to the marker | 1.146 | 1.146 | −0.000 (−0.009 to +0.010) | 4 |
+| −2 s to −1 s | 1.401 | 1.406 | −0.005 (−0.016 to +0.006) | 5 |
+| After the screen | 0.647 | 0.647 | +0.000 (−0.016 to +0.019) | 5 |
+
+- **By defender (main curve)** · ball handler's defender −0.002, screener's defender +0.000
+- **By time** · within ±0.008 of live from −2 s to +0.8 s. +0.014 at +1.2 s (−0.008 to +0.037), inside its interval
+- **Against matched** · better by 0.032 (0.024 to 0.039), passes all five frozen conditions
+- **Verdict by the rule set before training** · matches live. Not better than live
+
+### Reading the results
+
+- **Turn can go at no cost.** The model without it scores the same as live in every window, so live's turn input adds nothing the velocity history does not already give
+- **Acceleration is what the earlier run lost.** Without acceleration and turn the main curve was +0.011 worse, without turn alone −0.001
+- **Promotion is the owner's call** · same accuracy with one input fewer. It would need the past-only test on these networks, a promotion script like `47_promote_trailing.R`, and the Example Play and feature list updated to 15 measures
+
+### Promotion
+
+- The owner made it live on 2026-11-29 (`52_promote_noturn.R`, release `live_2026-11-29_noturn`). Past-only test 199 of 199
+- On the 1,463 graded screens · main curve 1.098 against 1.100, 0.002 better (−0.007 to +0.010)
