@@ -409,7 +409,7 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
             <li>Confident switch reads before the pick frame are the clearest problem</li>
           </ul></td></tr>
           <tr><td class="lead">Project folder</td><td><ul>
-            <li><span class="file">screen_coverage/01_scripts/</span> · six pipeline scripts (01–06), then checks, experiments and the product plan (07–50)</li>
+            <li><span class="file">screen_coverage/01_scripts/</span> · six pipeline scripts (01–06), then checks, experiments and the product plan (07–51)</li>
             <li><span class="file">02_cache/</span> · intermediates</li>
             <li><span class="file">03_outputs/</span> · results and figures</li>
             <li><span class="file">04_docs/</span> · this page</li>
@@ -1741,6 +1741,19 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
       <p class="sub">Every change to the models or this page, newest first</p>
     </div>
     <div class="log">
+      <div class="entry">
+        <time datetime="2026-11-29">2026-11-29</time>
+        <div>
+          <h3>Which inputs the live model leans on · checked without retraining</h3>
+          <ul class="tight">
+            <li>The owner asked how much each input adds without a retrain, suspecting acceleration repeats what the speed history already shows</li>
+            <li>New <span class="file">51_input_importance.R</span> reruns each game's four live networks with one input scrambled across screens, set to 0, or swapped for the same rate worked out from the history 0.2 s apart. The unchanged reruns match the saved forecasts</li>
+            <li>Acceleration · scrambled +0.020 on the main curve, swapped for the speed change between moments +0.0004. The model reads it and the speed history carries the same thing (correlation 0.98)</li>
+            <li>Turn is barely used (+0.0015). Motion inputs (+0.284) and pair relationships (+0.253) carry the model</li>
+            <li>Live model unchanged. A retrain without acceleration and turn would show what dropping them costs. Results in <span class="file">03_outputs/input_importance/</span></li>
+          </ul>
+        </div>
+      </div>
       <div class="entry">
         <time datetime="2026-11-29">2026-11-29 (early morning)</time>
         <div>

@@ -503,3 +503,64 @@ Bold · interval above 0.
 - **What the history is for.** The court at the frame plus current speeds carries the decision. The history adds where the play came from (early) and how the defenders came through the screen (after). 0.2 s steps cover both well enough. Frame-by-frame detail adds noise, not signal
 - **Live stays live.** Nothing here beats 9 × 0.2 s by more than random starts do
 - **If tested further** · coarser spacing is the only direction left untried (for example 5 moments 0.4 s apart over 1.6 s), since every comparison here favoured 0.2 s over finer spacing. Past-only tests were not rerun, since no setting was put forward
+
+## Which inputs live trailing B2 leans on
+
+How much the fitted live model uses each input, measured without retraining (owner's question, 2026-11-29). `51_input_importance.R` reruns each held-out game's four live networks on that game's eligible episode rows with one input changed and compares the joint log loss with the unchanged rerun (largest rerun difference 9e-8 on every game).
+
+- **Scramble** · the input is shuffled across the game's rows, all 10 players and 9 moments of a row together, 3 shuffles averaged. Missing players keep 0
+- **Zero** · the input set to 0, the value the model sees for a missing player
+- **Swap** · a rate input replaced by the same rate worked out from the history the model already sees, one moment (0.2 s) apart. The oldest moment keeps its value
+- Scored like the spacing grid · each screen once per window, game-resampled intervals. An input matters if the rise beats live start noise (0.006) with the interval above 0
+- It measures use by this fitted model. A model retrained without an input can pick up the signal from an overlapping input, so only a retrain shows what dropping one costs
+
+### Main curve
+
+| Input | Scramble rise (interval) | Zero rise | Swap rise |
+|---|---|---|---|
+| All motion (velocity, speed, accel, turn, level speed) | +0.284 (+0.246 to +0.326) | | |
+| All pair relationships | +0.253 (+0.241 to +0.267) | | |
+| Velocity | +0.142 | +0.058 | |
+| Speed + accel | +0.065 | +0.090 | |
+| Level | +0.057 | | |
+| Speed | +0.048 | +0.077 | |
+| Level speed | +0.047 | +0.024 | +0.0035 |
+| Handler–defender distance | +0.044 | | |
+| Defenses so far | +0.024 (+0.007 to +0.044) | | |
+| Acceleration | +0.020 (+0.017 to +0.024) | +0.014 | **+0.0004** (+0.0002 to +0.0007) |
+| Position groups | +0.022 | | |
+| Time to act | +0.013 | | |
+| Closing speed to handler / screener | +0.012 / +0.024 | +0.009 / +0.011 | +0.0016 / +0.0009 |
+| Court position (x, y) | +0.006 | | |
+| Level hold | +0.006 | | |
+| Closeness | +0.005 | | |
+| Offset from the handler | +0.003 | | |
+| Turn | +0.0015 (+0.000 to +0.003) | +0.002 | +0.0006 |
+
+Full table with every window in `screen_coverage/03_outputs/input_importance/importance.csv`.
+
+### Reading the results
+
+- **Acceleration is read and redundant.** Scrambling it costs +0.020, so the model uses it. Replacing it with the speed change between neighbouring moments costs +0.0004 (+0.0002 to +0.0007). The swapped value correlates 0.98 with the stored one. Everything acceleration tells the model is already in the speed history
+- **After the screen, zeroing acceleration helps** · −0.004 (−0.007 to −0.001), 8 of 10 games better. Scrambling costs only +0.004 there
+- **Turn is barely used** · scrambled +0.0015, under start noise in every window
+- **The other rates are also covered by the history** · every swap rises less than 0.004 (level speed the largest)
+- **Weakest inputs** · turn, offset from the handler, closeness, level hold and court position, each under start noise or barely above
+- **Motion and pair relationships carry the model** · scrambling either group costs over 0.25
+- **Next test if wanted** · one retrain of trailing B2 without acceleration and turn (10 folds × starts 1–4) settles whether dropping them costs anything
+
+## Trailing B2 without acceleration and turn
+
+The owner said retrain without the two inputs the importance check found covered by the history (2026-11-29).
+
+- **One change against live** · acceleration and turn left out of every player's 9 history moments, 28 player inputs in place of 30. Rows, splits, flags, architecture and starts 1–4 unchanged
+- `03_train_transformer.R --fold=<game> --data=episodes_v2 --personnel --positions=hard --pos-into=switch --memory=no --seeds=1,2,3,4 --pairs --motion=trailing --drop=accel,turn`, run `b2_trailing_noaccelturn_s1-4`
+
+### How it will be judged
+
+Set before training. The question is whether the simpler model gives up anything, so the rule asks it to match live.
+
+- **Matches live** · main curve minus live under start noise (+0.006), and the −2 s to −1 s and after-screen windows each under start noise too
+- **Better than live** · beats live on the main curve by more than start noise with the interval below 0, not worse after the screen
+- Either way it must pass the five frozen conditions against matched and the past-only test before the owner decides on promotion
+- Worse than start noise in any of the three windows means acceleration or turn carried something the history does not

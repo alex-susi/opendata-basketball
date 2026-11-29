@@ -3031,3 +3031,24 @@ The owner said "train all six". Six runs, 10 folds × starts 1–4, trained 23:2
 - **Decision.** None passes the rule set before training. Live 9 × 0.2 s stays. 5 × 0.2 s is the closest, inside start noise, and loses at −2 s (+0.030)
 - **Reading.** Finer spacing never helped and longer histories hurt. With about 1,200 training screens per fold, more history steps cost more than they add. Untried · coarser spacing (0.4 s)
 - No past-only test (nothing put forward). Write-up in `docs/project/coverage_experiments.md`
+
+## 2026-11-29 — Input importance of live trailing B2, without retraining
+
+The owner asked how much each input contributes without retraining, suspecting acceleration is redundant with the speed history.
+
+- **`51_input_importance.R`** reruns each fold's four live networks on its held-out eligible rows with one input scrambled (3 shuffles), zeroed or swapped for the rate worked out from the history one moment apart. Unchanged reruns match the saved probabilities (largest difference 9e-8). Output in `screen_coverage/03_outputs/input_importance/`
+- **Acceleration** · scrambled +0.020 on the main curve (+0.017 to +0.024), swapped for the speed change between moments +0.0004 (+0.0002 to +0.0007), correlation 0.98. The model reads it but the speed history carries the same thing. Zeroing it helps slightly after the screen (−0.004)
+- **Turn** · scrambled +0.0015, under start noise everywhere
+- **Strongest** · all motion inputs +0.284, all pair relationships +0.253, velocity +0.142
+- **Nothing changed in the live model.** A retrain without acceleration and turn would show what dropping them costs. Write-up in `docs/project/coverage_experiments.md` ("Which inputs live trailing B2 leans on")
+
+## 2026-11-29 — Screen Coverage Model page layout changes (owner's request)
+
+Page only. No change to the live model or its numbers.
+
+- **Past-Only on the Clock** · the timeline now has a slider (−2 s to +1.5 s, with Play and Jump to) and redraws the movement window, closest-approach memory, re-screen and hatched future for each prediction moment. The notes under it follow the slider
+- **Movement to a Coverage** section removed (and its contents entry)
+- **Full Feature List** · the input-count line removed, second column renamed Description
+- **Recall and precision matrices** · fixed column widths on every slider frame, an Actual coverage row title and a Model's prediction column title, row and column coverage names in one font. The blue titles now read Recall / Precision only
+- **Example Play** · the probabilities are each defender's part (On the Ball over / under / switch, On the Screener show / drop / switch), each with its own trace, as on the play viewer's card. The "On the ball ·" summary line removed
+- Site copy `web/public/docs/screen_coverage_model.html` updated. Artifact not republished

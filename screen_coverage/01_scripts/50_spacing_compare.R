@@ -53,7 +53,8 @@ D[, y := match(call, CALLS)]
 GAMES <- sort(unique(D$game_id))
 RUNS <- c(live = "b2_trailing_s1-4", live_s5_8 = "b2_trailing_s5-8", nohist = "b2_trailing_nohist_s1-4",
           sp1_m5 = "b2_trailing_sp1_m5_s1-4", sp5_m5 = "b2_trailing_sp5_m5_s1-4", sp2_m11 = "b2_trailing_sp2_m11_s1-4",
-          sp2_m21 = "b2_trailing_sp2_m21_s1-4", sp1_m41 = "b2_trailing_sp1_m41_s1-4", sp5_m13 = "b2_trailing_sp5_m13_s1-4")
+          sp2_m21 = "b2_trailing_sp2_m21_s1-4", sp1_m41 = "b2_trailing_sp1_m41_s1-4", sp5_m13 = "b2_trailing_sp5_m13_s1-4",
+          noaccelturn = "b2_trailing_noaccelturn_s1-4")
 complete <- vapply(RUNS, function(r) all(file.exists(file.path(run_dir, r, sprintf("seqheads_%d.rds", GAMES)))), TRUE)
 if (any(!complete)) cat("Skipped (not complete):", paste(names(RUNS)[!complete], collapse = ", "), "\n")
 RUNS <- RUNS[complete]
@@ -162,6 +163,20 @@ verdict <- rbindlist(lapply(grid, function(m) {
              after_not_worse = af$minus_live <= 0, five_conditions_vs_matched = five)
 }))
 if (nrow(verdict)) verdict[, replaces_live := beats_live & after_not_worse & five_conditions_vs_matched %in% TRUE]
+# Trailing B2 without acceleration and turn (owner, 2026-11-29), judged by its own rule set before training: it
+# matches live if the main curve, -2 s to -1 s and after-screen windows each sit under start noise.
+if ("noaccelturn" %in% MODELS) {
+  dr <- win[model == "noaccelturn" & measure == "joint" & window %in% c("main", "early", "after")]
+  five <- if (is.null(promo) || !"noaccelturn" %in% promo$model) NA else promo[model == "noaccelturn"]$promote
+  drop_verdict <- data.table(model = "noaccelturn", main = dr[window == "main"]$minus_live, early = dr[window == "early"]$minus_live,
+                             after = dr[window == "after"]$minus_live, start_noise = noise,
+                             matches_live = all(dr$minus_live < noise),
+                             better_than_live = dr[window == "main"]$hi < 0 && -dr[window == "main"]$minus_live > noise &&
+                               dr[window == "after"]$minus_live <= 0,
+                             five_conditions_vs_matched = five)
+  fwrite(drop_verdict, file.path(out_dir, "drop_verdict.csv"))
+  print(drop_verdict)
+}
 num <- c("model_value", "live_value", "minus_live", "lo", "hi")
 win[, (num) := lapply(.SD, round, 4), .SDcols = num]
 bt[, (num) := lapply(.SD, round, 4), .SDcols = num]

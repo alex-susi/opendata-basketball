@@ -73,6 +73,10 @@
 # --spacing=<frames> --moments=<n> (2026-11-28, with --data=episodes_v2 --pairs --motion=trailing): trailing B2 with
 # n history moments (counting now) every <frames> frames, in place of 9 moments 5 frames (0.2 s) apart. Histories
 # longer than 1.6 s read 02_cache/episodes_v2/sequences_pairs_trailing_wide.rds (49_wide_history_cache.R).
+#
+# --drop=<input,input> (2026-11-29, with --data=episodes_v2 --pairs --motion=trailing): trailing B2 with the named
+# player inputs left out of every history moment (first run · accel,turn, after 51_input_importance.R found both
+# covered by the speed and velocity history). Rows, architecture and every other input are unchanged.
 ## ═════════════════════════════════════════════════════════════════════════════
 
 source_root <- function() {
@@ -184,6 +188,11 @@ if (SPACING_TEST && MOTION != "trailing") stop("--spacing and --moments are buil
 if (SPACING_TEST && HISTORY == "none") stop("--history=none already has one moment")
 LOOKBACK <- (MOMENTS - 1L) * SPACING
 if (MOTION == "trailing" && LOOKBACK > 40L) seq_path <- file.path(data_dir, "sequences_pairs_trailing_wide.rds")
+# Input-drop experiment (owner, 2026-11-29): --drop=<input,input> leaves those player inputs out of every history
+# moment. Position and presence stay, since mirroring and masking read them.
+DROP_FEATS <- if (is.na(arg("drop", NA_character_))) character(0) else strsplit(arg("drop"), ",")[[1]]
+if (length(DROP_FEATS) && MOTION != "trailing") stop("--drop is built for trailing B2: add --data=episodes_v2 --pairs --motion=trailing")
+if (!all(DROP_FEATS %in% setdiff(SEQ_FEATS, c("x", "y", "present")))) stop("--drop takes player inputs other than x, y and present: ", paste(DROP_FEATS, collapse = ", "))
 cat("Writing to", tf_dir, "\n")
 dir.create(tf_dir, recursive = TRUE, showWarnings = FALSE)
 out_path <- file.path(tf_dir, sprintf("seqheads_%d.rds", FOLD))
@@ -282,6 +291,13 @@ if (HISTORY == "none") {
   SQ$feats <- SQ$feats[keep]
   SQ$ctx <- SQ$ctx[, !colnames(SQ$ctx) %in% NOHIST_CTX, drop = FALSE]
   stopifnot(identical(dimnames(base)[[4]], SQ$feats), !any(NOHIST_FEATS %in% SQ$feats), !any(NOHIST_CTX %in% colnames(SQ$ctx)))
+}
+# --drop: the named inputs leave the players' rows.
+if (length(DROP_FEATS)) {
+  keep <- !SQ$feats %in% DROP_FEATS
+  base <- base[, , , keep, drop = FALSE]
+  SQ$feats <- SQ$feats[keep]
+  stopifnot(identical(dimnames(base)[[4]], SQ$feats), !any(DROP_FEATS %in% SQ$feats))
 }
 NS <- dim(base)[1]
 NB <- dim(base)[2]
@@ -512,7 +528,7 @@ if (PERSONNEL) {
 if (!is.na(OUT_DIR)) saved$run <- list(out_dir = tf_dir, args = commandArgs(TRUE))
 if (!is.na(DATA)) saved$data <- list(name = DATA, episode_rules = L$episode_rules, train_rows = length(tr), val_rows = length(va), dep_show = DEP_SHOW, pairs = PAIRS, order = ORDER, pair_version = SQ$pair_version,
                                        motion = MOTION, motion_version = SQ$motion_version, history = HISTORY,
-                                       dropped_feats = if (HISTORY == "none") NOHIST_FEATS else character(0),
+                                       dropped_feats = c(if (HISTORY == "none") NOHIST_FEATS, DROP_FEATS),
                                        dropped_ctx = if (HISTORY == "none") NOHIST_CTX else character(0),
                                        spacing = SPACING, moments = K_STEPS, lookback = (K_STEPS - 1L) * SPACING,
                                        cache = basename(seq_path), feats = SQ$feats, ctx_cols = colnames(ctx_all))
