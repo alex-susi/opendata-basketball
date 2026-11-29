@@ -22,7 +22,7 @@
   import TrackingTable, { TRACK_GROUPS } from "./TrackingTable.svelte";
   import { clamp } from "../lib/geometry";
   import { COLORS } from "../lib/court";
-  import { blend, cursorAt, FPS, layoutTimeline, shortScreen, type Tick, type Timeline } from "../lib/sequence";
+  import { blend, caption, cursorAt, FPS, layoutTimeline, type Tick, type Timeline } from "../lib/sequence";
   import { metricInfo, METRICS, partnerChanges, playerValue, traceSamples, type Metric, type PartnerChange, type TraceKind,
            type TraceSample } from "../lib/trace";
   import type { Play, PlayerTrack } from "../lib/types";
@@ -173,6 +173,25 @@
   let chartEl = $state<HTMLDivElement>();
   let chartBox = $state<DOMRect | null>(null);
 
+  // Paused on the exact frame of an action (the playhead on its line, as the previous/next action buttons leave it):
+  // its card stays up wherever the pointer is (owner, 2026-11-28). Hovering another action shows that one instead,
+  // and the paused one's card comes back when the pointer leaves it.
+  const pinned = $derived(!play || viewer.playing ? [] : timeline.ticks.filter((tick) => tick.k === Math.round(viewer.pos)).sort((a, b) => a.k - b.k));
+  const cardTicks = $derived(hoverTicks.length ? hoverTicks : pinned);
+  // Where the chart is on the page, for a pinned card shown without a hover: measured again on any scroll or resize.
+  let layoutTick = $state(0);
+  $effect(() => {
+    const bump = () => layoutTick++;
+    window.addEventListener("scroll", bump, true);
+    window.addEventListener("resize", bump);
+    return () => { window.removeEventListener("scroll", bump, true); window.removeEventListener("resize", bump); };
+  });
+  const cardBox = $derived.by(() => {
+    if (hoverTicks.length) return chartBox;
+    void layoutTick; void width;
+    return pinned.length && chartEl ? chartEl.getBoundingClientRect() : null;
+  });
+
   function pick(ev: Event): void {
     const v = (ev.currentTarget as HTMLSelectElement).value;
     viewer.focusPid = v === "" ? null : Number(v);
@@ -264,7 +283,7 @@
         {/each}
         {#each timeline.ticks as tick, i (i)}
           {@const x = M.left + tick.frac * plotW}
-          <line class="mark {tick.event.kind}" class:on={hoverTicks.includes(tick)} x1={x} x2={x} y1={top - 2} y2={bottom + 2} />
+          <line class="mark {tick.event.kind}" class:on={cardTicks.includes(tick)} x1={x} x2={x} y1={top - 2} y2={bottom + 2} />
         {/each}
         {#if !kind}
           <text class="trace-prompt" x={M.left + plotW / 2} y={top + PLOT_H / 2} text-anchor="middle" dominant-baseline="middle">
@@ -309,13 +328,13 @@
             {/each}
           </svg>
           {#each timeline.ticks as tick}
-            <span class="tick-label above lean-{tick.lean} {tick.event.kind}" class:on={hoverTicks.includes(tick)}
-                  style:left="{tick.at}px" style:width={boxWidth(tick)}>{shortScreen(tick.event.short ?? "")}{#if tick.event.flag}<i class="event-flag">{tick.event.flag}</i>{/if}</span>
+            <span class="tick-label above lean-{tick.lean} {tick.event.kind}" class:on={cardTicks.includes(tick)}
+                  style:left="{tick.at}px" style:width={boxWidth(tick)}>{caption(tick.event)}{#if tick.event.flag}<i class="event-flag">{tick.event.flag}</i>{/if}</span>
           {/each}
         </div>
       {/if}
-      {#if hoverTicks.length && chartBox}
-        <ActionCard {play} ticks={hoverTicks} x={toPage(chartBox.left) + M.left + hoverTicks[0].frac * plotW} y={toPage(chartBox.top) + top} />
+      {#if cardTicks.length && cardBox}
+        <ActionCard {play} ticks={cardTicks} x={toPage(cardBox.left) + M.left + cardTicks[0].frac * plotW} y={toPage(cardBox.top) + top} />
       {/if}
     {/if}
   </div>

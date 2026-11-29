@@ -66,7 +66,7 @@ for (g in sort(unique(L1$X$game_id))) {
 }
 SQ2 <- load_seqheads(root)
 TF1 <- "live transformer, v1 (until 2026-11-12)"
-TF2 <- "live transformer, pair distances on the episode rows (since 2026-11-28)"
+TF2 <- "live transformer, trailing speeds and pair distances on the episode rows (since 2026-11-28)"
 LB1 <- "logistic baseline, v1"
 LB2 <- "logistic baseline, v2"
 LB0 <- "logistic baseline without so far, v2"

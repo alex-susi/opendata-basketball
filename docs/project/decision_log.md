@@ -2897,3 +2897,125 @@ The owner chose the observed cues panel as the next Phase 7 piece. The plan keep
 - **Viewer.** New Display toggle Observed Cues (off by default, like the other annotation cards). `CuesPanel.svelte` sits under the Screen Coverage Read card and follows the same screen (`selectedScreen`). Per defender · Depth (`2.9 ft higher` / `3.4 ft deeper`), Handler and Screener (distance, `closing` or `opening` with speed). A value is drawn faint when one of its players is off camera at that frame (tracking `isDetected` = 0, an estimated position). "Not tracked" where a cue is null. Fixed columns, so the card stays 296 px wide and the same height through playback. The card names no coverage. File loaded only when the toggle is on (`lib/cues.ts`, schema check like the coverage file).
 - **Not done.** No exchange (switch) flag. The plan wants a separately tested persistence rule before the card says an exchange happened, and that stays a later step.
 - **Checks.** 121 web tests (3 new · the lookup, the window edges and the published file's contract with the coverage file, including no forecast or recorded fields) and svelte-check pass. In the browser on pick-114243-1-19 the card's values match the file. At the pick frame the handler's defender is 2.9 ft higher than the screener and 4.2 ft from the handler, and the screener's defender 3.4 ft deeper · recorded over + drop. The coverage toggle's hover text now says the read runs to +1.5 s.
+
+## 2026-11-28 (night) — Phase 7 · the Scout tab (coverage product plan)
+
+The owner chose the scouting view next. It follows plan section 7's "Scouting view" and "Tendencies and comparison rules".
+
+- **Export.** `45_export_scout.R` writes `web/public/data/coverage_scout.json` (schema 1, 0.9 MB). It has one row per five-coverage screen (1,496) with:
+  - context · game, quarter, game and shot clock, defense and offense, transition, `locationType`, region, handoff-pick, the chance's quality index
+  - the four screen players with names and their guard / wing / big groups (the held-out fold's groups the live model reads)
+  - the live model's forecast at −2, −1, −0.4 s, the pick marker, +0.4 and +1 s (tenths of a percent, each moment's status)
+  - the share of frames with a forecast before the stop, the stop, and the recorded coverage in its own field
+
+  It also lists per game and defense the 24 screens the model doesn't read (ice, blitz, a coverage with none on one side). Checks · tenths sum to 1000 within 3, the recorded coverage matches the game files, every eligible moment has a forecast. At the pick marker 1,490 screens have a forecast and 6 have too little tracking.
+- **Why fixed moments.** The plan says choose the horizon before filtering by probability and never use a play's maximum as an early forecast. Six moments, each a whole number of frames, cover the decision span. I used −0.4 and +0.4 s since ±0.5 s falls between frames at 25 fps.
+- **Tab.** `CoverageScout.svelte` with `lib/scout.ts`, Screen Coverage menu · Scout (`#/coverage-scout`). Five filter groups in the plan's order. The probability filter takes a full coverage or one defender's part (over, under, show, drop). Tendencies give each coverage's recorded count, share and Wilson 95% interval beside the average forecast at the moment, with screen, game and forecast counts. A switch hides the recorded coverage everywhere on the tab (filter, column, shares). A note names the screens the tab can't show. The list pages 50 at a time in game and time order. Filters and the selected screen live in the address, and a Scout link followed inside an open page restarts the tab from that link.
+- **Open before screen.** Pins the screen (`covView.pinned`) and opens its possession paused 2 s before the pick marker with the Coverage Read on. The card now shows "Pinned screen · Follow the play" while pinned, so the user can let it go. Pins were never cleared before, and the Scout jump would have left the card stuck on one screen.
+- **Owner's choices kept.** The site stays in Full review (2026-11-24). Hiding the recorded coverage is a filter on this tab only, with no Predict mode or Reveal button.
+- **Checks.** 133 web tests (12 new). They cover the moment-only probability filter, part sums, every filter, the hidden mode, tendencies and Wilson, the not-read counts, the address round trip, and the published table against `coverage_frames.json` screen by screen (players, recorded coverage, statuses, forecasts within rounding). svelte-check clean. In the browser at 1600 × 1000 · filters, tendencies, list, Open before screen (paused at −2.00 s, pinned, Actual TBD), Follow the play, a fresh link and an in-page link all work, with no console errors.
+- **Example.** 158 screens have P(Switch) ≥ 40% at the pick marker. 48% were recorded as switches (95% CI [40%, 56%]) against an average forecast of 54%. On all 218 recorded switches the average P(Switch) at +1 s is 57%.
+- **Fixed on the way.** The coverage name spans used class `switch`, which picked up the site's global `.switch` toggle style (flex layout, 12 px font) in the card's Expected and Actual cells. They are now `cp-switch` etc., and `sc-switch` on the Scout tab.
+
+## 2026-11-28 (night) — Trailing motion inputs for B2 set up, not trained (owner's question on the 0.2 s step)
+
+- Owner asked whether the 9 moments, 0.2 s apart (1.6 s), were ever tested. They were not. They were picked when the time-aware transformer was built (2026-11-11) and every experiment since held them fixed
+- The model's speed inputs did not match the site's. The live model measures velocity over 0.2 s and acceleration between back-to-back 0.2 s velocities. The site averages positions over 3 frames and uses centred 0.08 s speed and 0.16 s acceleration spans
+- Owner's choice · keep raw positions (no averaging), change only the speed-based inputs to the site's spans made past-only. Velocity over the last 2 frames, acceleration and turn against the velocity 4 frames back, level speed over 2 frames, present = positions at t, t−2, t−4, t−6, B2 pair speeds over 2 frames, caps 35 ft/s and 40 ft/s² held at the cap. Full before/after formulas in `docs/project/coverage_experiments.md` (Trailing motion inputs on B2)
+- Built · `sequence_base(motion = "trailing")` in `R/past_only.R` (default unchanged), `46_trailing_motion.R` writes `02_cache/episodes_v2/sequences_pairs_trailing.rds`, `03_train_transformer.R --motion=trailing`, `42_test_past_only_episodes.R` reads the run's motion rules. All 14 checks pass, including the step rules rebuilding the live histories exactly
+- Correction to an earlier claim in the same conversation · measuring speed over shorter spans does not add much noise here. The tracked positions are smooth (frame-to-frame jitter about 0.006 ft), and 0.08 s speeds have the same percentiles as 0.2 s speeds (99th 16.5 vs 16.6 ft/s)
+- Next, on the owner's approval · train `b2_trailing_s1-4` (10 folds × starts 1–4), past-only test, score against `b2_s1-4`. Then vary history spacing and length now that they no longer set the speed spans
+
+## 2026-11-28 (late night) — Phase 7 · answer-leak audit (coverage product plan)
+
+The plan's "Pause-and-reveal mode" asks for an audit of every card, trace tooltip, label, filter and cue summary for recorded-label or future-forecast leakage. Full table in `docs/project/coverage_leakage_audit.md`.
+
+- **Rule.** The site stays in Full review (owner, 2026-11-24), and the card's Actual column waits for the pick frame. I held every viewer surface to that same rule rather than adding a mode.
+- **No future forecast anywhere.** No component draws a forecast path (`traceOf` and the strip helpers are unused since the Panel look left on 2026-11-24). The card, Observed Cues, Model Attention and Roll Lanes all read the current frame. The card's "Forecast ended" shows only once the stop has happened.
+- **Three early reveals, fixed.**
+  1. Court screen tags (Defensive Context) drew the recorded coverage with the Pick tag 0.32 s before the pick frame.
+  2. The trace panel's hover card showed the recorded coverage for any pick on the timeline, including picks ahead of playback, and its season table switched to "Season vs <coverage>".
+  3. The card's no-forecast reason named ice or blitz before the pick frame while the Actual column read TBD.
+
+  Fix for 1 and 2 at the source · `guardRecordedCoverage()` now also requires `reachedPick()` (playback at or past the pick frame), and `recordedPending()` makes the hover card say "TBD". Fix for 3 · the card reads the recorded coverage for its reason only from the pick frame on.
+- **Kept, with reasons in the audit.** The viewer shows that a screen is coming (card at −2 s, Pick tag 0.32 s early, the full timeline). That is the plan's workflow of selecting a recorded screen. Scout is retrospective by design and has its own hide switch. Provider markings may have been placed with later frames in view, which the viewer cannot undo.
+- **Fixed on the way.** `openLinked()` in `App.svelte` read a `#/play/<id>` link after `show("viewer")` had rewritten the address, so following a play link from another tab opened the previously selected play. It now reads the link first.
+- **Checks.** 136 web tests (3 new · coverage hidden before the pick frame and shown from it, hover card TBD, not pending while hidden for another reason). svelte-check clean. Browser · on pick-114243-1-19 the court shows "Pick" alone at −0.20 s and the coverage tag at +0.04 s, with no console errors.
+
+## 2026-11-28 (night, later) — Trailing B2 trained and scored · beats B2 everywhere, passes all five conditions (not promoted)
+
+- Owner approved the trailing formulas. `b2_trailing_s1-4` trained (10 folds × starts 1–4, about 30 min in parallel)
+- Past-only test passes (`42_test_past_only_episodes.R --run=b2_trailing_s1-4`, 199 of 199 rows)
+- `40_evaluate_horizons.R` now adds `b2_trailing` and pairs every model against `b2` too (B2 is live). Outputs in `screen_coverage/03_outputs/evaluation/` rewritten with the new rows
+- Against B2 · main curve 1.098 vs 1.121 (−0.023, −0.028 to −0.017, 0 of 10 games worse). Both secondary scores −0.027 and −0.029, 0 games worse. Every part of the read better (ball defender −0.012, big −0.014, switch-or-not −0.003)
+- Against matched (frozen conditions) · −0.030 (−0.038 to −0.024). Passes all five. Switch alerts by +0.5 s at 10% false alerts 110 (matched 105, B2 104). Calibration error 0.017 (B2 0.020)
+- Top call right at −0.4 s 56.1% (B2 55.2%), at the marker 68.3% (66.9%)
+- Not promoted. Owner to decide. A second set of starts (5–8) would confirm the gain, and `43_promote_pairs.R` and `44_export_cues.R` read the step-rule cache and would need the trailing one
+
+## 2026-11-28 (correction) — Phase 7 status
+
+I logged Phase 7 as done. Against plan section 7's own "Done when" (find a screen, open it before execution, follow a clear forecast on desktop and mobile, reveal the outcome without accidental future information) it is not complete. Open items:
+
+- **Mobile.** The coverage card is drawn only on a court at least 480 px wide (the copy under a narrower court was removed at the owner's request, 2026-11-24), so a 390 px phone shows no forecast. The Scout tab has not been checked at phone width.
+- **"No clear favorite" status.** Waits on the owner's clear-favorite rule (45 / 10 or 60 / 20).
+- **Reviewed-pattern filters on Scout** (pressure and return, containment then exchange, and so on). They would use the play-review tags, so they wait until Pass 2 is done to keep it blind.
+- **Owner's 2026-11-24 removals that the plan lists:** the time trace of past probabilities, previous / next screen controls, and the Predict / Full review switch with a Reveal button. They stay off unless the owner wants them back.
+- **Optional in the plan and not built:** an exchange ("switch detected") flag with its own tested rule, and an alert state in the export (no switch alert passed Phase 6's condition 5).
+- **Precision.** `coverage_frames.json` keeps whole percents. The plan asks for adequate precision. The Scout table keeps tenths.
+
+## 2026-11-29 — Coverage Read card · cues beside the bars, Probability Trace option (owner's request)
+
+- **Cues folded into the card.** Each defender section of `CoveragePanel.svelte` is one grid per row: option, bar (or trace), %, then that defender's cue for the row (Over / Show row · Depth, middle row · Handler distance and closing or opening speed, Switch row · Screener). The separate Observed Cues card (`CuesPanel.svelte`, deleted) and its Display toggle are gone. The card loads `coverage_cues.json` with the coverage file. Faint values and the units note carry over.
+- **Width.** Bars narrowed to 92 px as asked. The card grew from 296 to 384 px to hold the cue columns. Fixed columns, so nothing moves in playback.
+- **Probability Trace.** New Display toggle (`viewer.ann.trace`, in the slot the Observed Cues toggle had). It swaps each bar for an SVG trace of that option's probability on a fixed −2 s to +1.5 s axis, drawn only up to the current frame (`traceOf(cov, screen, frame)`), broken where frames have no forecast, with the pick marker dashed and a thin line at the current moment. The % column, the table and everything else are unchanged. Past-only, so the leak audit still holds.
+- **Checks.** 136 web tests and svelte-check pass. In the browser on pick-114243-1-19 at +0.04 s the card is 384 × 321 px in both modes, no cell overflows, and each trace ends at the current moment.
+
+## 2026-11-28 (night, latest) — Trailing B2 starts 5–8 confirm the gain (not promoted)
+
+- Owner asked for a second set of starts. `b2_trailing_s5-8` trained (10 folds × starts 5–8, same flags)
+- Past-only test passes (`42_test_past_only_episodes.R --run=b2_trailing_s5-8`, 199 of 199 rows, 198 of 198 pair rows)
+- `40_evaluate_horizons.R` adds `b2_trailing_s5_8` as a candidate and pairs runs against `matched_s5_8` and `b2_trailing` too. Outputs in `screen_coverage/03_outputs/evaluation/` rewritten
+- Main curve 1.092 against B2's 1.121 · −0.029 (−0.036 to −0.021), no game worse. Starts 1–4 gave −0.023
+- Against matched starts 5–8 (same starts) · −0.032 (−0.039 to −0.025), all 10 games better
+- Trailing start noise (starts 5–8 minus 1–4) · −0.006 (−0.014 to 0.002), close to the matched baseline's 0.0046
+- Passes all five promotion conditions. Calibration error 0.015, switches alerted by +0.5 s 110 (matched 105)
+- Not promoted. Owner to decide. Promotion needs `43_promote_pairs.R` and `44_export_cues.R` to read `sequences_pairs_trailing.rds`
+
+## 2026-11-28 (night, last) — Trailing B2 made the live model (owner's choice)
+
+The owner said "Yes, set up promotion" after starts 5–8 confirmed the gain.
+
+- **Promoted networks.** Starts 1–4 (`b2_trailing_s1-4`), the set the frozen comparison was run on. Starts 5–8 scored a little better (1.092 against 1.098) but choosing the better set on the test games would be selecting on results
+- **`47_promote_trailing.R`** (new, modelled on 43). Checks the past-only CSV, keeps B2's folds in `02_cache/v2_pairs_2026-11-28/tf/` (`SEQ_PAIRS_DIR` in `R/predictions.R`), copies the trailing networks into `02_cache/tf/`, writes the fold files (episode inputs `sequences_pairs_trailing.rds`), reruns 06, 44 and 45, and freezes release `live_2026-11-28_trailing` (64 files, now including `coverage_cues.json`, `coverage_scout.json` and the trailing cache). Rerun networks match the saved probabilities to 8e-8. Release `live_2026-11-28_pairs` stays for rollback
+- **Shared names.** `R/predictions.R` gains `LIVE_RELEASE` (read by 06 and 45) and names the model "... pair distances, trailing speeds ...". `14_weighted_scores.R` now compares against B2 (`SEQ_PAIRS_DIR`). `04_evaluate.R` label updated
+- **Cues.** `44_export_cues.R` reads the live folds' motion rule and stops unless it is trailing, then reads `sequences_pairs_trailing.rds`. Closing speed is now over 0.08 s (cues v2, `closing_span` in the file, schema unchanged). Card, Display hover text and `lib/cues.ts` say 0.08 s. 99.6% of frames have every cue
+- **`25_example_play.R`** takes the 16 inputs from the trailing cache (positions checked identical to `sequences.rds`)
+- **On the 1,463 graded screens** (−2 s to +1 s). Main curve 1.100 against B2's 1.123, better by 0.022 (0.017 to 0.027) in all 10 games. Before the screen 1.278 (was 1.292), after 0.664 (was 0.685). Against the logistic baseline 0.092 better (0.070 to 0.113). Switch AUC 0.78. Top coverage right at the pick frame 68.6%, at −0.4 s 56.1%
+- **Reruns.** 04, 14, 15, 22, 23, 25, 26, 27 and the site's coverage EDA tab. Model page (artifact v11, site copy) and reads page (artifact v42) updated, Example Play and matrices re-embedded. 136 web tests and svelte-check pass. In the browser the card on pick-114243-1-19 reads over 97%, drop 81% at the pick frame with the 0.08 s note
+- **Not changed.** The 0.2 s history spacing. Spacing and length tests are the next experiment
+
+## 2026-11-28 (night) — No-history test on trailing B2 (not promoted)
+
+Owner's question: has a version that only uses what is known at the current frame been run? The 11-10 token transformer was single-frame, but its 11-11 replacement changed inputs and head at the same time, so the value of history alone was never tested. Owner's choices before training: keep live's now-step motion inputs, drop level hold and contact memory, same rows as live, starts 1–4.
+
+- **Run** · `03_train_transformer.R --history=none` with the live flags, `b2_trailing_nohist_s1-4`. One history step, no `lvl_hold` channel, no `hs_min` / `since_hs_min` context. Training rows identical to live. 13–18 min per fold
+- **Past-only test** · `42_test_past_only_episodes.R --run=b2_trailing_nohist_s1-4` passes, 199 of 199 rows (42 now drops the inputs a run records as dropped)
+- **Scores** · `40_evaluate_horizons.R` (candidate `b2_trailing_nohist`) and new `48_history_compare.R` (`screen_coverage/03_outputs/experiments_history/`)
+  - Main curve 1.103 against live 1.098 · +0.005 (−0.004 to +0.016), 6 of 10 games worse. Live start noise is 0.006
+  - −1.2 s to +0.8 s · no time point separates the two
+  - −2 s · +0.024 (+0.015 to +0.033), 9 of 10 games worse
+  - After the screen (+0.52 s to +1.5 s) · +0.031 (+0.009 to +0.055), 8 of 10. At +1.2 s +0.058 and at +1.52 s +0.066, 9 of 10 each
+  - Calibration, switch alerts and the promotion conditions against matched are level with live
+- **Reading** · during the coverage decision the court at the frame plus current speeds carries the read. The 1.6 s history matters as memory, while the action forms and after the screen. Steps and memory summaries were dropped together, so the after-screen loss is not attributed between them
+- **Not promoted.** It is worse after the screen and no better anywhere. Write-up in `docs/project/coverage_experiments.md` ("No history on trailing B2")
+
+## 2026-11-28 (night) — History spacing and length grid set up on trailing B2 (not trained)
+
+The owner said set up the spacing and length tests after trailing B2 went live.
+
+- **Options.** `03_train_transformer.R --spacing=<frames> --moments=<n>` for trailing B2. The fold file records spacing, moments, reach and cache. A history past 1.6 s reads the new wide cache
+- **`49_wide_history_cache.R`** builds `sequences_pairs_trailing_wide.rds` (frames from −4.4 s). Equals the trailing cache on its frames except level hold before −2 s, which the trailing cache under-counts because it starts at 0 at −3.6 s (505k player-frames). Checks every grid setting's histories against stored values on 500 rows
+- **Grid** · six runs against live (9 × 0.2 s) · 21 × 0.08 s and 41 × 0.04 s (1.6 s), 5 × 0.2 s and 11 × 0.08 s (0.8 s), 5 × 0.04 s (0.16 s), 13 × 0.2 s (2.4 s). About 4 hours at 12 folds at a time
+- **Judging rule set before training** · beats live on the main curve by more than start noise (interval below 0), not worse after +0.52 s, passes the five frozen conditions against matched
+- **Fixed** · the past-only test's pair control read the oldest history step instead of the current one. Now step 1. Live rerun passes, 199 of 199
+- Waiting for the owner's go to train

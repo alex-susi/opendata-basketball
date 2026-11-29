@@ -1,0 +1,15 @@
+check,value,pass
+step rules rebuild the cached live histories,0,TRUE
+position-only features unchanged where present under both,0,TRUE
+player-frames present only under trailing,3582,TRUE
+player-frames present only under step,28,TRUE
+share of present player-frames at the speed cap,3.3823598338005e-06,TRUE
+share of present player-frames at the acceleration cap,0.00015123980399708,TRUE
+"velocity, speed, acceleration, level speed match raw tracking (60 frames)",1.15463194561016e-14,TRUE
+"steady 12 ft/s run · speed 12, acceleration 0, turn 0",2.77555756156289e-13,TRUE
+steady speed-up of 10 ft/s² · acceleration 10,8.88178419700125e-15,TRUE
+90° cut 3 frames ago · turn 90,0,TRUE
+"3 ft jump · speed capped at 35, vx 35, acceleration capped at 40",0,TRUE
+values up to a frame ignore every later frame,0,TRUE
+pair distance and closing speed match raw coordinates (40 frames),8.88178419700125e-14,TRUE
+pair positions and distances unchanged where both are present,0,TRUE

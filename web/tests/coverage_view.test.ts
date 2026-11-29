@@ -2,7 +2,9 @@
 // (lib/coverageView.svelte.ts, lib/coverage.ts; coverage product plan Phase 3).
 import { beforeEach, describe, expect, it } from "vitest";
 import { BALL_PARTS, BIG_PARTS, coverageSchemaOk, favorite, partSeries, readAt, stopFrames, stripPolygons, traceOf, type CoverageFile, type CoverageScreen } from "../src/lib/coverage";
-import { covView, guardRecordedCoverage, rawCoverage, recordedVisible, selectedScreen, setMode, setStops } from "../src/lib/coverageView.svelte";
+import { covView, guardRecordedCoverage, rawCoverage, recordedPending, recordedVisible, selectedScreen, setMode, setStops } from "../src/lib/coverageView.svelte";
+import { coverageText, screenLines } from "../src/lib/context";
+import { live } from "../src/lib/viewer.svelte";
 import type { AnnScreen, Play } from "../src/lib/types";
 
 const pick = (f: number, extra: Partial<AnnScreen> = {}): AnnScreen =>
@@ -130,5 +132,46 @@ describe("forecast helpers", () => {
     expect(favorite(calls, [50, 42, 4, 2, 2]).clear).toBe(false);      // lead under 10 points
     const f = favorite(calls, [10, 55, 20, 10, 5]);
     expect(f).toEqual({ top: 1, second: 2, clear: true });
+  });
+});
+
+// Leakage audit (2026-11-28): the recorded coverage waits for the pick frame everywhere, like the card's Actual column.
+describe("recorded coverage waits for the pick frame", () => {
+  // Frames 960 to 1060 every 4: index 10 is frame 1000, the first pick frame.
+  const timed = (): Play => ({ ...makePlay(), id: "possession-2", frames: Array.from({ length: 26 }, (_, i) => 960 + 4 * i),
+                               players: [], ann: { ...makePlay().ann, matchups: [] } } as unknown as Play);
+
+  it("hides a pick's coverage before its pick frame and shows it from then on", () => {
+    setMode("full");
+    const play = guardRecordedCoverage(timed());
+    const first = play.ann!.screens[0];
+    live.i0 = 9;                                               // frame 996
+    expect(first.covUse).toBeUndefined();
+    expect(recordedPending(play, first)).toBe(true);
+    expect(coverageText(first)).toBe("");                      // no coverage tag on the court yet
+    live.i0 = 10;                                              // frame 1000, the pick frame
+    expect(first.covUse).toBe("over");
+    expect(recordedPending(play, first)).toBe(false);
+    expect(play.ann!.screens[1].covUse).toBeUndefined();       // the re-screen at 1030 is still ahead
+    live.i0 = 0;
+  });
+
+  it("says TBD on the hover card for a pick ahead of playback", () => {
+    setMode("full");
+    const play = guardRecordedCoverage(timed());
+    live.i0 = 0;
+    const s = play.ann!.screens[0];
+    const lines = screenLines(play, s, true, recordedPending(play, s));
+    expect(lines.filter((l) => l.k.endsWith(" Coverage")).map((l) => l.v)).toEqual(["TBD", "TBD"]);
+    live.i0 = 25;
+    const after = screenLines(play, s, true, recordedPending(play, s));
+    expect(after.filter((l) => l.k.endsWith(" Coverage")).map((l) => l.v)).toEqual(["Over", "Drop"]);
+    live.i0 = 0;
+  });
+
+  it("is not pending while the coverage is hidden for another reason", () => {
+    setMode("predict");
+    const play = guardRecordedCoverage(timed());
+    expect(recordedPending(play, play.ann!.screens[0])).toBe(false);
   });
 });

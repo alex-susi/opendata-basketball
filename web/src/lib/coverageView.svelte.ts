@@ -14,10 +14,11 @@
 //     a re-screen half-way, and a stopped screen gives way to the next one (Phase 4 episode rules, Phase 7).
 //
 // Hiding is done at the source: guardRecordedCoverage() turns each pick's covUse / covScr into getters that answer
-// undefined while the screen is hidden, so the court's screen tags, the trace panel's hover cards and the season
-// lines all follow the same switch.
+// undefined while the screen is hidden or before playback reaches its pick frame (leakage audit, 2026-11-28), so
+// the court's screen tags, the trace panel's hover cards and the season lines all follow the same switch.
 
 import type { AnnScreen, Play } from "./types";
+import { live } from "./viewer.svelte";
 
 // The site runs in Full review: the Predict / Full review switch, the Panel / Classic switch and the Reveal button left
 // the card on 2026-11-24 (owner's request). The card is the Classic one, and its Actual column reads "TBD" until the
@@ -69,15 +70,30 @@ const raw = new WeakMap<AnnScreen, { use?: string; scr?: string }>();
 /** The recorded coverage as delivered, whatever the switch says (the review panel's reveal stage). */
 export const rawCoverage = (s: AnnScreen): { use?: string; scr?: string } => raw.get(s) ?? { use: s.covUse, scr: s.covScr };
 
-/** Make every pick's recorded coverage answer only while it may be shown. Handoffs and off-ball screens keep theirs
- * (the model reads picks only). Returns the same play. */
+/** Whether playback has reached a pick frame of this play (always true for a play without frames, as in the tests).
+ * The recorded coverage is the label for the whole screen, so like the card's Actual column it waits for the pick
+ * frame everywhere in the viewer (leakage audit, coverage product plan Phase 7, 2026-11-28). */
+export function reachedPick(play: Play, f: number): boolean {
+  const n = play.frames?.length ?? 0;
+  return !n || play.frames[Math.min(live.i0, n - 1)] >= f;
+}
+
+/** A pick whose recorded coverage may be shown but not yet, because playback is before its pick frame (cards then
+ * say "TBD"). */
+export const recordedPending = (play: Play, s: AnnScreen): boolean =>
+  s.kind === "pick" && recordedVisible(play.id, s.f) && !reachedPick(play, s.f);
+
+/** Make every pick's recorded coverage answer only while it may be shown: Full review (or revealed) and playback at or
+ * past its pick frame. Handoffs and off-ball screens keep theirs (the model reads picks only). Returns the same
+ * play. */
 export function guardRecordedCoverage(play: Play): Play {
   for (const s of play.ann?.screens ?? []) {
     if (s.kind !== "pick" || raw.has(s)) continue;
     const keep = { use: s.covUse, scr: s.covScr };
     raw.set(s, keep);
-    Object.defineProperty(s, "covUse", { get: () => (recordedVisible(play.id, s.f) ? keep.use : undefined), enumerable: true, configurable: true });
-    Object.defineProperty(s, "covScr", { get: () => (recordedVisible(play.id, s.f) ? keep.scr : undefined), enumerable: true, configurable: true });
+    const ok = () => recordedVisible(play.id, s.f) && reachedPick(play, s.f);
+    Object.defineProperty(s, "covUse", { get: () => (ok() ? keep.use : undefined), enumerable: true, configurable: true });
+    Object.defineProperty(s, "covScr", { get: () => (ok() ? keep.scr : undefined), enumerable: true, configurable: true });
   }
   return play;
 }

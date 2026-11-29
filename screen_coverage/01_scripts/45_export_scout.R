@@ -31,7 +31,7 @@ cache_dir <- file.path(root, "screen_coverage", "02_cache")
 ep_dir <- file.path(cache_dir, "episodes_v2")
 data_dir <- file.path(root, "web", "public", "data")
 SCHEMA <- 1L
-RELEASE <- "live_2026-11-28_pairs"
+RELEASE <- LIVE_RELEASE
 HORIZONS <- c(-50L, -25L, -10L, 0L, 10L, 25L)
 STATUS <- c("eligible", "short_history", "players_missing", "other_possession", "after_stop")
 GROUPS <- c("guard", "wing", "big")
@@ -52,7 +52,7 @@ games <- sort(unique(P$game_id))
 prob <- matrix(NA_real_, nrow(X), length(calls))
 for (g in games) {
   e <- readRDS(file.path(cache_dir, "tf", sprintf("seqheads_%d.rds", g)))$episodes
-  if (is.null(e)) stop("The live fold for game ", g, " has no episode forecasts: run 43_promote_pairs.R")
+  if (is.null(e)) stop("The live fold for game ", g, " has no episode forecasts: run 47_promote_trailing.R")
   stopifnot(identical(e$screen_ids, P$id), all(X$game_id[e$rows] == g))
   prob[e$rows, ] <- e$prob
 }

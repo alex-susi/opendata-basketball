@@ -66,8 +66,15 @@ CALLS <- PR$calls
 # matched is the matched baseline (Phase 5b, starts 1-4). matched_s5_8 is the same retrained with starts 5-8, the
 # size of a change from random starts alone.
 # b4, b2 and b5 are the Phase 6 candidates (41_coverage_experiments.R), each one change against matched.
-RUNS <- c(matched = "matched_v2_s1-4", matched_s5_8 = "matched_v2_s5-8", b4 = "b4_s1-4", b2 = "b2_s1-4", b5 = "b5_s1-4")
-CANDIDATES <- c("b4", "b2", "b5")
+# b2_trailing is B2 with the trailing motion inputs (46_trailing_motion.R, 2026-11-28). B2 is live since 2026-11-28,
+# so every model is also paired against b2. b2_trailing_s5_8 retrains b2_trailing with starts 5-8. Pairing it against
+# matched_s5_8 compares runs on the same starts, and pairing it against b2_trailing gives the trailing start noise.
+RUNS <- c(matched = "matched_v2_s1-4", matched_s5_8 = "matched_v2_s5-8", b4 = "b4_s1-4", b2 = "b2_s1-4", b5 = "b5_s1-4",
+          b2_trailing = "b2_trailing_s1-4", b2_trailing_s5_8 = "b2_trailing_s5-8",
+          b2_trailing_nohist = "b2_trailing_nohist_s1-4")
+# b2_trailing_nohist (owner, 2026-11-28) is trailing B2 reading only the prediction frame: one history step, no level
+# hold, no contact memory (03_train_transformer.R --history=none). Its key pairing is against b2_trailing (live).
+CANDIDATES <- c("b4", "b2", "b5", "b2_trailing", "b2_trailing_s5_8", "b2_trailing_nohist")
 run_dir <- file.path(root, "screen_coverage", "02_cache", "experiments", "coverage_product")
 for (nm in names(RUNS)) {
   f <- file.path(run_dir, RUNS[[nm]], sprintf("seqheads_%d.rds", sort(unique(PR$rows$game_id))))
@@ -82,7 +89,7 @@ for (nm in names(RUNS)) {
   PR$prob[[nm]] <- Pm
 }
 MODELS <- names(PR$prob)
-REFS <- intersect(c("live", "matched"), MODELS)
+REFS <- intersect(c("live", "matched", "matched_s5_8", "b2", "b2_trailing"), MODELS)
 S <- RW$P
 D <- copy(PR$rows)
 D[, y := match(call, CALLS)]

@@ -69,7 +69,21 @@ TOL <- 1e-6
 RW <- readRDS(file.path(ep_dir, "rows.rds"))
 o1 <- readRDS(file.path(tf_dir, sprintf("seqheads_%d.rds", RW$P$game_id[1])))
 PAIRS <- isTRUE(o1$data$pairs)
-SQ <- readRDS(file.path(ep_dir, if (PAIRS) "sequences_pairs.rds" else "sequences.rds"))
+MOTION <- if (is.null(o1$data$motion)) "step" else o1$data$motion
+# The run's history cache (recorded since the spacing experiment, wide for histories past 1.6 s) and its spacing.
+SQ_FILE <- if (!is.null(o1$data$cache)) o1$data$cache else if (MOTION == "trailing") "sequences_pairs_trailing.rds" else if (PAIRS) "sequences_pairs.rds" else "sequences.rds"
+SQ <- readRDS(file.path(ep_dir, SQ_FILE))
+HSTEP <- if (is.null(o1$data$spacing)) SQ$step else o1$data$spacing
+VLAG_PAIR <- if (MOTION == "trailing") TRAIL_VLAG else SQ$step
+# A run trained with --history=none (2026-11-28) reads one step and drops level hold and the contact memory.
+DROP_FEATS <- if (is.null(o1$data$dropped_feats)) character(0) else o1$data$dropped_feats
+DROP_CTX <- if (is.null(o1$data$dropped_ctx)) character(0) else o1$data$dropped_ctx
+if (length(DROP_FEATS)) {
+  SQ$base <- SQ$base[, , , !SQ$feats %in% DROP_FEATS, drop = FALSE]
+  SQ$feats <- SQ$feats[!SQ$feats %in% DROP_FEATS]
+}
+SQ$ctx <- SQ$ctx[, !colnames(SQ$ctx) %in% DROP_CTX, drop = FALSE]
+if (!is.null(o1$data$feats)) stopifnot(identical(SQ$feats, o1$data$feats), identical(colnames(SQ$ctx), o1$data$ctx_cols))
 POSE <- readRDS(file.path(ep_dir, "positions.rds"))
 EPRED <- readRDS(file.path(ep_dir, "predictions.rds"))
 stopifnot(identical(RW$rules, PAST_ONLY_RULES), identical(SQ$rules, PAST_ONLY_RULES), identical(SQ$screen_ids, RW$P$id),
@@ -84,7 +98,7 @@ P5 <- readRDS(file.path(cache_dir, "per_frame_features.rds"))$P[order(game_id, f
 NS <- nrow(P)
 FLAT <- matrix(SQ$base, nrow = NS * length(BASE_OFFS))
 K_STEPS <- o1$k_steps
-cat("Run", RUN, if (PAIRS) "(with pair channels)" else "", "·", NS, "screens,", nrow(X), "rows\n")
+cat("Run", RUN, if (PAIRS) "(with pair channels)" else "", "·", NS, "screens,", nrow(X), "rows ·", K_STEPS, "moments every", HSTEP, "frames from", SQ_FILE, "\n")
 
 # Sample: per game, screens with an earlier same-defense screen tagged within 2 s first (the old leak), then random.
 set.seed(20261128)
@@ -119,11 +133,13 @@ logistic_inputs <- function(B, scr, p, at) {
 
 #' The stored history of one screen [1, frames, 10, features], with the pair channels when the run reads them.
 screen_base <- function(PX, PY) {
-  base <- sequence_base(PX, PY, POS_OFFS, BASE_OFFS, SQ$step)
-  if (!PAIRS) return(base)
-  pc <- pair_channels(base, SQ$step)
-  nb <- dim(base)
-  array(c(base, pc), c(nb[1:3], nb[4] + length(PAIR_FEATS)), dimnames = list(NULL, NULL, NULL, c(dimnames(base)[[4]], PAIR_FEATS)))
+  base <- sequence_base(PX, PY, POS_OFFS, BASE_OFFS, SQ$step, motion = MOTION)
+  if (PAIRS) {
+    pc <- pair_channels(base, VLAG_PAIR)
+    nb <- dim(base)
+    base <- array(c(base, pc), c(nb[1:3], nb[4] + length(PAIR_FEATS)), dimnames = list(NULL, NULL, NULL, c(dimnames(base)[[4]], PAIR_FEATS)))
+  }
+  base[, , , !dimnames(base)[[4]] %in% DROP_FEATS, drop = FALSE]
 }
 
 #' The transformer's inputs for screen p at offset `off`: history [1, 10, k, features] and context.
@@ -131,12 +147,13 @@ seq_inputs <- function(B, scr, p, off) {
   ro <- c(p$H, p$S, p$BD, p$SD, other_six(B, p, p$f0 + ROSTER_OFF))
   pos <- ten_player_positions(B, p, matrix(ro, 1L), POS_OFFS)
   base <- screen_base(pos$PX, pos$PY)
-  hist <- seq_history(matrix(base, nrow = dim(base)[2]), 1L, 1L, off, K_STEPS, BASE_OFFS, SQ$step, SQ$feats, SQ$flip)
+  hist <- seq_history(matrix(base, nrow = dim(base)[2]), 1L, 1L, off, K_STEPS, BASE_OFFS, HSTEP, SQ$feats, SQ$flip)
   mem <- contact_memory(pos$PX, pos$PY, 1L, off, POS_OFFS)
   li <- logistic_inputs(B, scr, p, p$f0 + off)
   d_hs <- li[["d_hs"]]
   ctx <- c(li[c("tta_now", LSF)], closeness = 1 / (1 + d_hs / 5), hs_min = if (is.na(mem[1, 1])) d_hs else mem[1, 1],
            since_hs_min = if (is.na(mem[1, 2])) 0 else mem[1, 2])
+  ctx <- ctx[!names(ctx) %in% DROP_CTX]
   list(hist = hist, ctx = ctx, roster = ro)
 }
 
@@ -263,7 +280,7 @@ for (g in games) {
       si2 <- seq_inputs(S2$B, S2$scr, p, o)
       # Check 1: the rebuilt inputs are the cached ones.
       c1_log <- same(li[FEATS], X[r, FEATS, with = FALSE])
-      c1_seq <- same(si$hist, seq_history(FLAT, NS, k, o, K_STEPS, BASE_OFFS, SQ$step, SQ$feats, SQ$flip)) &&
+      c1_seq <- same(si$hist, seq_history(FLAT, NS, k, o, K_STEPS, BASE_OFFS, HSTEP, SQ$feats, SQ$flip)) &&
         same(si$ctx, SQ$ctx[r, names(si$ctx)]) && identical(as.integer(si$roster), as.integer(SQ$roster[k, ]))
       # Check 2: scrambling the future leaves the inputs identical.
       c2_log <- identical(li, li2)
@@ -281,10 +298,10 @@ for (g in games) {
       nc_now <- !identical(li, logistic_inputs(S3$B, S3$scr, p, at))
       nc_pair <- NA
       if (PAIRS) {
-        now <- si$hist[1, 3:4, K_STEPS, , drop = FALSE]
+        now <- si$hist[1, 3:4, 1L, , drop = FALSE]                     # step 1 is the prediction frame
         if (any(now[, , , match(c("to_h_ok", "to_s_ok"), SQ$feats)] == 1)) {
           si3 <- seq_inputs(S3$B, S3$scr, p, o)
-          nc_pair <- !identical(now[, , , pf], si3$hist[1, 3:4, K_STEPS, pf, drop = FALSE])
+          nc_pair <- !identical(now[, , , pf], si3$hist[1, 3:4, 1L, pf, drop = FALSE])
         }
       }
       rows1 <- data.table(game_id = p$game_id, def_team = p$def_team, f0 = p$f0, frame = at)

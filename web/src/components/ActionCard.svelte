@@ -3,14 +3,17 @@
   // trace panel is off). Actions within a few pixels of each other share the card, a section each, side by side with
   // their titles level (owner, 2026-11-24; a section may be taller than its neighbour). Fixed to the
   // window, so a scrolling panel never clips it; a card with details opens upward, over the court. Each section opens
-  // with the action alone in bold ("Pick"), then one row per player named by his part in it (Screener, Ballhandler,
-  // Driver, Defender…), then the action's details in groups, each under a subheader (lib/context.ts).
+  // with the action alone in bold ("Pick") and its time just after it; an action about one attacker (a shot, drive,
+  // cut, post-up or isolation) names him in bold at the line's right end. Then one row per other player, named by his
+  // part in it (Screener, Ballhandler, Defender…), then the action's details in groups, each under a subheader
+  // (lib/context.ts). Every card of one action type has the same rows.
   //   x     the pointer's tick line, window px (the card centres on it, kept inside the window)
   //   y     the top of the timeline, window px
   import { toPage } from "../lib/fit.svelte";
   import { closeoutLines, cutLines, driveLines, nameOf, reboundLines, screenLines, shotCard, titleCase, type Line } from "../lib/context";
   import { clamp } from "../lib/geometry";
   import { foulLines, turnoverLines } from "../lib/whistles";
+  import { recordedPending } from "../lib/coverageView.svelte";
   import { FPS, type Tick } from "../lib/sequence";
   import type { Play } from "../lib/types";
   import { season, viewer } from "../lib/viewer.svelte";
@@ -24,9 +27,20 @@
     pick: ["Screener", "Ballhandler"], handoff: ["Setter", "Receiver"], off_ball_screen: ["Screener", "Cutter"],
   };
   // Rows the detail lines already carry for a foul, a turnover or a rebound (its shooter): shown with the players
-  // instead, above the card's subheaders (as the shot card's Shooter row). A drive's or cut's defender stays in its
-  // Defense group.
+  // instead, above the card's subheaders. A drive's or cut's defender stays in its Defense group.
   const PLAYER_KEYS = new Set(["Fouler", "Fouled", "Lost By", "Stolen By", "Shooter"]);
+  // An action about one attacker alone (a shot, a drive, a cut, a post-up or an isolation) names him at the right end of
+  // the title line instead of on a row of his own (owner, 2026-11-28).
+  function whoFor(tick: Tick): string | null {
+    const ev = tick.event, ann = play.ann;
+    if (!ann) return null;
+    const pid = ev.kind === "made" || ev.kind === "missed" ? ann.shots.find((r) => r.f === ev.f)?.pid
+      : ev.kind === "drive" ? ann.drives.find((r) => r.f === ev.f)?.pid
+      : ev.kind === "cut" ? ann.cuts?.find((r) => r.f === ev.f && play.players.find((p) => p.id === r.pid)?.last === ev.who)?.pid
+      : ev.kind === "post" || ev.kind === "isolation" ? ann.solos?.find((r) => r.f === ev.f && r.kind === ev.kind)?.pid
+      : undefined;
+    return pid == null ? null : nameOf(play, pid);
+  }
   function rolesFor(tick: Tick): Line[] {
     const ev = tick.event, ann = play.ann;
     const fallback = (): Line[] => {
@@ -39,26 +53,16 @@
       const [a, b] = SCREEN_ROLES[ev.kind];
       return sc ? [...role(a, sc.scr), ...role(b, sc.use)] : fallback();
     }
-    if (ev.kind === "made" || ev.kind === "missed") {
-      const shot = ann.shots.find((r) => r.f === ev.f);
-      return shot ? role("Shooter", shot.pid) : fallback();
+    if (whoFor(tick) != null) {   // the attacker is on the title line; a post-up's or isolation's defender keeps his row
+      const solo = ev.kind === "post" || ev.kind === "isolation" ? ann.solos?.find((r) => r.f === ev.f && r.kind === ev.kind) : undefined;
+      return solo ? [{ k: "Defender", v: solo.def != null ? nameOf(play, solo.def) : "–" }] : [];
     }
-    if (ev.kind === "drive") {
-      const d = ann.drives.find((r) => r.f === ev.f);
-      return d ? role("Driver", d.pid) : fallback();
-    }
-    if (ev.kind === "cut") {
-      const c = ann.cuts?.find((r) => r.f === ev.f && play.players.find((p) => p.id === r.pid)?.last === ev.who);
-      return c ? role("Cutter", c.pid) : fallback();
-    }
+    if (ev.kind === "made" || ev.kind === "missed" || ev.kind === "drive" || ev.kind === "cut") return fallback();
     if (ev.kind === "closeout") {
       const c = ann.closeouts.find((r) => r.f === ev.f);
       return c ? [...role("Defender", c.def), ...role("Ballhandler", c.pid)] : fallback();
     }
-    if (ev.kind === "post" || ev.kind === "isolation") {
-      const solo = ann.solos?.find((r) => r.f === ev.f && r.kind === ev.kind);
-      return solo ? [...role("Ballhandler", solo.pid), ...role("Defender", solo.def)] : fallback();
-    }
+    if (ev.kind === "post" || ev.kind === "isolation") return fallback();
     if (ev.kind === "rebound") {
       const r = ann.rebounds.find((x) => x.f === ev.f);
       return r?.pid != null ? role("Rebounder", r.pid) : fallback();
@@ -106,8 +110,9 @@
     }
     const screen = ann.screens.find((r) => r.f === ev.f && r.kind === ev.kind);
     // Coverage shows here whether or not Defensive Context (the court drawing's toggle) is on, once the screen's recorded
-    // coverage may be seen (Predict mode hides a pick's until it is revealed, lib/coverageView.svelte.ts).
-    return screen ? { lines: screenLines(play, screen, true) } : none;
+    // coverage may be seen (Predict mode hides a pick's until it is revealed, lib/coverageView.svelte.ts). A pick ahead of
+    // playback reads "TBD", like the Coverage Read card, until its pick frame (leakage audit, 2026-11-28).
+    return screen ? { lines: screenLines(play, screen, true, recordedPending(play, screen)) } : none;
   }
   // A tall card (more than three groups and at least TALL rows) puts its groups in two columns, so it is shorter and
   // wider. Cards with three groups or fewer (drives, cuts, closeouts) stay one column (owner, 2026-11-24).
@@ -143,7 +148,7 @@
     const moved = lines.filter((l) => !l.head && PLAYER_KEYS.has(l.k));
     const roles = [...rolesFor(tick), ...moved];
     const rest = lines.filter((l) => !moved.includes(l));
-    return { tick, roles, lines: rest, ...columns(rest, roles.length + 1) };
+    return { tick, who: whoFor(tick), roles, lines: rest, ...columns(rest, roles.length + 1) };
   }));
   const rises = $derived(up || cards.length > 1 || cards.some((c) => c.lines.length > 0 || c.roles.length > 0));
   // The action alone: the label before its players ("Pick", "Made 2", "Shooting Foul"), without a shot type.
@@ -156,7 +161,7 @@
        style:left="{clamp(x - w / 2, 4, Math.max(4, toPage(window.innerWidth) - w - 4))}px" style:top="{y + 6}px">
     {#each cards as card, n (n)}
       <div class="tc-card">
-      <span class="trace-card-head"><b class={card.tick.event.kind}>{title(card.tick)}{#if card.tick.event.flag}<i class="event-flag">{card.tick.event.flag === "BLK" ? "Blocked" : "Steal"}</i>{/if}</b><span class="trace-card-time">{(card.tick.k / FPS).toFixed(1)} s</span></span>
+      <span class="trace-card-head"><b class={card.tick.event.kind}>{title(card.tick)}{#if card.tick.event.flag}<i class="event-flag">{card.tick.event.flag === "BLK" ? "Blocked" : "Steal"}</i>{/if}</b><span class="trace-card-time">{(card.tick.k / FPS).toFixed(1)} s</span>{#if card.who}<b class="trace-card-who">{card.who}</b>{/if}</span>
       {#each card.roles as line}<span class="card-line"><span>{line.k}</span><span>{line.v}</span></span>{/each}
       {#if card.cols}
         {#each card.top as g}{@render group(g)}{/each}

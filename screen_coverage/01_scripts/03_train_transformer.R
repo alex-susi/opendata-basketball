@@ -62,6 +62,17 @@
 #                           02_cache/episodes_v2/sequences_pairs.rds (41_coverage_experiments.R), standardised on
 #                           their valid training entries and 0 where the pair is missing
 #   --order=space_first     B5 · players compared at every history step first, then each player along time
+#
+# --motion=trailing (2026-11-28, with --data=episodes_v2 --pairs): B2 with velocity over the last 0.08 s and
+# acceleration and turn against the velocity 0.16 s earlier (the site's spans, past-only, raw positions), read from
+# 02_cache/episodes_v2/sequences_pairs_trailing.rds (46_trailing_motion.R). History spacing is unchanged.
+#
+# --history=none (2026-11-28, with --data=episodes_v2 --pairs --motion=trailing): trailing B2 with one history step
+# (the prediction frame) and no level hold or contact memory, so it reads only what is known at that frame.
+#
+# --spacing=<frames> --moments=<n> (2026-11-28, with --data=episodes_v2 --pairs --motion=trailing): trailing B2 with
+# n history moments (counting now) every <frames> frames, in place of 9 moments 5 frames (0.2 s) apart. Histories
+# longer than 1.6 s read 02_cache/episodes_v2/sequences_pairs_trailing_wide.rds (49_wide_history_cache.R).
 ## ═════════════════════════════════════════════════════════════════════════════
 
 source_root <- function() {
@@ -146,6 +157,33 @@ PAIRS <- "--pairs" %in% commandArgs(TRUE)
 ORDER <- arg("order", "time_first")
 if ((DEP_SHOW || PAIRS || ORDER != "time_first") && is.na(DATA)) stop("--dep-show, --pairs and --order need --data")
 if (!is.na(DATA)) seq_path <- file.path(data_dir, if (PAIRS) "sequences_pairs.rds" else "sequences.rds")
+# Trailing-motion experiment (2026-11-28): B2 with the site's shorter speed and acceleration spans, read from
+# 02_cache/episodes_v2/sequences_pairs_trailing.rds (46_trailing_motion.R).
+MOTION <- arg("motion", "step")
+if (!MOTION %in% SEQ_MOTION) stop("Unknown --motion: ", MOTION)
+if (MOTION != "step" && !PAIRS) stop("--motion=trailing is built for B2: add --data=episodes_v2 --pairs")
+if (MOTION == "trailing") seq_path <- file.path(data_dir, "sequences_pairs_trailing.rds")
+# No-history experiment (owner, 2026-11-28): --history=none keeps only what is known at the prediction frame. One
+# history step (the "now" step, built exactly as the live model builds it), and the two memory summaries dropped:
+# level hold (seconds on one side of the screener) and contact memory (closest handler-screener distance over the
+# last 2 s and how long ago). Rows, architecture and every other input are unchanged.
+HISTORY <- arg("history", "full")
+if (!HISTORY %in% c("full", "none")) stop("Unknown --history: ", HISTORY)
+if (HISTORY == "none" && MOTION != "trailing") stop("--history=none is built for trailing B2: add --data=episodes_v2 --pairs --motion=trailing")
+NOHIST_FEATS <- "lvl_hold"
+NOHIST_CTX <- c("hs_min", "since_hs_min")
+# History spacing and length experiment (owner, 2026-11-28): --spacing=<frames> between history moments (live 5,
+# 0.2 s) and --moments=<n> moments counting now (live 9). Trailing B2 only, since its speeds no longer depend on the
+# spacing. A history reaching back more than 1.6 s from the earliest row (-2 s) reads the wide trailing cache
+# (49_wide_history_cache.R). Rows, inputs and architecture are otherwise unchanged.
+SPACING <- as.integer(arg("spacing", as.character(SEQ_STEP)))
+MOMENTS <- as.integer(arg("moments", "9"))
+SPACING_TEST <- SPACING != SEQ_STEP || MOMENTS != 9L
+if (is.na(SPACING) || is.na(MOMENTS) || SPACING < 1L || MOMENTS < 1L) stop("--spacing and --moments must be whole numbers of at least 1")
+if (SPACING_TEST && MOTION != "trailing") stop("--spacing and --moments are built for trailing B2: add --data=episodes_v2 --pairs --motion=trailing")
+if (SPACING_TEST && HISTORY == "none") stop("--history=none already has one moment")
+LOOKBACK <- (MOMENTS - 1L) * SPACING
+if (MOTION == "trailing" && LOOKBACK > 40L) seq_path <- file.path(data_dir, "sequences_pairs_trailing_wide.rds")
 cat("Writing to", tf_dir, "\n")
 dir.create(tf_dir, recursive = TRUE, showWarnings = FALSE)
 out_path <- file.path(tf_dir, sprintf("seqheads_%d.rds", FOLD))
@@ -171,7 +209,7 @@ WD <- 5e-2
 # Prediction frames drawn per screen each epoch, validation frame spacing, and history steps per player.
 FRAMES_PER_EPOCH <- 3L
 EVERY <- 3L
-K_STEPS <- 9L
+K_STEPS <- if (HISTORY == "none") 1L else MOMENTS
 
 
 
@@ -185,6 +223,10 @@ K_STEPS <- 9L
 L <- readRDS(if (is.na(DATA)) file.path(cache_dir, "logistic_per_frame.rds") else file.path(data_dir, "rows.rds"))
 SQ <- readRDS(seq_path)
 if (!is.na(DATA) && !identical(SQ$episode_rules, L$episode_rules)) stop(DATA, " rows and sequences were built under other episode rules")
+if (MOTION == "trailing" && !identical(SQ$motion_version, TRAIL_VERSION)) stop(seq_path, " was built under other motion rules: rerun 46_trailing_motion.R")
+# Every row's history must lie inside the stored frames, and without --spacing the cache's own step is used.
+if (!SPACING_TEST && SPACING != SQ$step) stop(seq_path, " stores a ", SQ$step, "-frame step: pass --spacing")
+if (min(L$X$off) - LOOKBACK < min(SQ$base_offs)) stop("A ", LOOKBACK, "-frame history reaches past ", seq_path, ": rerun 49_wide_history_cache.R with a longer reach")
 if (!identical(L$rules, PAST_ONLY_RULES) || !identical(SQ$rules, PAST_ONLY_RULES) || !identical(SQ$screen_ids, L$P$id)) {
   stop("Inputs were built under other rules or for other screens: rerun 01_logistic_baseline.R and 02_build_sequences.R")
 }
@@ -233,6 +275,14 @@ if (PERSONNEL && POS_FORM != "none" && POS_INTO == "players") {
   SQ$feats <- nm
   rm(add, pres)
 }
+# --history=none: the level-hold channel leaves the players' rows and the contact memory leaves the context.
+if (HISTORY == "none") {
+  keep <- !SQ$feats %in% NOHIST_FEATS
+  base <- base[, , , keep, drop = FALSE]
+  SQ$feats <- SQ$feats[keep]
+  SQ$ctx <- SQ$ctx[, !colnames(SQ$ctx) %in% NOHIST_CTX, drop = FALSE]
+  stopifnot(identical(dimnames(base)[[4]], SQ$feats), !any(NOHIST_FEATS %in% SQ$feats), !any(NOHIST_CTX %in% colnames(SQ$ctx)))
+}
 NS <- dim(base)[1]
 NB <- dim(base)[2]
 NF <- dim(base)[4]
@@ -274,9 +324,9 @@ if (WEIGHTED) {
 va_all <- which(X$game_id == val_g)
 tr_by_screen <- split(tr, X$idx[tr])
 
-#' Raw history [n, 10, 9, NF] for prediction rows r: steps now, -0.2 s, ..., -1.6 s, mirrored per row
-#' (R/past_only.R, seq_history).
-history <- function(r) seq_history(flat, NS, X$idx[r], X$off[r], K_STEPS, SQ$base_offs, SQ$step, SQ$feats, SQ$flip)
+#' Raw history [n, 10, K_STEPS, NF] for prediction rows r: now and every SPACING frames back (live 9 steps, now to
+#' -1.6 s), mirrored per row (R/past_only.R, seq_history). SPACING is the cache's own step unless --spacing is given.
+history <- function(r) seq_history(flat, NS, X$idx[r], X$off[r], K_STEPS, SQ$base_offs, SPACING, SQ$feats, SQ$flip)
 
 
 
@@ -460,7 +510,12 @@ if (PERSONNEL) {
                           settings = saved$stopping$settings)
 }
 if (!is.na(OUT_DIR)) saved$run <- list(out_dir = tf_dir, args = commandArgs(TRUE))
-if (!is.na(DATA)) saved$data <- list(name = DATA, episode_rules = L$episode_rules, train_rows = length(tr), val_rows = length(va), dep_show = DEP_SHOW, pairs = PAIRS, order = ORDER, pair_version = SQ$pair_version)
+if (!is.na(DATA)) saved$data <- list(name = DATA, episode_rules = L$episode_rules, train_rows = length(tr), val_rows = length(va), dep_show = DEP_SHOW, pairs = PAIRS, order = ORDER, pair_version = SQ$pair_version,
+                                       motion = MOTION, motion_version = SQ$motion_version, history = HISTORY,
+                                       dropped_feats = if (HISTORY == "none") NOHIST_FEATS else character(0),
+                                       dropped_ctx = if (HISTORY == "none") NOHIST_CTX else character(0),
+                                       spacing = SPACING, moments = K_STEPS, lookback = (K_STEPS - 1L) * SPACING,
+                                       cache = basename(seq_path), feats = SQ$feats, ctx_cols = colnames(ctx_all))
 if (PAIRS) {
   saved$norm$feats <- SQ$feats
   saved$norm$masked <- masked

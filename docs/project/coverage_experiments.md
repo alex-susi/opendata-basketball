@@ -150,3 +150,312 @@ Scored 2026-11-27 by `40_evaluate_horizons.R`. Outputs in `screen_coverage/03_ou
 
 - `05_test_past_only.R` on B4 and B5 (B2 was tested with `42_test_past_only_episodes.R` before promotion)
 - Any diagnostic that uses Pass 2 review data
+
+## Trailing motion inputs on B2
+
+Set up 2026-11-28, approved and trained the same day (runs `b2_trailing_s1-4` and `b2_trailing_s5-8`). Made live the same night (owner), starts 1–4, by `47_promote_trailing.R` as release `live_2026-11-28_trailing`. B2 (live) with every speed-based input measured over the site's shorter spans (`web/src/lib/motion.ts`), made past-only, on the same raw positions. History spacing stays 9 moments 0.2 s apart, so this tests the input change alone.
+
+- **Scripts**
+  - `screen_coverage/01_scripts/R/past_only.R` · `sequence_base(..., motion = "trailing")`. The default `"step"` rebuilds the live histories exactly
+  - `screen_coverage/01_scripts/46_trailing_motion.R` · builds `02_cache/episodes_v2/sequences_pairs_trailing.rds` and runs the checks below. Outputs in `screen_coverage/03_outputs/experiments_motion/`
+  - `screen_coverage/01_scripts/03_train_transformer.R --motion=trailing` (with `--data=episodes_v2 --pairs`) and `42_test_past_only_episodes.R`, which reads the run's motion rules
+- **Held equal** · B2's architecture and flags, episode rows, 9 moments 0.2 s apart, positions with the same 2-frame backward fill, every position-only input, context, the 12 position inputs, game splits, main-curve stopping, frames per epoch and starts 1–4
+
+### Notation
+
+- Frame t at 25 fps, so one frame is 0.04 s. Every formula uses frames at or before t
+- p = (x, y) is a player's raw position in feet (no averaging). H is the ball handler, S the screener
+- D = distance to the hoop = √((40.76 − x)² + y²). Level L = D − D^S (+ above the screener's level, − below)
+- v = (vx, vy) is a velocity, s = |v| a speed
+- Mirroring of y, rel_y, rel_h_y and vy (screener on the y ≥ 0 side) is applied after, exactly as before
+
+### Inputs that change
+
+| Input | Before (live) | After (trailing) |
+| --- | --- | --- |
+| vx, vy | v_t = (p_t − p_{t−5}) / 0.2 | v_t = (p_t − p_{t−2}) / 0.08, scaled down to speed 35 if faster, direction kept |
+| speed | s_t = \|(p_t − p_{t−5}) / 0.2\| | s_t = min(\|(p_t − p_{t−2}) / 0.08\|, 35) |
+| accel | (s_t − s′) / 0.2, where s′ = \|(p_{t−5} − p_{t−10}) / 0.2\| | (s_t − s_{t−4}) / 0.16, held between −40 and +40, where s_{t−4} = min(\|(p_{t−4} − p_{t−6}) / 0.08\|, 35) |
+| turn | angle between v_t and (p_{t−5} − p_{t−10}) / 0.2, in degrees. 0 if either speed is under 1 ft/s | angle between v_t and v_{t−4} = (p_{t−4} − p_{t−6}) / 0.08, in degrees. 0 if either speed is under 1 ft/s |
+| lvl_v | (L_t − L_{t−5}) / 0.2 | (L_t − L_{t−2}) / 0.08 |
+| present | positions exist at t, t−5 and t−10 | positions exist at t, t−2, t−4 and t−6 |
+| Pair vx, vy (B2) | v^A_t − v^D_t with 0.2 s velocities | v^A_t − v^D_t with the 0.08 s velocities above |
+| Pair close (B2) | (d_{t−5} − d_t) / 0.2, d = attacker-to-defender distance | (d_{t−2} − d_t) / 0.08 |
+| Pair ok (B2) | both players present (old rule) | both players present (new rule) |
+
+- A player who is not present gets zeros in every input, as before
+- Acceleration and turn compare the velocity now with the velocity 4 frames earlier, which matches the site's 0.16 s acceleration span. The two velocity windows sit 2 frames apart, so they don't overlap
+
+### Inputs that don't change
+
+| Input | Formula (before and after) |
+| --- | --- |
+| x, y | x_t, y_t |
+| rel_x, rel_y | x_t − x^S_t, y_t − y^S_t |
+| rel_h_x, rel_h_y | x_t − x^H_t, y_t − y^H_t |
+| hoop_dist | D_t |
+| lvl | L_t |
+| lvl_hold | seconds on the same side of the screener's level (above +0.5 ft, level, below −0.5 ft), up to 1.6 s |
+| Pair x, y, d (B2) | attacker minus defender position, and their distance, at t |
+| Context | time to act, the defense's calls so far, closeness, closest handler-screener distance in the last 2 s and seconds since |
+| 12 position inputs | guard, wing or big for the four screen players |
+
+### How close this is to the site
+
+| | Site (centred, for watching) | Model (trailing, past-only) |
+| --- | --- | --- |
+| Positions | averaged over frames i−1, i, i+1 | raw (owner's choice) |
+| Speed at frame i | averaged positions at i+1 and i−1, over 0.08 s | raw positions at t and t−2, over 0.08 s |
+| Acceleration at frame i | speeds at i+2 and i−2, over 0.16 s | speeds at t and t−4, over 0.16 s |
+| Past the caps (35 ft/s, 40 ft/s²) | left blank | held at the cap |
+
+- Same spans as the site, shifted back so nothing after t is read
+- A blank has no slot in the model's inputs, so values past a cap are held at the cap. This touches 3 in a million speeds and 15 in 100,000 accelerations
+
+### Checks before training
+
+All pass (`checks.csv`).
+
+| Check | Result |
+| --- | --- |
+| The step rules rebuild the cached live histories | Identical |
+| Position-only inputs where a player is present under both rules | Identical |
+| Velocity, speed, acceleration and level speed against raw tracking, 60 sampled frames | Within 1e-14 |
+| Pair distance and closing speed against raw tracking, 40 sampled frames | Within 1e-13 |
+| Steady 12 ft/s run | Speed 12, acceleration 0, turn 0 |
+| Steady speed-up of 10 ft/s² | Acceleration 10 |
+| 90° cut 3 frames before the frame | Turn 90 |
+| 3 ft tracking jump | Speed and vx held at 35, acceleration at 40 |
+| Scrambling every later frame | Values at and before the frame unchanged |
+| Player-frames present under one rule only | 3,580 gained, 28 lost (of 2.1 million stored) |
+
+### What the tracking showed
+
+Measured on the 2.07 million positions the episode histories read.
+
+| | Live (0.2 s) | Trailing (0.08 s) |
+| --- | --- | --- |
+| Speed, median · 90th · 99th · 99.9th percentile (ft/s) | 4.7 · 11.7 · 16.6 · 19.7 | 4.7 · 11.7 · 16.5 · 19.7 |
+| Acceleration size, median · 90th · 99th · 99.9th (ft/s²) | 2.4 · 7.7 · 15.2 · 22.2 | 2.5 · 8.0 · 16.2 · 25.0 |
+| Share past the 40 ft/s² cap | 0.006% | 0.015% |
+
+- The positions the model reads are already smooth. Frame-to-frame jitter is about 0.006 ft, so measuring over 0.08 s adds almost no noise
+- Backward fills are rare (10 in a million positions), so dividing by the nominal 0.08 s is safe
+
+### Training
+
+```
+Rscript screen_coverage/01_scripts/03_train_transformer.R --fold=<game> --data=episodes_v2 --personnel --positions=hard --pos-into=switch --memory=no --seeds=1,2,3,4 --pairs --motion=trailing --out-dir=screen_coverage/02_cache/experiments/coverage_product/b2_trailing_s1-4
+Rscript screen_coverage/01_scripts/42_test_past_only_episodes.R --run=b2_trailing_s1-4
+# the second set swaps in --seeds=5,6,7,8 and b2_trailing_s5-8
+Rscript screen_coverage/01_scripts/40_evaluate_horizons.R
+```
+
+- Compared with `b2_s1-4` (same starts) under the frozen promotion conditions
+
+### Results
+
+Trained 2026-11-28 (10 folds × starts 1–4, 30 min with all ten in parallel). Scored by `40_evaluate_horizons.R`, which now pairs every model against B2 as well. Lower log loss is better. Intervals resample whole games.
+
+- **Trailing B2 beats B2 on every score, in every game on the main curve.** The gain is about 5 times the size of random-start noise
+- **It passes all five frozen promotion conditions** against the matched baseline, the first run to do so
+- **Past-only test passes** · `42_test_past_only_episodes.R --run=b2_trailing_s1-4`, 199 of 199 rows. Scrambling the prediction frame changed the pair channels on 198 of 198 rows with a pair present
+
+| Score (joint log loss) | B2 (live) | Trailing B2 | Difference (interval) | Games worse |
+| --- | --- | --- | --- | --- |
+| Main curve | 1.121 | **1.098** | −0.023 (−0.028 to −0.017) | 0 of 10 |
+| Even −1 s to marker | 1.173 | **1.146** | −0.027 (−0.034 to −0.020) | 0 |
+| Even −0.3 to +0.54 s | 0.820 | **0.791** | −0.029 (−0.036 to −0.021) | 0 |
+| Old cohort, old main curve | 1.123 | **1.100** | −0.022 (−0.028 to −0.017) | 0 |
+
+| Part of the read (main curve) | Difference against B2 (interval) | Games worse |
+| --- | --- | --- |
+| Ball defender (over, under, switch) | −0.012 (−0.015 to −0.007) | 1 |
+| Big (show, drop, switch) | −0.014 (−0.018 to −0.011) | 0 |
+| Switch or not | −0.003 (−0.005 to −0.001) | 2 |
+| Brier | −0.011 (−0.014 to −0.008) | 0 |
+
+### Promotion conditions
+
+| Condition | B2 | Trailing B2 |
+| --- | --- | --- |
+| Main-curve difference against matched (interval) | −0.008 (−0.014 to −0.002) | **−0.030 (−0.038 to −0.024)** |
+| 1 · Interval entirely below 0 | Yes | Yes |
+| 2 · Better in at least 6 of 10 games | Yes | Yes |
+| 3 · Neither secondary score worse | Yes | Yes |
+| 4 · Calibration error rises 0.02 or less (matched 0.024) | Yes (0.020) | Yes (0.017) |
+| 5 · Switches alerted by +0.5 s at 10% false alerts don't drop (matched 105) | No (104) | **Yes (110)** |
+| Gain bigger than random-start noise (0.0046) | Yes | Yes |
+
+### Over time
+
+| Time from the marker | B2 log loss | Trailing log loss | B2 top call right | Trailing top call right |
+| --- | --- | --- | --- | --- |
+| −0.8 s | 1.315 | **1.301** | 46.1% | **47.5%** |
+| −0.4 s | 1.138 | **1.104** | 55.2% | **56.1%** |
+| Marker | 0.863 | **0.828** | 66.9% | **68.3%** |
+| +0.4 s | 0.687 | **0.671** | 73.2% | **74.7%** |
+| +0.8 s | 0.628 | **0.610** | 76.6% | **76.9%** |
+| +1.2 s | 0.690 | **0.670** | 74.2% | **74.6%** |
+| +1.52 s | 0.837 | **0.826** | 70.1% | **70.9%** |
+
+### Switch alert (10% false alerts, 218 switches)
+
+| | Matched | B2 | Trailing B2 |
+| --- | --- | --- | --- |
+| Alerted by the marker | 66 | 49 | 56 |
+| Alerted by +0.5 s | 105 | 104 | **110** |
+| Alerted by +1.5 s | 139 | 171 | **176** |
+| Never alerted | 79 | 47 | **42** |
+| False alerts by +0.5 s | 124 | 125 | 127 |
+
+- Trailing B2 wins back 7 of the 17 early switch signals B2 lost against matched by the marker
+
+### Second set of starts (5–8)
+
+Trained 2026-11-28 (run `b2_trailing_s5-8`, same flags with `--seeds=5,6,7,8`). The past-only test passes, 199 of 199 rows and 198 of 198 pair rows. Scored by `40_evaluate_horizons.R`, which now also pairs runs against `matched_s5_8` (same starts) and `b2_trailing` (trailing start noise).
+
+- **The gain holds up and is a little bigger.** Starts 5–8 beat B2 by 0.029 on the main curve, against 0.023 for starts 1–4, with no game worse
+- **Same starts against same starts** · trailing starts 5–8 beat matched starts 5–8 by 0.032 (−0.039 to −0.025), in all 10 games
+- **Trailing start noise** · starts 5–8 minus starts 1–4 is −0.006 (−0.014 to 0.002), 4 games worse. That's about the same size as the matched baseline's 0.0046, and a quarter of the gain over B2
+- **It passes all five promotion conditions too**
+
+| Score (joint log loss) | B2 (live) | Trailing, starts 1–4 | Trailing, starts 5–8 | Starts 5–8 minus B2 (interval) | Games worse |
+| --- | --- | --- | --- | --- | --- |
+| Main curve | 1.121 | 1.098 | **1.092** | −0.029 (−0.036 to −0.021) | 0 of 10 |
+| Even −1 s to marker | 1.173 | 1.146 | **1.143** | −0.030 (−0.039 to −0.021) | 0 |
+| Even −0.3 to +0.54 s | 0.820 | 0.791 | **0.780** | −0.040 (−0.047 to −0.032) | 0 |
+| Old cohort, old main curve | 1.123 | 1.100 | **1.093** | −0.029 (−0.036 to −0.021) | 0 |
+
+| Part of the read (main curve) | Starts 5–8 minus B2 (interval) | Games worse |
+| --- | --- | --- |
+| Ball defender (over, under, switch) | −0.019 (−0.025 to −0.014) | 0 |
+| Big (show, drop, switch) | −0.017 (−0.022 to −0.010) | 0 |
+| Switch or not | −0.007 (−0.010 to −0.003) | 1 |
+| Brier | −0.015 (−0.018 to −0.012) | 0 |
+
+| Check | Matched | B2 | Trailing, starts 1–4 | Trailing, starts 5–8 |
+| --- | --- | --- | --- | --- |
+| Main-curve difference against matched (interval) | · | −0.008 | −0.030 | **−0.037 (−0.044 to −0.028)** |
+| Calibration error | 0.024 | 0.020 | 0.017 | **0.015** |
+| Switches alerted by the marker (10% false alerts) | 66 | 49 | 56 | 53 |
+| Switches alerted by +0.5 s | 105 | 104 | 110 | 110 |
+| Switches alerted by +1.5 s | 139 | 171 | 176 | 176 |
+| Top call right at −0.4 s | · | 55.2% | 56.1% | **56.8%** |
+| Top call right at the marker | · | 66.9% | 68.3% | **70.0%** |
+
+### Reading the results
+
+- **Fresher motion is worth more than smoother motion.** A 0.08 s speed describes the player about 0.04 s ago, a 0.2 s speed about 0.1 s ago. Acceleration and turn now compare two short windows, so a plant step or a hip turn shows up sooner
+- **The gain is biggest from −0.4 s to the marker**, where defenders commit to a coverage and the extra 0.06 s of freshness matters most
+- **Two sets of starts agree.** Starts 1–4 gain 0.023 and starts 5–8 gain 0.029 over B2. The two sets differ by 0.006, about the size of random-start noise
+- **Spacing and length tests are now open.** Speed no longer depends on the history spacing, so 0.04 s or 0.08 s spacing and shorter or longer histories can be tested against this run
+
+### Promotion
+
+- Owner's choice, 2026-11-28 (night). Starts 1–4 went live, the set the frozen comparison was run on
+- `47_promote_trailing.R` keeps B2's folds in `02_cache/v2_pairs_2026-11-28/tf/`, writes the live folds, reruns `06_export_live.R`, `44_export_cues.R` and `45_export_scout.R`, and freezes release `live_2026-11-28_trailing`. Rerun networks match the saved probabilities to 8e-8
+- `44_export_cues.R` now reads `sequences_pairs_trailing.rds`, so the card's closing speeds are over 0.08 s, the numbers the model reads
+- On the 1,463 graded screens the main curve is 1.100 against B2's 1.123, better in all 10 games
+
+## No history on trailing B2
+
+Asked 2026-11-28 (night) and trained the same night (run `b2_trailing_nohist_s1-4`). Does the live model need each player's last 1.6 s, or is the court at the prediction frame enough? Not promoted. The live model stays live.
+
+- **What changes** · one history step (the prediction frame) in place of nine 0.2 s steps, and two memory summaries dropped
+  - Level hold · seconds each player has stayed on one side of the screener's level
+  - Contact memory · the closest the handler and screener have been over the last 2 s, and how long ago
+- **What stays (owner's choices)** · the now-step built exactly as live (velocity over 0.08 s, acceleration and turn against 0.16 s back, pair closing speeds over 0.08 s), time to act, the defense's earlier coverages this game, the 12 position inputs, architecture and flags, episode rows (the 7-of-9 history check stays, so every score is on the same rows), game splits, main-curve stopping and starts 1–4
+- **Scripts**
+  - `screen_coverage/01_scripts/03_train_transformer.R --history=none` (with the live flags). The fold file records the dropped inputs
+  - `42_test_past_only_episodes.R` drops the same inputs when the run says so
+  - `40_evaluate_horizons.R` adds `b2_trailing_nohist` as a candidate
+  - `48_history_compare.R` (new) pairs it against live by time and over three windows. Outputs in `screen_coverage/03_outputs/experiments_history/`
+- **Training** · 10 folds in parallel, 13–18 min each (live took about 29 min). Training rows identical to live (101,728 in fold 114086)
+- **Past-only test passes** · 199 of 199 rows, and scrambling the prediction frame changed the pair channels on 199 of 199 rows with a pair present
+
+### Results
+
+Lower log loss is better. Intervals resample whole games. Live start noise (starts 5–8 minus 1–4) is −0.006 on the main curve.
+
+- **During the decision the frame is enough.** From −1.2 s to +0.8 s no time point separates the two models. On the main curve no history is 0.005 worse, inside start noise
+- **History pays at both ends.** At −2 s, where the play is still forming, no history is 0.024 worse in 9 of 10 games. After the screen it can't remember how the defenders came through it, and at +1.2 s and +1.52 s it is about 0.06 worse in 9 of 10 games
+- **Everything else is level.** It still passes all five promotion conditions against matched (−0.025). Calibration error 0.017 for both. Switch alerts at 10% false alerts · 57 by the marker (live 56), 113 by +0.5 s (110), 175 by +1.5 s (176)
+
+| Window (joint log loss) | Live | No history | Difference (interval) | Games worse |
+| --- | --- | --- | --- | --- |
+| Main curve | 1.098 | 1.103 | +0.005 (−0.004 to +0.016) | 6 of 10 |
+| Early, −2 s to −1 s | 1.406 | 1.417 | +0.011 (+0.002 to +0.019) | 7 |
+| After, +0.52 s to +1.5 s | 0.647 | 0.678 | **+0.031 (+0.009 to +0.055)** | 8 |
+| Even −1 s to marker | 1.146 | 1.151 | +0.005 (−0.006 to +0.016) | 6 |
+| Even −0.3 to +0.54 s | 0.791 | 0.798 | +0.007 (−0.004 to +0.020) | 5 |
+
+| Part of the read | Main curve | After +0.52 s |
+| --- | --- | --- |
+| Ball defender (over, under, switch) | +0.002 (−0.005 to +0.010) | +0.020 (+0.006 to +0.036) |
+| Big (show, drop, switch) | +0.005 (−0.002 to +0.011) | +0.017 (+0.003 to +0.032) |
+
+### By time from the marker
+
+| Time | Screens | Live | No history | Difference (interval) | Games worse |
+| --- | --- | --- | --- | --- | --- |
+| −2.0 s | 1,438 | 1.444 | 1.467 | +0.024 (+0.015 to +0.033) | 9 |
+| −1.6 s | 1,456 | 1.430 | 1.443 | +0.013 (+0.004 to +0.022) | 7 |
+| −1.2 s | 1,464 | 1.376 | 1.378 | +0.002 (−0.012 to +0.015) | 5 |
+| −0.8 s | 1,473 | 1.301 | 1.297 | −0.004 (−0.014 to +0.006) | 5 |
+| −0.4 s | 1,483 | 1.104 | 1.111 | +0.006 (−0.005 to +0.019) | 5 |
+| Marker | 1,490 | 0.828 | 0.837 | +0.009 (−0.003 to +0.022) | 7 |
+| +0.4 s | 1,449 | 0.671 | 0.677 | +0.006 (−0.010 to +0.023) | 4 |
+| +0.8 s | 1,328 | 0.610 | 0.624 | +0.014 (−0.007 to +0.038) | 4 |
+| +1.2 s | 1,142 | 0.670 | 0.728 | **+0.058 (+0.026 to +0.094)** | 9 |
+| +1.52 s | 1,008 | 0.826 | 0.892 | **+0.066 (+0.033 to +0.095)** | 9 |
+
+### Reading the results
+
+- **The decision is read from the court picture.** Where each defender stands against the screener and handler, plus how fast he is moving right now, carries almost all of the read from −1.2 s to +0.8 s. This matches the 1st-place BDB 2026 model, whose time encoder leans on the latest frame
+- **The history works as memory.** Two seconds out, the last 1.6 s shows how the action is forming. After the screen, it holds where the defenders were when the handler came off. A frame at +1.2 s can look like a drop even when the big showed and recovered
+- **Steps and memory summaries are not split.** Both were removed together, so the after-screen loss could come from either. A run with no steps and the memory kept would split them
+- **A single-frame read is now an option for a whiteboard tool.** From about −1.2 s to +0.8 s a coach could move a defender and see the forecast change without making up his last 1.6 s
+- **For the spacing and length tests.** The history earns its place at the edges of the window. A shorter history (0.8 s) would likely keep the decision-window read and lose the after-screen memory, so those runs should be scored on the after window too
+
+## History spacing and length on trailing B2
+
+Set up 2026-11-28 (night), not trained. The owner asked whether 9 moments 0.2 s apart (1.6 s) was ever tested. It wasn't. Now that speeds are measured over their own short spans (trailing motion), the spacing between moments and the length of the history can change without changing any input. The no-history run above says where to look · the frame alone matches live from −1.2 s to +0.8 s, and history pays at −2 s and after +1 s.
+
+- **Scripts**
+  - `03_train_transformer.R --spacing=<frames> --moments=<n>` (trailing B2 only). The fold file records spacing, moments, reach and the cache it read
+  - `49_wide_history_cache.R` (new) · builds `02_cache/episodes_v2/sequences_pairs_trailing_wide.rds` with frames stored from −4.4 s (the trailing cache starts at −3.6 s), so a 2.4 s history fits from the earliest row. Checks in `screen_coverage/03_outputs/experiments_spacing/wide_cache_checks.csv`
+  - `42_test_past_only_episodes.R` reads the run's spacing and cache
+- **Held equal** · every input and its formula, the now step (identical to live in every setting), episode rows, architecture and flags, game splits, main-curve stopping and starts 1–4
+
+### The grid
+
+| Run | Spacing | Moments (with now) | History | What it tests | Time per fold |
+| --- | --- | --- | --- | --- | --- |
+| live `b2_trailing_s1-4` | 0.2 s | 9 | 1.6 s | reference | 29 min |
+| `sp2_m21` | 0.08 s | 21 | 1.6 s | finer spacing, same length | about 45 min |
+| `sp1_m41` | 0.04 s | 41 | 1.6 s | every frame, same length | about 80 min |
+| `sp5_m5` | 0.2 s | 5 | 0.8 s | shorter, same spacing | about 25 min |
+| `sp2_m11` | 0.08 s | 11 | 0.8 s | finer and shorter (owner's 10 moments at 0.08 s) | about 30 min |
+| `sp1_m5` | 0.04 s | 5 | 0.16 s | owner's 5 most recent frames | about 25 min |
+| `sp5_m13` | 0.2 s | 13 | 2.4 s | longer, same spacing (wide cache) | about 35 min |
+
+- Spacing at a fixed 1.6 s · live, `sp2_m21`, `sp1_m41`. At 0.8 s · `sp5_m5`, `sp2_m11`
+- Length at 0.2 s spacing · `sp5_m5` (0.8 s), live (1.6 s), `sp5_m13` (2.4 s). At 0.08 s · `sp2_m11` against `sp2_m21`
+- `sp1_m5` sits between no history and live
+- Times are from 3-epoch smoke runs of each setting on fold 114243 (per epoch · live 10 s, 41 moments 27 s, 21 moments 16 s, 13 moments 12 s, 11 moments 11 s, 5 moments 8 s), scaled by live's 29 min fold. About 40 fold-hours in all, about 4 hours at 12 folds at a time
+
+### Checks before training
+
+- Every setting fits from the earliest row (−2 s), and its histories match the stored values at now, now − spacing, … on 500 sampled rows, with the same mirroring. Its now step is live's own
+- The wide cache equals the trailing cache on the trailing cache's frames for every input but level hold, and level hold from −2 s on. Values at a frame ignore every later frame
+- **Level hold before −2 s.** The trailing cache starts counting level hold at 0 at −3.6 s, so on the oldest history steps of the earliest rows live reads a hold that is too short (about 505,000 player-frames between −3.6 s and −2 s differ from the wide cache). Only the 2.4 s run reads the wide cache, so if it wins, a control (live spacing and length on the wide cache) would separate the longer history from the corrected hold
+- **Past-only control fixed.** `42_test_past_only_episodes.R` checked that scrambling the prediction frame changes the defenders' pair channels on the oldest history step, not the current one. It now checks step 1. Rerun on live · passes, 199 of 199 rows with a pair present (198 of 198 before)
+
+### How it will be judged
+
+Set before training. Lower log loss is better, intervals resample whole games, live start noise is 0.006 on the main curve.
+
+- Main curve, the two secondary scores, the early (−2 s to −1 s) and after (+0.52 s to +1.5 s) windows, and every 0.4 s from −2 s to +1.52 s, each run paired against live (a general version of `48_history_compare.R`)
+- A setting replaces 9 × 0.2 s only if it beats live on the main curve by more than start noise with an interval below 0, is not worse on the after window, and passes the five frozen promotion conditions against matched
+- Past-only test on any setting put forward

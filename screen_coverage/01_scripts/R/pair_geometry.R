@@ -24,7 +24,8 @@ PAIR_FLIP <- c("to_h_y", "to_h_vy", "to_s_y", "to_s_vy")
 PAIR_MASKED <- c(setNames(rep("to_h_ok", 6), paste0("to_h_", PAIR_STEMS)), setNames(rep("to_s_ok", 6), paste0("to_s_", PAIR_STEMS)))
 
 #' The 14 pair channels [screens, frames, 10, 14] from a stored history `base` [screens, frames, 10, features] with
-#' x, y, vx, vy and present, built with step `step` frames at FPS.
+#' x, y, vx, vy and present, its velocities taken over `step` frames at FPS (SEQ_STEP for the live step rules,
+#' TRAIL_VLAG for the trailing-motion experiment, where every "0.2 s" above reads 0.08 s).
 pair_channels <- function(base, step = SEQ_STEP) {
   dt <- step / FPS
   out <- array(0, c(dim(base)[1:3], length(PAIR_FEATS)), dimnames = list(NULL, NULL, NULL, PAIR_FEATS))

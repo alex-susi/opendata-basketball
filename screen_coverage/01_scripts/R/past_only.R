@@ -153,6 +153,16 @@ SEQ_FEATS <- c("x", "y", "rel_x", "rel_y", "rel_h_x", "rel_h_y", "hoop_dist", "l
                "turn", "lvl_v", "lvl_hold", "present")
 SEQ_FLIP <- c("y", "rel_y", "rel_h_y", "vy")
 
+# Trailing motion (experiment, 2026-11-28): the site's speed and acceleration rules (web/src/lib/motion.ts) made
+# past-only, on raw positions. Velocity over the last 2 frames (0.08 s), acceleration and turn between that velocity
+# and the one 4 frames (0.16 s) earlier, speed capped at 35 ft/s and acceleration at 40 ft/s².
+SEQ_MOTION <- c("step", "trailing")
+TRAIL_VLAG <- 2L
+TRAIL_ALAG <- 4L
+TRAIL_MAX_SPEED <- 35
+TRAIL_MAX_ACCEL <- 40
+TRAIL_VERSION <- "trailing motion v1 (2026-11-28): raw positions, velocity over 2 frames, accel and turn vs 4 frames back, caps 35 ft/s and 40 ft/s2"
+
 #' Positions [screens, offsets, players] for screens `p` (f0, poss) and their ten-player `roster` [screens x 10], at
 #' every offset of `pos_offs`. A position counts only while the player is in the screen's possession.
 ten_player_positions <- function(B, p, roster, pos_offs = SEQ_POS_OFFS) {
@@ -166,34 +176,57 @@ ten_player_positions <- function(B, p, roster, pos_offs = SEQ_POS_OFFS) {
   list(PX = PX, PY = PY)
 }
 
-#' Per-frame movement features [screens, base_offs, 10, SEQ_FEATS] from positions, each built from the positions at
-#' that frame, 0.2 s and 0.4 s earlier. lvl_hold carries over from frame to frame, so frames are visited in order;
-#' nothing at a frame depends on a later one. Values of absent players are zero, with present = 0.
-sequence_base <- function(PX, PY, pos_offs = SEQ_POS_OFFS, base_offs = SEQ_BASE_OFFS, step = SEQ_STEP) {
+#' Per-frame movement features [screens, base_offs, 10, SEQ_FEATS] from positions. With motion = "step" (live) each
+#' is built from the positions at that frame, 0.2 s and 0.4 s earlier. With motion = "trailing" the positions and
+#' every position-only feature are the same, and velocity, speed, acceleration, turn, level speed and the present
+#' flag follow the trailing rules above (positions at that frame, 2, 4 and 6 frames earlier). lvl_hold carries over
+#' from frame to frame, so frames are visited in order; nothing at a frame depends on a later one. Values of absent
+#' players are zero, with present = 0.
+sequence_base <- function(PX, PY, pos_offs = SEQ_POS_OFFS, base_offs = SEQ_BASE_OFFS, step = SEQ_STEP,
+                          motion = "step") {
+  motion <- match.arg(motion, SEQ_MOTION)
   ns <- dim(PX)[1]
   base <- array(0, c(ns, length(base_offs), 10L, length(SEQ_FEATS)), dimnames = list(NULL, NULL, NULL, SEQ_FEATS))
   at <- function(A, o) matrix(A[, match(o, pos_offs), ], ns, 10L)            # [screens, 10] at offset o
+  # Frames back to the velocity's earlier position (lag), and from that velocity to the earlier one (gap).
+  lag <- if (motion == "step") step else TRAIL_VLAG
+  gap <- if (motion == "step") step else TRAIL_ALAG
   sgn_prev <- hold <- matrix(0, ns, 10L)
   for (b in seq_along(base_offs)) {
     o <- base_offs[b]
     x <- at(PX, o)
     y <- at(PY, o)
-    x1 <- at(PX, o - step)
-    y1 <- at(PY, o - step)
-    x2 <- at(PX, o - 2L * step)
-    y2 <- at(PY, o - 2L * step)
+    x1 <- at(PX, o - lag)
+    y1 <- at(PY, o - lag)
+    xa <- at(PX, o - gap)
+    ya <- at(PY, o - gap)
+    xb <- at(PX, o - gap - lag)
+    yb <- at(PY, o - gap - lag)
     # Reference points: the screener (row 2) and the ball handler (row 1).
     sx <- x[, 2]
     sy <- y[, 2]
     hx <- x[, 1]
     hy <- y[, 1]
-    # Velocity over the last 0.2 s and the 0.2 s before it, for the speed change and the turning angle.
-    vx <- (x - x1) / (step / FPS)
-    vy <- (y - y1) / (step / FPS)
+    # Velocity over the last `lag` frames, and the same velocity `gap` frames earlier, for the speed change and the
+    # turning angle. In the step rules lag = gap = 0.2 s, so the earlier velocity is the 0.2 s just before.
+    vx <- (x - x1) / (lag / FPS)
+    vy <- (y - y1) / (lag / FPS)
+    vx1 <- (xa - xb) / (lag / FPS)
+    vy1 <- (ya - yb) / (lag / FPS)
+    if (motion == "trailing") {
+      # The site's speed cap, keeping the direction.
+      cap <- function(vx, vy) pmin(1, TRAIL_MAX_SPEED / pmax(sqrt(vx^2 + vy^2), 1e-9))
+      k <- cap(vx, vy)
+      vx <- vx * k
+      vy <- vy * k
+      k1 <- cap(vx1, vy1)
+      vx1 <- vx1 * k1
+      vy1 <- vy1 * k1
+    }
     sp <- sqrt(vx^2 + vy^2)
-    vx1 <- (x1 - x2) / (step / FPS)
-    vy1 <- (y1 - y2) / (step / FPS)
     sp1 <- sqrt(vx1^2 + vy1^2)
+    accel <- (sp - sp1) / (gap / FPS)
+    if (motion == "trailing") accel <- pmin(TRAIL_MAX_ACCEL, pmax(-TRAIL_MAX_ACCEL, accel))
     turn <- acos(pmin(1, pmax(-1, (vx * vx1 + vy * vy1) / pmax(sp * sp1, 1e-6)))) * 180 / pi
     turn[is.na(sp) | is.na(sp1) | sp < 1 | sp1 < 1] <- 0
     # Level relative to the screener; hold counts how long each player has stayed on one side of it.
@@ -202,11 +235,11 @@ sequence_base <- function(PX, PY, pos_offs = SEQ_POS_OFFS, base_offs = SEQ_BASE_
     sg <- ifelse(lvl > SEQ_DEAD, 1, ifelse(lvl < -SEQ_DEAD, -1, 0))
     hold <- ifelse(!is.na(sg) & sg == sgn_prev, pmin(SEQ_HOLD_CAP, hold + 1 / FPS), 0)
     sgn_prev <- ifelse(is.na(sg), 99, sg)
-    # A player is present only when all three positions exist.
-    present <- !is.na(x) & !is.na(x1) & !is.na(x2)
+    # A player is present only when every position the features read exists.
+    present <- !is.na(x) & !is.na(x1) & !is.na(xa) & !is.na(xb)
     vals <- list(x = x, y = y, rel_x = x - sx, rel_y = y - sy, rel_h_x = x - hx, rel_h_y = y - hy, hoop_dist = hoop_dist(x, y),
-                 lvl = lvl, vx = vx, vy = vy, speed = sp, accel = (sp - sp1) / (step / FPS), turn = turn,
-                 lvl_v = (lvl - lvl1) / (step / FPS), lvl_hold = hold)
+                 lvl = lvl, vx = vx, vy = vy, speed = sp, accel = accel, turn = turn,
+                 lvl_v = (lvl - lvl1) / (lag / FPS), lvl_hold = hold)
     for (f in names(vals)) {
       v <- vals[[f]]
       v[!present | is.na(v)] <- 0

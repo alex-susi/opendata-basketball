@@ -7,7 +7,7 @@
 # (web/src/components/CoveragePanel.svelte, web/src/lib/coverage.ts), and web/public/data/coverage_attention.json for
 # the Model Attention toggle.
 #
-# The live model (since 2026-11-28, 43_promote_pairs.R) forecasts every five-coverage screen on the episode rows of
+# The live model (since 2026-11-28, 47_promote_trailing.R) forecasts every five-coverage screen on the episode rows of
 # 39_episode_predictions.R: each frame from -2 s to +1.5 s around the pick frame, from what had happened by that
 # frame, each game from the network trained without it. The file keeps three things apart, as the plan asks:
 #   forecast   the five held-out probabilities (whole percent) at every eligible frame, null elsewhere, and each
@@ -33,7 +33,7 @@ cache_dir <- file.path(root, "screen_coverage", "02_cache")
 ep_dir <- file.path(cache_dir, "episodes_v2")
 data_dir <- file.path(root, "web", "public", "data")
 SCHEMA <- 2L
-RELEASE <- "live_2026-11-28_pairs"
+RELEASE <- LIVE_RELEASE
 OFFS <- DOMAIN_START:WINDOW_END
 STATUS <- c("eligible", "short_history", "players_missing", "other_possession", "after_stop")
 
@@ -56,7 +56,7 @@ att <- matrix(NA_real_, nrow(X), 10L)
 for (g in games) {
   o <- readRDS(file.path(cache_dir, "tf", sprintf("seqheads_%d.rds", g)))
   e <- o$episodes
-  if (is.null(e)) stop("The live fold for game ", g, " has no episode forecasts: run 43_promote_pairs.R")
+  if (is.null(e)) stop("The live fold for game ", g, " has no episode forecasts: run 47_promote_trailing.R")
   stopifnot(identical(e$screen_ids, P$id), identical(o$rules, RW$rules), all(X$game_id[e$rows] == g))
   prob[e$rows, ] <- e$prob
   att[e$rows, ] <- e$att

@@ -216,67 +216,61 @@ export function xPointsPercentile(xp: number, sorted: readonly number[]): number
 export function shotCard(play: Play, shot: AnnShot, opts: { peak: boolean; season: Season | null; xpts?: readonly number[] | null }): Card {
   const lines: Line[] = [];
   const tone = shot.cl ? CONTEST_COLORS[shot.cl] : undefined;
-  const blank = { v: "Not Provided", tone: MUTED };
+  // Every shot card has the same rows (owner, 2026-11-28): a field SkillCorner left blank reads "Not Provided" on a
+  // shot rebuilt from the tracking, a dash otherwise.
+  const blank = shot.est ? { v: "Not Provided", tone: MUTED } : { v: "–", tone: MUTED };
   const xp = xPointsOf(shot);
-  // Groups, each under its own subheader (a group with no lines is left out).
   const group = (title: string, rows: Line[]) => { if (rows.length) lines.push(head(title), ...rows); };
 
-  const quality: Line[] = [];
   // SkillCorner's shot quality (0-100) read as an expected make rate, xFG%. Their docs do not say it is a calibrated
   // make probability, so the % is their score as given, not a fitted one.
-  if (shot.sq != null) quality.push({ k: "xFG%", v: `${Math.round(shot.sq)}%` });
-  else if (shot.est) quality.push({ k: "xFG%", ...blank });
-  if (xp != null) {
-    quality.push({ k: "xPoints", v: xp.toFixed(2) });
-    if (opts.xpts?.length) quality.push({ k: "xPoints Percentile", v: ordinal(Math.min(100, Math.max(1, Math.round(xPointsPercentile(xp, opts.xpts))))) });
-  } else if (shot.est) {
-    quality.push({ k: "xPoints", ...blank });
-  }
-  group("Shot Quality", quality);
+  const pctile = xp != null && opts.xpts?.length ? ordinal(Math.min(100, Math.max(1, Math.round(xPointsPercentile(xp, opts.xpts))))) : null;
+  group("Shot Quality", [
+    shot.sq != null ? { k: "xFG%", v: `${Math.round(shot.sq)}%` } : { k: "xFG%", ...blank },
+    xp != null ? { k: "xPoints", v: xp.toFixed(2) } : { k: "xPoints", ...blank },
+    pctile ? { k: "xPoints Percentile", v: pctile } : { k: "xPoints Percentile", ...blank },
+  ]);
 
-  const where: Line[] = [];
-  if (shot.dist != null) where.push({ k: "Distance (ft)", v: shot.dist.toFixed(1) });
-  if (shot.region) where.push({ k: "Region", v: regionName(shot.region) });
-  if (opts.season && !shot.conflict) {   // a flagged spot would name the wrong zone
-    const line = shotSeasonLine(seasonOf(opts.season, playerOf(play, shot.pid)), shot);
-    if (line) where.push(line);
-  }
+  // A flagged spot would name the wrong season zone, so its Season row is a dash.
+  const seasonLine = opts.season && !shot.conflict ? shotSeasonLine(seasonOf(opts.season, playerOf(play, shot.pid)), shot) : null;
+  const where: Line[] = [
+    shot.dist != null ? { k: "Distance (ft)", v: shot.dist.toFixed(1) } : { k: "Distance (ft)", ...blank },
+    shot.region ? { k: "Region", v: regionName(shot.region) } : { k: "Region", ...blank },
+    seasonLine ?? { k: "Season", v: "–", tone: MUTED },
+  ];
 
-  const defense: Line[] = [];
-  if (shot.cl) defense.push({ k: "Contest", v: `${titleCase(shot.cl)}${shot.est ? " (Est.)" : ""}`, tone });
-  if (shot.defId != null) defense.push({ k: "Defender", v: nameOf(play, shot.defId), tone });   // the closest one at the release
-  if (shot.defDist != null) defense.push({ k: "Distance (ft)", v: shot.defDist.toFixed(1), tone });   // to that defender
-  if (shot.blocked && shot.blocker != null) defense.push({ k: "Blocked By", v: nameOf(play, shot.blocker) });
-  if (shot.fouled) defense.push({ k: "Shooting Foul", v: shot.ft.length ? `FT ${shot.ft.filter(Boolean).length}/${shot.ft.length}` : "Yes" });
+  const defense: Line[] = [
+    shot.cl ? { k: "Contest", v: `${titleCase(shot.cl)}${shot.est ? " (Est.)" : ""}`, tone } : { k: "Contest", ...blank },
+    shot.defId != null ? { k: "Defender", v: nameOf(play, shot.defId), tone } : { k: "Defender", ...blank },   // the closest one at the release
+    shot.defDist != null ? { k: "Distance (ft)", v: shot.defDist.toFixed(1), tone } : { k: "Distance (ft)", ...blank },   // to that defender
+    { k: "Blocked By", v: shot.blocked ? (shot.blocker != null ? nameOf(play, shot.blocker) : "Yes") : "No" },
+    { k: "Shooting Foul", v: shot.fouled ? (shot.ft.length ? `FT ${shot.ft.filter(Boolean).length}/${shot.ft.length}` : "Yes") : "No" },
+  ];
 
-  const creation: Line[] = [];
-  if (shot.rt != null) creation.push({ k: "Release Time (s)", v: shot.rt.toFixed(1) });
-  else if (shot.est) creation.push({ k: "Release Time (s)", ...blank });
   const speed = shooterSpeed(play, shot);
-  if (speed != null) creation.push({ k: "Speed at Release (ft/s)", v: speed.toFixed(1) });
-  if (shot.drb != null) creation.push({ k: "Dribbles", v: String(shot.drb) });
-  if (shot.cns != null) creation.push({ k: "Creation", v: shot.cns ? "Catch and Shoot" : "Off the Dribble" });
-  if (shot.type) creation.push({ k: "Type", v: titleCase(words(shot.type)) });
-  else if (shot.est) creation.push({ k: "Type", ...blank });
-  if (shot.sc != null) creation.push({ k: "Shot Clock (s)", v: shot.sc.toFixed(1) });
-  creation.push(...passLines(play, shot));
-  if (opts.peak) {   // the ball's flight, with Tracking Readouts on
-    const peak = shotPeak(play, shot);
-    if (peak != null) creation.push({ k: "Max Ball Height (ft)", v: peak.toFixed(1) });
-  }
+  const creation: Line[] = [
+    shot.rt != null ? { k: "Release Time (s)", v: shot.rt.toFixed(1) } : { k: "Release Time (s)", ...blank },
+    { k: "Speed at Release (ft/s)", v: fmtNum(speed, 1) },
+    shot.drb != null ? { k: "Dribbles", v: String(shot.drb) } : { k: "Dribbles", ...blank },
+    shot.cns != null ? { k: "Creation", v: shot.cns ? "Catch and Shoot" : "Off the Dribble" } : { k: "Creation", ...blank },
+    shot.type ? { k: "Type", v: titleCase(words(shot.type)) } : { k: "Type", ...blank },
+    shot.sc != null ? { k: "Shot Clock (s)", v: shot.sc.toFixed(1) } : { k: "Shot Clock (s)", ...blank },
+    ...passLines(play, shot),
+  ];
+  // The ball's flight, with Tracking Readouts on.
+  if (opts.peak) creation.push({ k: "Max Ball Height (ft)", v: fmtNum(shotPeak(play, shot), 1) });
   // Creation sits under Shot Quality, then Location and Defense, so the two-column card reads Shot Quality and
   // Creation on the left, Location, Defense and Rebounding Roles on the right (owner, 2026-11-24).
   group("Creation", creation);
   group("Location", where);
   group("Defense", defense);
 
-  // One line per rebounding role, with how many attackers took it (the shooter's own crash counts as a crash).
+  // One line per rebounding role, with how many attackers took it (the shooter's own crash counts as a crash); dashes
+  // where the roles were not worked out for the shot.
   const roles = (play.ann?.glass ?? []).filter((g) => g.f === shot.f);
-  if (roles.length) {
-    const n = (r: string) => roles.filter((g) => g.role === r).length;
-    group("Rebounding Roles", ([[n("crash") + n("follow"), "Crash"], [n("back"), "Retreat"], [n("safety"), "Safety"], [n("hold"), "Hold"]] as [number, string][])
-      .map(([c, w]) => ({ k: w, v: String(c), tone: c ? undefined : MUTED })));
-  }
+  const n = (r: string) => roles.filter((g) => g.role === r).length;
+  group("Rebounding Roles", ([[n("crash") + n("follow"), "Crash"], [n("back"), "Retreat"], [n("safety"), "Safety"], [n("hold"), "Hold"]] as [number, string][])
+    .map(([c, w]) => (roles.length ? { k: w, v: String(c), tone: c ? undefined : MUTED } : { k: w, v: "–", tone: MUTED })));
   if (shot.est) group("Data Note", [{ k: "Shot Context", v: shot.conflict ? `From Tracking, Spot ${shot.three ? "Inside" : "Beyond"} the Arc` : "From Tracking", tone: shot.conflict ? "#F5B02E" : MUTED }]);
   return { title: madeOf(shot), who: nameOf(play, shot.pid), tone: shot.made ? "#2FAE5A" : "#E04848", flag: shot.blocked ? "Blocked" : undefined, lines };
 }
@@ -290,19 +284,26 @@ const fmtNum = (v: number | null | undefined, digits: number): string =>
 /** One player's movement over an action, from the tracking (lightly smoothed; see motion.ts). The rows are not prefixed with
  * his part ("Driver Max Speed"): the card names him in its player rows above. */
 function movementLines(play: Play, pid: number, f0: number, f1: number): Line[] {
-  const m = stretch(play, pid, f0, f1);
-  if (!m) return [];
+  const m = stretch(play, pid, f0, f1);   // dashes when he is not tracked over the action (every card keeps its rows)
   return [
-    { k: "Duration (s)", v: m.secs.toFixed(1) },
-    { k: "Max Speed (ft/s)", v: fmtNum(m.maxSpeed, 1) },
-    { k: "Dist Covered (ft)", v: fmtNum(m.dist, 1) },
-    { k: "Max Accel (ft/s²)", v: fmtNum(m.accel, 1) },
-    { k: "Max Decel (ft/s²)", v: fmtNum(m.decel, 1) },
+    { k: "Duration (s)", v: m ? m.secs.toFixed(1) : ((f1 - f0) / 25).toFixed(1) },
+    { k: "Max Speed (ft/s)", v: fmtNum(m?.maxSpeed, 1) },
+    { k: "Dist Covered (ft)", v: fmtNum(m?.dist, 1) },
+    { k: "Max Accel (ft/s²)", v: fmtNum(m?.accel, 1) },
+    { k: "Max Decel (ft/s²)", v: fmtNum(m?.decel, 1) },
   ];
 }
 
 /** Lines under a subheader, or nothing when there are no lines (as the shot card's groups). */
 const grouped = (title: string, rows: Line[]): Line[] => (rows.length ? [head(title), ...rows] : []);
+
+/** The gap between two players at an action's start and end, as two rows (tracking; dashes where either is missing). */
+function gapLines(play: Play, a: number, b: number | undefined | null, f0: number, f1: number): Line[] {
+  return [
+    { k: "Starting Gap (ft)", v: b == null ? "–" : fmtNum(gapAt(play, a, b, f0), 1) },
+    { k: "Ending Gap (ft)", v: b == null ? "–" : fmtNum(gapAt(play, a, b, f1), 1) },
+  ];
+}
 
 /** How a drive was created (SkillCorner's category), in words. */
 const DRIVE_CATEGORY: Record<string, string> = {
@@ -313,46 +314,68 @@ const DRIVE_CATEGORY: Record<string, string> = {
 /** A drive, grouped. Drive: how it was created, where it went and how it ended. Defense: his defender, the blow-by and
  * the gap to his defender at the start and end. Movement: how he ran (tracking). */
 export function driveLines(play: Play, d: AnnDrive): Line[] {
-  const drive: Line[] = [];
-  if (d.cat) drive.push({ k: "Created From", v: DRIVE_CATEGORY[d.cat] ?? titleCase(words(d.cat)) });
-  if (d.dir) drive.push({ k: "Direction", v: titleCase(d.dir) });
-  drive.push({ k: "Drive Length (ft)", v: fmtNum(Math.hypot(d.x1 - d.x0, d.y1 - d.y0), 1) });
-  if (d.end) drive.push({ k: "Outcome", v: d.end === "shotNearBasket" ? "Shot" : titleCase(words(d.end)) });
-  const defense: Line[] = [];
-  if (d.def != null) defense.push({ k: "Defender", v: nameOf(play, d.def) });
-  defense.push({ k: "Blow-By", v: d.blowby ? "Yes" : "No" });
-  if (d.def != null) {
-    const a = gapAt(play, d.pid, d.def, d.f), b = gapAt(play, d.pid, d.def, d.f1);
-    defense.push({ k: "Separation (ft)", v: `${fmtNum(a, 1)} → ${fmtNum(b, 1)}` });
-  }
+  const drive: Line[] = [
+    { k: "Created From", v: d.cat ? DRIVE_CATEGORY[d.cat] ?? titleCase(words(d.cat)) : "–" },
+    { k: "Direction", v: d.dir ? titleCase(d.dir) : "–" },
+    { k: "Drive Length (ft)", v: fmtNum(Math.hypot(d.x1 - d.x0, d.y1 - d.y0), 1) },
+    { k: "Outcome", v: d.end ? (d.end === "shotNearBasket" ? "Shot" : titleCase(words(d.end))) : "–" },
+  ];
+  const defense: Line[] = [
+    { k: "Defender", v: d.def != null ? nameOf(play, d.def) : "–" },
+    { k: "Blow-By", v: d.blowby ? "Yes" : "No" },
+    ...gapLines(play, d.pid, d.def, d.f, d.f1),
+  ];
   return [...grouped("Drive", drive), ...grouped("Defense", defense), ...grouped("Movement", movementLines(play, d.pid, d.f, d.f1))];
 }
 
-/** A cut, grouped. Cut: its kind and whether he got the ball. Defense: his defender, the coverage on a screen and the
- * gap to his defender. Movement: how he ran. His defender is his matchup when the cut starts. */
+const CUT_TYPES: Record<AnnCut["kind"], string> = { basket: "Basket Cut", in: "Off-ball Screen", out: "Off-ball Screen", pop: "Pick and Pop" };
+
+/** In: the cutter ended closer to the basket than he started; Out: further from it (tracking). Where he is not tracked
+ * at both ends, the cut's kind decides (a basket cut or a curl is In, a pin-down, flare or pop Out). */
+function cutDirection(play: Play, c: AnnCut): "In" | "Out" {
+  const a = spotAt(play, c.pid, c.f), b = spotAt(play, c.pid, c.f1);
+  if (a && b) return Math.hypot(HOOP_X - b.x, b.y) < Math.hypot(HOOP_X - a.x, a.y) ? "In" : "Out";
+  return c.kind === "basket" || c.kind === "in" ? "In" : "Out";
+}
+
+/** Whether a defender boxed the attacker out on the shot released at frame `shotF` (glass.R): "By #12 Maledon", "No",
+ * or a dash when it was not worked out for him. */
+function boxedOutText(play: Play, pid: number, shotF: number | undefined): string {
+  const g = shotF == null ? undefined : (play.ann?.glass ?? []).find((x) => x.f === shotF && x.pid === pid);
+  if (g?.boxed == null) return "–";
+  return g.boxed ? (g.boxer != null ? `By ${nameOf(play, g.boxer)}` : "Yes") : "No";
+}
+
+/** A cut, the same rows for every cut (owner, 2026-11-28): first its type, direction and whether he got the ball (a crash
+ * adds whether he was boxed out). Defense: his defender, the coverage on a screen (None without one) and the gap to his
+ * defender at the start and end. Movement: how he ran. His defender is his matchup when the cut starts. */
 export function cutLines(play: Play, c: AnnCut): Line[] {
   const m = play.ann?.matchups.find((x) => x.off === c.pid && x.f <= c.f && x.f1 >= c.f);
   const catchAt = play.touches.find((t) => t.pid === c.pid && t.f0 >= c.f && t.f0 <= c.f1 + 12);
   const cut: Line[] = [
-    { k: "Type", v: c.kind === "basket" ? "Basket Cut" : c.kind === "pop" ? "Pick and Pop" : `Off-ball Screen, ${c.kind === "in" ? "In" : "Out"}` },
+    { k: "Type", v: CUT_TYPES[c.kind] },
+    { k: "Direction", v: cutDirection(play, c) },
     { k: "Got the Ball", v: catchAt ? "Yes" : "No" },
-    ...(catchAt ? [{ k: "Time to Catch (s)", v: ((catchAt.f0 - c.f) / 25).toFixed(1) }] : []),
+    { k: "Time to Catch (s)", v: catchAt ? ((catchAt.f0 - c.f) / 25).toFixed(1) : "–" },
   ];
-  const defense: Line[] = [];
-  if (m) defense.push({ k: "Defender", v: nameOf(play, m.def) });
-  if (c.cov && c.cov !== "none") defense.push({ k: "Coverage", v: titleCase(COVERAGE[c.cov] ?? c.cov) });
-  if (m) {
-    const a = gapAt(play, c.pid, m.def, c.f), b = gapAt(play, c.pid, m.def, c.f1);
-    defense.push({ k: "Separation (ft)", v: `${fmtNum(a, 1)} → ${fmtNum(b, 1)}` });
-  }
-  return [...grouped("Cut", cut), ...grouped("Defense", defense), ...grouped("Movement", movementLines(play, c.pid, c.f, c.f1))];
+  if (c.crash != null) cut.push({ k: "Boxed Out", v: boxedOutText(play, c.pid, c.crash) });
+  const defense: Line[] = [
+    { k: "Defender", v: m ? nameOf(play, m.def) : "–" },
+    { k: "Coverage", v: c.cov && c.cov !== "none" ? titleCase(COVERAGE[c.cov] ?? c.cov) : "None" },
+    ...gapLines(play, c.pid, m?.def, c.f, c.f1),
+  ];
+  // The first rows sit under the title, without a subheader of their own.
+  return [...cut, ...grouped("Defense", defense), ...grouped("Movement", movementLines(play, c.pid, c.f, c.f1))];
 }
 
 /** A closeout, grouped. Closeout: the gap the defender closed (event fields) and what the ball handler did after the
  * catch. Movement: how the defender ran out. */
 export function closeoutLines(play: Play, c: AnnCloseout): Line[] {
-  const closeout: Line[] = [{ k: "Gap (ft)", v: `${c.d0.toFixed(1)} → ${c.d1.toFixed(1)}` }];
-  if (c.act) closeout.push({ k: "After the Catch", v: c.act.charAt(0).toUpperCase() + c.act.slice(1) });
+  const closeout: Line[] = [
+    { k: "Starting Gap (ft)", v: c.d0.toFixed(1) },
+    { k: "Ending Gap (ft)", v: c.d1.toFixed(1) },
+    { k: "After the Catch", v: c.act ? c.act.charAt(0).toUpperCase() + c.act.slice(1) : "–" },
+  ];
   return [...grouped("Closeout", closeout), ...grouped("Defender Movement", movementLines(play, c.def, c.f, c.f1))];
 }
 
@@ -364,20 +387,22 @@ const SPOT_NAMES: Record<string, string> = { middle: "Middle", wing: "Wing", ste
 
 /** A pick, handoff or off-ball screen, grouped. Coverage: for each attacker, his defender (his matchup as the screen
  * is set; "Receiver's Defender") and, on the next row, the coverage that defender played ("Receiver Coverage"), when
- * coverage is shown. Location: the screen's spot (SkillCorner's locationType; picks and handoffs only). */
-export function screenLines(play: Play, s: AnnScreen, coverage: boolean): Line[] {
+ * coverage is shown ("TBD" while `pending`, a pick ahead of playback). Location: the screen's spot (SkillCorner's locationType; picks and handoffs only). */
+export function screenLines(play: Play, s: AnnScreen, coverage: boolean, pending = false): Line[] {
   const defOf = (off: number) => play.ann?.matchups.find((x) => x.off === off && x.f <= s.f && x.f1 >= s.f)?.def;
+  // The same rows on every card of a kind (owner, 2026-11-28): a defender not found reads "–", no coverage called "None".
   const cov: Line[] = [];
   if (coverage) {
     const [usePart, scrPart] = SCREEN_PARTS[s.kind];
     for (const [part, off, c] of [[usePart, s.use, s.covUse], [scrPart, s.scr, s.covScr]] as [string, number, string | undefined][]) {
       const def = defOf(off);
-      if (def != null) cov.push({ k: `${part}'s Defender`, v: nameOf(play, def) });
-      if (c && c !== "none") cov.push({ k: `${part} Coverage`, v: titleCase(COVERAGE[c] ?? c) });
+      cov.push({ k: `${part}'s Defender`, v: def != null ? nameOf(play, def) : "–" });
+      cov.push({ k: `${part} Coverage`, v: pending ? "TBD" : c && c !== "none" ? titleCase(COVERAGE[c] ?? c) : "None" });
     }
   }
-  const where: Line[] = [];
-  if (s.spot && s.spot !== "unknown") where.push({ k: "Spot", v: SPOT_NAMES[s.spot] ?? titleCase(words(s.spot)) });
+  // SkillCorner gives a spot for picks and handoffs only.
+  const where: Line[] = s.kind === "off_ball_screen" ? []
+    : [{ k: "Spot", v: s.spot && s.spot !== "unknown" ? SPOT_NAMES[s.spot] ?? titleCase(words(s.spot)) : "–" }];
   return [...grouped("Coverage", cov), ...grouped("Location", where)];
 }
 
@@ -398,38 +423,38 @@ function spotAt(play: Play, pid: number, f: number): { x: number; y: number } | 
 
 /** A rebound: the shooter of the miss, then grouped. Rebound: offensive or defensive (or a team rebound), the miss and how long after
  * the release. Location: where the rebounder was when he got it (court region, distance to the basket the offense
- * attacks, from the tracking). Glass: for an offensive rebounder, his role while the shot was in the air, how far he
- * was from the basket at the release and when the ball came down, and whether a defender boxed him out; for a
- * defensive rebounder, the attackers he boxed out. The shot it came from is the last one released before it. */
+ * attacks, from the tracking). Glass: for an offensive rebounder, his role while the shot was in the air and whether a
+ * defender boxed him out; for a defensive rebounder, the attackers he boxed out. The shot it came from is the last one
+ * released before it. */
 export function reboundLines(play: Play, r: AnnRebound): Line[] {
   const shot = lastShot(play, r.f);
-  const reb: Line[] = [{ k: "Type", v: r.team ? `Team, ${r.def ? "Defensive" : "Offensive"}` : r.def ? "Defensive" : "Offensive" }];
-  if (shot) {
-    reb.push({ k: "Off", v: madeOf(shot).replace("Made", "Missed") });
-    reb.push({ k: "After Release (s)", v: ((r.f - shot.f) / 25).toFixed(1) });
-  }
-  const where: Line[] = [];
+  // The same rows on every rebound card (owner, 2026-11-28), dashes where the tracking or the roles are missing.
+  const reb: Line[] = [
+    { k: "Type", v: r.team ? `Team, ${r.def ? "Defensive" : "Offensive"}` : r.def ? "Defensive" : "Offensive" },
+    { k: "Off", v: shot ? madeOf(shot).replace("Made", "Missed") : "–" },
+    { k: "After Release (s)", v: shot ? ((r.f - shot.f) / 25).toFixed(1) : "–" },
+  ];
   const spot = r.pid != null ? spotAt(play, r.pid, r.f) : null;
-  if (spot) {
-    where.push({ k: "Region", v: regionName(courtRegion(spot.x, spot.y)) });
-    where.push({ k: "To Basket (ft)", v: Math.hypot(HOOP_X - spot.x, spot.y).toFixed(1) });
-    const from = shot ? spotAt(play, shot.pid, shot.f) : null;   // the shooter at his release, tracked
-    if (from) where.push({ k: "From Shot Spot (ft)", v: Math.hypot(from.x - spot.x, from.y - spot.y).toFixed(1) });
-  }
-  const glass: Line[] = [];
+  const from = shot ? spotAt(play, shot.pid, shot.f) : null;   // the shooter at his release, tracked
+  const where: Line[] = [
+    { k: "Region", v: spot ? regionName(courtRegion(spot.x, spot.y)) : "–" },
+    { k: "To Basket (ft)", v: spot ? Math.hypot(HOOP_X - spot.x, spot.y).toFixed(1) : "–" },
+    { k: "From Shot Spot (ft)", v: spot && from ? Math.hypot(from.x - spot.x, from.y - spot.y).toFixed(1) : "–" },
+  ];
+  // On the Glass: the rebounder's role while the shot was in the air (an attacker's from glass.R; "Defense" for a
+  // defender), and Boxed Out: who boxed out an attacker, or the attackers a defender boxed out.
   const roles = shot ? (play.ann?.glass ?? []).filter((g) => g.f === shot.f) : [];
   const own = roles.find((g) => g.pid === r.pid);
+  const glass: Line[] = [{ k: "Role", v: own ? GLASS_ROLE[own.role] ?? titleCase(own.role) : r.def && r.pid != null ? "Defense" : "–" }];
   if (own) {
-    glass.push({ k: "Role", v: GLASS_ROLE[own.role] ?? titleCase(own.role) });
-    glass.push({ k: "To Basket (ft)", v: `${own.d0.toFixed(1)} → ${own.d1.toFixed(1)}` });
-    if (own.boxed != null) glass.push({ k: "Boxed Out", v: own.boxed ? (own.boxer != null ? `By ${nameOf(play, own.boxer)}` : "Yes") : "No" });
-  } else if (r.def && r.pid != null) {
+    glass.push({ k: "Boxed Out", v: boxedOutText(play, own.pid, own.f) });
+  } else if (r.def && r.pid != null && roles.length) {
     const boxed = roles.filter((g) => g.boxed && g.boxer === r.pid);
     glass.push({ k: "Boxed Out", v: boxed.length ? boxed.map((g) => nameOf(play, g.pid)).join(", ") : "No One", wrap: boxed.length > 1 });
+  } else {
+    glass.push({ k: "Boxed Out", v: "–" });
   }
-  if (roles.length) {
-    glass.push({ k: "Attackers Crashing", v: String(roles.filter((g) => g.role === "crash" || g.role === "follow").length) });
-  }
+  glass.push({ k: "Attackers Crashing", v: roles.length ? String(roles.filter((g) => g.role === "crash" || g.role === "follow").length) : "–" });
   // The shooter first, outside the groups: the hover card shows him with the players (ActionCard.svelte, PLAYER_KEYS).
   const shooter: Line[] = shot ? [{ k: "Shooter", v: nameOf(play, shot.pid) }] : [];
   return [...shooter, ...grouped("Rebound", reb), ...grouped("Location", where), ...grouped("On the Glass", glass)];

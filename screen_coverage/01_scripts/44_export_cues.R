@@ -2,19 +2,20 @@
 # Screen coverage, step 44: the play viewer's observed cues (coverage product plan Phase 7, 2026-11-28).
 #   Rscript screen_coverage/01_scripts/44_export_cues.R
 #
-# Writes web/public/data/coverage_cues.json, read by the viewer's Observed Cues card (web/src/components/CuesPanel.svelte,
-# web/src/lib/cues.ts) when the Display panel's Observed Cues toggle is on.
+# Writes web/public/data/coverage_cues.json, read by the viewer's Screen Coverage Read card, which shows each defender's cues
+# beside his options (web/src/components/CoveragePanel.svelte, web/src/lib/cues.ts).
 #
 # The plan keeps three layers apart: the forecast (coverage_frames.json, 06_export_live.R), the observed cues (this
 # file) and the recorded coverage. The cues are measurements only, at every frame from -2 s to +1.5 s around the
 # pick frame, for the two screen defenders:
 #   depth      how much farther from the rim than the screener he stands, in feet (+ higher, - deeper)
 #   distance   his distance to the ball handler and to the screener, in feet
-#   closing    how fast each distance shrank over the last 0.2 s, in feet per second (+ closing, - opening)
-# They are the same numbers the live model reads (lvl and the pair channels of the episode rows, R/past_only.R and
-# R/pair_geometry.R): each from the positions at that frame and 0.2 s and 0.4 s before it, never a later one, null
-# where the player is not tracked in the screen's possession. Nothing here reads the recorded coverage, the forecast
-# or the episode stop.
+#   closing    how fast each distance shrank over the last 0.08 s, in feet per second (+ closing, - opening)
+# They are the same numbers the live model reads (lvl and the pair channels of its episode cache, R/past_only.R and
+# R/pair_geometry.R). Since trailing B2 went live (47_promote_trailing.R) that cache is sequences_pairs_trailing.rds,
+# so each cue comes from the positions at that frame and 0.08 s before it, never a later one, null where the player
+# is not tracked in the screen's possession. The cache is picked from the live folds' motion rule. Nothing here reads
+# the recorded coverage, the forecast or the episode stop.
 ## ═════════════════════════════════════════════════════════════════════════════
 
 source_root <- function() {
@@ -29,7 +30,9 @@ source(file.path(root, "screen_coverage", "01_scripts", "R", "episode_eligibilit
 ep_dir <- file.path(root, "screen_coverage", "02_cache", "episodes_v2")
 data_dir <- file.path(root, "web", "public", "data")
 SCHEMA <- 1L
-CUES <- "cues v1 (2026-11-28): screen defenders' depth, distance and closing speed to the handler and the screener"
+# Cues v2 (2026-11-28) measure closing speed over 0.08 s, the trailing rule the live model reads. v1 used 0.2 s.
+CUES <- "cues v2 (2026-11-28): screen defenders' depth, distance and closing speed (over 0.08 s) to the handler and the screener"
+CUE_SPAN <- "0.08 s"
 OFFS <- DOMAIN_START:WINDOW_END
 
 
@@ -42,8 +45,11 @@ OFFS <- DOMAIN_START:WINDOW_END
 
 RW <- readRDS(file.path(ep_dir, "rows.rds"))
 P <- RW$P
-SQ <- readRDS(file.path(ep_dir, "sequences_pairs.rds"))
-stopifnot(identical(SQ$screen_ids, P$id), all(OFFS %in% SQ$base_offs))
+# The live folds' history cache: the trailing one for trailing B2, which these cues describe.
+motion <- readRDS(file.path(root, "screen_coverage", "02_cache", "tf", sprintf("seqheads_%d.rds", min(P$game_id))))$episodes$data$motion
+if (!identical(motion, "trailing")) stop("The live folds are not trailing B2: these cues measure closing over ", CUE_SPAN)
+SQ <- readRDS(file.path(ep_dir, "sequences_pairs_trailing.rds"))
+stopifnot(identical(SQ$screen_ids, P$id), all(OFFS %in% SQ$base_offs), identical(SQ$motion_version, TRAIL_VERSION))
 # Token rows 1-4 are the handler, screener, handler's defender and screener's defender.
 stopifnot(identical(unname(SQ$roster[, 1:4]), unname(as.matrix(P[, .(H, S, BD, SD)]))))
 b <- match(OFFS, SQ$base_offs)
@@ -79,7 +85,7 @@ screens <- lapply(seq_len(nrow(P)), function(k) {
 })
 
 # Coverage of the measurements: frames with each cue, and a plausibility check on the ranges (a half court is 47 ft
-# long, so no distance can pass the court's diagonal and no 0.2 s change can pass a sprint of about 30 ft/s by much).
+# long, so no distance can pass the court's diagonal, and no closing speed can pass a sprint of about 30 ft/s by much).
 got <- function(f) mean(unlist(lapply(screens, function(s) c(!is.na(s$bd[[f]]), !is.na(s$sd[[f]])))))
 avail <- vapply(c("lvl", "h_d", "h_c", "s_d", "s_c"), got, 0)
 d_all <- unlist(lapply(screens, function(s) c(s$bd$h_d, s$bd$s_d, s$sd$h_d, s$sd$s_d)))
@@ -101,7 +107,8 @@ cat(sprintf("Closing speed: 1st to 99th percentile %.1f to %.1f ft/s, largest |%
 fields <- list(lvl = "depth: feet farther from the rim than the screener (+ higher, - deeper)",
                h_d = "feet to the ball handler", h_c = "closing speed on the ball handler, ft/s (+ closing, - opening)",
                s_d = "feet to the screener", s_c = "closing speed on the screener, ft/s (+ closing, - opening)")
-jsonlite::write_json(list(schema_version = SCHEMA, cues = CUES, source = SQ$pair_version, fps = FPS,
+jsonlite::write_json(list(schema_version = SCHEMA, cues = CUES, source = paste(SQ$pair_version, SQ$motion_version, sep = " · "),
+                          closing_span = CUE_SPAN, fps = FPS,
                           offsets = range(OFFS), units = "tenths (divide by 10)", fields = fields,
                           generated = format(Sys.time(), "%Y-%m-%d %H:%M"), possessions = split(screens, P$poss)),
                      file.path(data_dir, "coverage_cues.json"), auto_unbox = TRUE, na = "null")

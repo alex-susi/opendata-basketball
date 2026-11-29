@@ -1,13 +1,13 @@
-// The screen defenders' observed cues for the Observed Cues card (CuesPanel.svelte), the Display panel's Observed Cues
-// toggle (coverage product plan Phase 7, 2026-11-28).
+// The screen defenders' observed cues, shown beside each defender's options on the Screen Coverage Read card
+// (CoveragePanel.svelte, coverage product plan Phase 7, 2026-11-28).
 //
 // coverage_cues.json is written by screen_coverage/01_scripts/44_export_cues.R. For every five-coverage screen, at
 // every frame from 2 s before the pick frame to 1.5 s after it, it holds for the ball handler's defender (bd) and the
 // screener's defender (sd):
 //   lvl   depth, feet farther from the rim than the screener (+ higher, − deeper)
-//   h_d   feet to the ball handler        h_c  closing speed on him over the last 0.2 s, ft/s (+ closing, − opening)
+//   h_d   feet to the ball handler        h_c  closing speed on him over the last 0.08 s, ft/s (+ closing, − opening)
 //   s_d   feet to the screener            s_c  closing speed on the screener, ft/s
-// all in tenths, null where not measured. They are the numbers the live model reads, from that frame and the 0.4 s
+// all in tenths, null where not measured. They are the numbers the live model reads, from that frame and the 0.08 s
 // before it only. The file holds measurements only: no forecast, no recorded coverage, no stop.
 
 export const CUES_SCHEMA = 1;
@@ -28,7 +28,7 @@ export interface CuesRead { screen: CueScreen; t: number; bd: DefenderCues; sd: 
 const base = `${import.meta.env.BASE_URL}data/`;
 let file: Promise<CuesFile | null> | null = null;
 
-/** Fetched once, the first time the toggle is on; null when the file has not been exported or has another schema. */
+/** Fetched once, with the card; null when the file has not been exported or has another schema. */
 export function loadCues(): Promise<CuesFile | null> {
   file ??= fetch(`${base}coverage_cues.json`, { cache: "no-cache" })
     .then((r) => (r.ok ? (r.json() as Promise<CuesFile>) : null))

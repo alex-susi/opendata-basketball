@@ -8,15 +8,13 @@
   //   Coverage Read       CoveragePanel.svelte, drawn here as a card while the court is at least 480 px wide (never
   //                       below the court, owner 2026-11-24): the selected screen, each defender's forecast, Expected
   //                       against Actual, the recorded coverage once the screen is set.
-//   Observed Cues       CuesPanel.svelte, under the Coverage Read: the two screen defenders' depth, distances and
-//                       closing speeds at this frame (measurements only).
+//                       Each defender's section also holds his observed cues (depth, distances, closing speeds).
   // The court's drawing is in lib/annotate.ts; the text in lib/context.ts.
   import { chanceAt, possessionCard, type Card } from "../lib/context";
   import { selectedScreen } from "../lib/coverageView.svelte";
   import type { Play } from "../lib/types";
   import { live, viewer } from "../lib/viewer.svelte";
   import CoveragePanel from "./CoveragePanel.svelte";
-  import CuesPanel from "./CuesPanel.svelte";
 
   let { play, seq }: { play: Play | null; seq: number[] } = $props();
 
@@ -39,8 +37,6 @@
 
   // The coverage card shows while a screen is selected (pinned, or a window holds this frame).
   const covOn = $derived(!!(play && viewer.ann.coverage && selectedScreen(play, frame)));
-  // The observed cues card follows the same screen, under the coverage card (CuesPanel.svelte).
-  const cuesOn = $derived(!!(play && viewer.ann.cues && selectedScreen(play, frame)));
 
   const box = $derived(live.box);
   // The cards never resize the court. The coverage card sits in the top corner on the backcourt side, the possession and
@@ -53,13 +49,12 @@
   $effect(() => { if (live.annNeed) live.annNeed = 0; });
 </script>
 
-{#if play && box && box.w >= 480 && (poss || quality || covOn || cuesOn)}
+{#if play && box && box.w >= 480 && (poss || quality || covOn)}
   <!-- Cards sit against the backcourt's sideline end; each is as wide as its longest line. -->
   <div class="ann-cards {box.backLeft ? 'on-left' : 'on-right'}" style:left="{box.left}px" style:top="{box.top}px"
        style:width="{box.w}px" style:height="{box.h}px" style:--pad="{PAD}px">
     <div class="ann-stack top" class:low={shift > 0} bind:clientHeight={topH} bind:offsetWidth={topW} style:max-height="{box.h - 2 * PAD}px">
       {#if covOn}<CoveragePanel {play} />{/if}
-      {#if cuesOn}<CuesPanel {play} />{/if}
     </div>
     <div class="ann-stack bottom" bind:clientHeight={botH} style:--shift="{shift}px">
       {#if poss}{@render card(poss)}{/if}

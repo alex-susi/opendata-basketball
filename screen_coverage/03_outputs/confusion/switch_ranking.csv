@@ -1,7 +1,7 @@
 model,moment,switches,others,mean_p_switch_on_switches,mean_p_switch_on_others,share_of_switches,auc,switches_above_0.30,others_above_0.30
-live transformer,main curve,211,1252,0.2573,0.128,0.1442,0.7709,0.3223,0.0743
-live transformer,-0.4 s,211,1252,0.2399,0.1328,0.1442,0.716,0.2701,0.1022
-live transformer,0.0 s,211,1252,0.3195,0.1394,0.1442,0.7701,0.4645,0.123
+live transformer,main curve,211,1252,0.2669,0.1275,0.1442,0.7803,0.3507,0.0775
+live transformer,-0.4 s,211,1252,0.2461,0.1332,0.1442,0.7187,0.2986,0.1054
+live transformer,0.0 s,211,1252,0.3378,0.1368,0.1442,0.7833,0.4787,0.1166
 logistic baseline,main curve,211,1252,0.2188,0.1317,0.1442,0.733,0.2133,0.0463
 logistic baseline,-0.4 s,211,1252,0.2053,0.1333,0.1442,0.6822,0.1706,0.0487
 logistic baseline,0.0 s,211,1252,0.2675,0.1465,0.1442,0.7478,0.3649,0.095

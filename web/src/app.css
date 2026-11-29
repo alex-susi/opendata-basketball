@@ -461,7 +461,9 @@ h1, h2, p, ul { margin: 0; padding: 0; }
   font-size: 12.5px; line-height: 1.35;
 }
 .trace-card.up { transform: translateY(calc(-100% - 12px)); z-index: 5; }
-.trace-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+/* The title, its time just after it, and (an action about one attacker) his number and name at the right end. */
+.trace-card-head { display: flex; align-items: baseline; gap: 6px; }
+.trace-card-who { margin-left: auto; padding-left: 16px; text-align: right; }
 /* Several actions under the pointer: their sections side by side, titles level, a thin rule between them. */
 .trace-card:has(> .tc-card + .tc-card) { grid-auto-flow: column; grid-auto-columns: max-content; align-items: start; column-gap: 12px; }
 .tc-card { display: grid; gap: 1px; align-content: start; }
@@ -984,7 +986,8 @@ h1, h2, p, ul { margin: 0; padding: 0; }
    full ink; the bar colours are the strips' call colours stepped for the dark card. */
 /* Fixed width, so the card keeps its size for a screen whatever the numbers; long names are cut with an ellipsis. */
 /* Wide enough for the table's longest names and joint calls ("#12 Steinbergs", "Under + Show") at 11px. */
-.cov-card { width: 296px; min-width: 0; box-sizing: border-box; }
+/* 384 px since 2026-11-28: each defender's observed cues sit beside his bars (CoveragePanel.svelte). */
+.cov-card { width: 384px; min-width: 0; box-sizing: border-box; }
 .cov-card .cov-row { grid-template-columns: 54px 1fr 34px; }
 .cov-card .card-head { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* The title with the countdown to the screen (blue once it is set) in the card's top-right corner. */

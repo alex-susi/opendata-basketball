@@ -8,7 +8,8 @@
 #   players   court positions of all ten at every stored frame from -3.6 s (for the 1.6 s trails), in the pages' half
 #             court drawing (10 px per ft, hoop at the top)
 #   inputs    the four screen players' level, level change, time held at a level, speed, speed change and turn
-#             (sequences.rds), and the screen-wide numbers (logistic_per_frame.rds and the context matrix)
+#             (since trailing B2 went live on 2026-11-28, from episodes_v2/sequences_pairs_trailing.rds, the
+#             histories it reads), and the screen-wide numbers (logistic_per_frame.rds and the context matrix)
 #   probs     the live transformer's five probabilities (held out, 4 random starts averaged) and the logistic
 #             baseline's, both in percent
 #
@@ -72,10 +73,19 @@ pos <- lapply(seq_along(S$base_offs), function(o) {
 # All 16 movement inputs of the four screen players at each predicted frame, before standardising. The model mirrors
 # the y-type columns so the screener is on the y >= 0 side at the prediction frame (R/past_only.R, seq_history), so
 # they are mirrored here the same way.
+# The inputs come from the live model's trailing cache. Its positions match sequences.rds, so the court drawing and
+# the mirroring are unchanged.
+TR <- readRDS(file.path(root, "screen_coverage", "02_cache", "episodes_v2", "sequences_pairs_trailing.rds"))
+kt <- match(SCREEN, TR$screen_ids)
+stopifnot(!is.na(kt), identical(TR$motion_version, TRAIL_VERSION), identical(TR$roster[kt, ], S$roster[k, ]),
+          all(S$feats %in% TR$feats), all(X$off %in% TR$base_offs))
+BT <- TR$base[kt, , , ]
 at <- match(X$off, S$base_offs)
+att <- match(X$off, TR$base_offs)
+stopifnot(max(abs(BT[att, 1:4, c("x", "y")] - B[at, 1:4, c("x", "y")]), na.rm = TRUE) < 1e-9)
 flip <- ifelse(B[at, 2, "y"] < 0, -1, 1)
 four <- function(f) {
-  m <- B[at, 1:4, f]
+  m <- BT[att, 1:4, f]
   if (f %in% S$flip) m <- m * flip
   round(m, if (f %in% c("turn", "present")) 0 else if (f == "lvl_hold") 2 else 1)
 }

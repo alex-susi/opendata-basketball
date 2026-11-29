@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-11-28 (B2 made live by the owner · Phase 7 export schema 2 and Observed Cues card done).
+Updated 2026-11-28 (B2 made live by the owner · Phase 7 core pieces done, section 7 not complete).
 
 ## Current phase
 
@@ -13,7 +13,7 @@ Screen coverage product plan (`docs/project/Screen_Coverage_Product_Model_Dashbo
 | 4 | Timing, episode ownership and per-time eligibility | Done 2026-11-24 · window ends at +1.5 s, a pass by the handler stops the forecast (episode rules version 2) |
 | 5 | Evaluation report and matched baseline. Owner picks the primary score | Done 2026-11-27 · policy frozen, evaluator, live model scored (5a), matched baseline retrained on the episode rows (5b) |
 | 6 | B4, B2, B5 one at a time, then combinations | Done 2026-11-27 · B2 best (main 1.121 against matched 1.128), one switch short on condition 5. No combinations. Owner made B2 live 2026-11-28 (release live_2026-11-28_pairs) |
-| 7 | Replay and scouting dashboard | Started 2026-11-28 · export schema 2, the card's forecast states and the Observed Cues card done. Next scouting view, leakage audit |
+| 7 | Replay and scouting dashboard | Core done 2026-11-28 · export schema 2, card states, Observed Cues, Scout tab, leak audit. Not complete against plan section 7 · no forecast on phone-width courts, no "no clear favorite" state (owner's rule pending), no reviewed-pattern filters (after Pass 2) |
 | — | README, pitch video, submission | Due Dec 17 (internal) |
 
 ## Completed
@@ -27,18 +27,16 @@ Screen coverage product plan (`docs/project/Screen_Coverage_Product_Model_Dashbo
 - Phase 6 · B4 (two show numbers), B2 (pair distances and closing speeds) and B5 (players first, then time) trained and scored. Write-up in `docs/project/coverage_experiments.md`. B2 sharpens the read after the screen (+0.8 s log loss 0.628 against 0.733) and fails only the switch-alert condition (104 against 105). The owner made B2 live 2026-11-28 · past-only test `42_test_past_only_episodes.R` passes 199 of 199, promotion and release by `43_promote_pairs.R`, model and reads pages updated.
 - Phase 7 step 1 · export schema 2 (`06_export_live.R`, all 1,496 screens to +1.5 s with each frame's status and each screen's stop) and the card's forecast states (`web/src/lib/coverage.ts`, `coverageView.svelte.ts`, `CoveragePanel.svelte`). 118 web tests pass.
 - Phase 7 · Observed Cues card (`44_export_cues.R` writes `coverage_cues.json`, `web/src/lib/cues.ts`, `CuesPanel.svelte`, Display toggle Observed Cues). Each screen defender's depth, distances and closing speeds at the frame, the live model's own inputs, past-only. 121 web tests pass.
+- Phase 7 · Scout tab (`45_export_scout.R` writes `coverage_scout.json`, `web/src/lib/scout.ts`, `CoverageScout.svelte`, Screen Coverage menu · Scout, `#/coverage-scout`). Five filter groups, forecast at a chosen moment, recorded share with 95% intervals beside the average forecast, Open before screen pins and opens the play. 133 web tests pass.
+- Phase 7 · answer-leak audit (`docs/project/coverage_leakage_audit.md`). No forecast shows ahead of playback. The recorded coverage now waits for the pick frame on the court tags, the trace hover cards and the card's no-forecast reason. 136 web tests pass.
 
 ## Next action
 
 - Owner · Pass 2 on the 12 marked plays about 2026-11-26, without opening `review_component_check.csv` or the strata file. Export to `screen_coverage/03_outputs/product_review/review_cases.csv` again.
 - Then rerun `36_review_summary.R` for pass agreement and close Phase 3.
+- Trailing B2 is live since 2026-11-28 (release `live_2026-11-28_trailing`, `47_promote_trailing.R`). No-history test done 2026-11-28, not promoted · the frame alone matches live from −1.2 s to +0.8 s and loses about 0.06 after +1.2 s. Next experiment · history spacing and length (0.04 s or 0.08 s spacing, shorter or longer windows) against it, scored on the after-screen window too, once the owner says go
 - Owner · the card's clear-favorite rule (45% and 10 points right about 64% of the time, 60% and 20 points about 75%). The live model now reads to +1.5 s, so the card can show it after +0.5 s too.
 
 ## Blockers and dependencies
 
 - Pass 2 agreement closes Phase 3. The helpful-from check against the Pass 1 stamps waits for Pass 2. `42_test_past_only_episodes.R` runs before any promotion of a network trained on the episode rows.
-
-## In progress (2026-11-28, cut off by the usage limit)
-
-- Phase 7 scouting view · data export done, the tab is not built yet. `screen_coverage/01_scripts/45_export_scout.R` writes `web/public/data/coverage_scout.json` (0.9 MB, schema 1). It has one row per five-coverage screen (1,496) with context, the four players with names and guard / wing / big groups, the forecast at −2, −1, −0.4, 0, +0.4 and +1 s (tenths of a percent, each moment's status), the tracking share before the stop, the stop and the recorded coverage. It also lists the 24 screens outside the five coverages per game and defense. At the pick frame 1,490 screens have a forecast and 6 have too little tracking.
-- Still to do · `web/src/lib/scout.ts` (filters, tendencies with intervals, URL state) and `CoverageScout.svelte` at `#/coverage-scout` (Screen Coverage menu · Scout). Each result needs an Open before screen button that pins the screen and opens the viewer 2 s before it. Then tests, a browser check and the logs (reads page, decision log).

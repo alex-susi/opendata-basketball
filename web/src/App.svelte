@@ -23,6 +23,7 @@
   import TracePanel from "./components/TracePanel.svelte";
   import TimelineStrip from "./components/TimelineStrip.svelte";
   import CoverageReview from "./components/CoverageReview.svelte";
+  import CoverageScout from "./components/CoverageScout.svelte";
   import { covView } from "./lib/coverageView.svelte";
   import type { ReviewCase } from "./lib/review.svelte";
   import { loadMeta, loadPlay, loadPlays, loadPlaystyle, loadSample, loadSeason } from "./lib/data";
@@ -36,6 +37,7 @@
 
   const ROUTE = "#/play/";
   const COVERAGE_MODEL = "#/coverage-model";
+  const COVERAGE_SCOUT = "#/coverage-scout";
   const COURT_CONTROL = "#/court-control";
   const ARCHETYPES = "#/archetypes";
   const REBOUNDING = "#/rebounding";
@@ -48,14 +50,15 @@
     { id: "gravity", label: "Gravity" }, { id: "coverage", label: "Screen Coverage" },
   ];
   const PICK_TOPIC = "x-coverage";
-  // The Screen Coverage menu: the EDA tab and the model's readme.
-  const SCREEN = [{ id: PICK_TOPIC, label: "EDA" }, { id: "coverage-model", label: "Model" }];
+  // The Screen Coverage menu: the EDA tab, the model's readme and the Scout tab (CoverageScout.svelte).
+  const SCREEN = [{ id: PICK_TOPIC, label: "EDA" }, { id: "coverage-model", label: "Model" }, { id: "coverage-scout", label: "Scout" }];
   // The EDA menu: Archetypes and Floor Control, Rebounding, then the exploration tabs other than pick coverage.
   const EDA = [{ id: "archetypes", label: "Archetypes" }, { id: "court-control", label: "Floor Control" }, { id: "rebounding", label: "Rebounding" },
                ...TOPICS.filter((t) => `x-${t.id}` !== PICK_TOPIC).map((t) => ({ id: `x-${t.id}`, label: t.label }))];
   type Tab = string;   // "viewer", "coverage-model", "archetypes", "court-control", "rebounding" or "x-<topic>"
   const tabOfHash = (h: string): Tab => {
     if (h === COVERAGE_MODEL) return "coverage-model";
+    if (h === COVERAGE_SCOUT || h.startsWith(`${COVERAGE_SCOUT}?`)) return "coverage-scout";
     if (h === COURT_CONTROL) return "court-control";
     if (h === ARCHETYPES) return "archetypes";
     if (h === REBOUNDING) return "rebounding";
@@ -127,6 +130,7 @@
   // The address names the selected play, or the document tab while one is open.
   function address(): string {
     if (tab === "coverage-model") return COVERAGE_MODEL;
+    if (tab === "coverage-scout") return scoutQ ? `${COVERAGE_SCOUT}?${scoutQ}` : COVERAGE_SCOUT;
     if (tab === "court-control") return COURT_CONTROL;
     if (tab === "archetypes") return ARCHETYPES;
     if (tab === "rebounding") return REBOUNDING;
@@ -186,6 +190,23 @@
     select(c.poss);
   }
 
+  // The Scout tab: its filters and selected screen in the address (#/coverage-scout?...), and its "Open before screen"
+  // button, which pins that screen on the Screen Coverage Read and opens its possession paused 2 s before the pick
+  // marker (coverage product plan Phase 7).
+  let scoutStart = $state(first === "coverage-scout" ? (location.hash.split("?")[1] ?? "") : "");
+  // A Scout link followed while the page is open starts the tab again from that link's filters.
+  let scoutKey = $state(0);
+  let scoutQ = $state(untrack(() => scoutStart));
+  function setScoutQuery(q: string): void {
+    scoutQ = q;
+    if (tab === "coverage-scout") history.replaceState(null, "", address());
+  }
+  function openScreen(poss: string, f0: number): void {
+    covView.pinned[poss] = f0;
+    show("viewer");
+    openCase({ poss, f0 } as ReviewCase);
+  }
+
   // Autoplay Next: at the end of a play, the next one in the filtered list (it starts playing when it loads); after
   // the last one, stop.
   function playNext(): void {
@@ -214,9 +235,14 @@
   // A shared link names its play in the address (#/play/<id>). Open it, clearing filters that would hide it.
   function openLinked(): void {
     const target = tabOfHash(location.hash);
+    if (target === "coverage-scout") {
+      const linkQ = location.hash.split("?")[1] ?? "";
+      if (linkQ !== scoutQ) { scoutStart = linkQ; scoutQ = linkQ; scoutKey++; }
+    }
     if (target !== "viewer") return show(target);
-    if (tab !== "viewer") show("viewer");
+    // Read the link before show() rewrites the address (it would name the previously selected play).
     const linked = location.hash.startsWith(ROUTE) ? decodeURIComponent(location.hash.slice(ROUTE.length)) : null;
+    if (tab !== "viewer") show("viewer");
     if (!linked || linked === selectedId || !plays.some((r) => r.id === linked)) return;
     if (!rows.some((r) => r.id === linked)) filters = emptyFilters();
     select(linked);
@@ -346,6 +372,10 @@
 
 <main class="doc doc-framed" hidden={tab !== "coverage-model"}>
   {#if opened["coverage-model"]}<DocFrame src="docs/screen_coverage_model.html" title="Screen Coverage Model" />{/if}
+</main>
+
+<main class="doc" hidden={tab !== "coverage-scout"}>
+  {#if opened["coverage-scout"]}{#key scoutKey}<CoverageScout query={scoutStart} onquery={setScoutQuery} onopen={openScreen} />{/key}{/if}
 </main>
 
 <main class="doc" hidden={tab !== "archetypes"}>

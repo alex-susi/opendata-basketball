@@ -1,0 +1,12 @@
+check,value,pass
+every input but level hold equals the trailing cache on its frames,0,TRUE
+level hold equals the trailing cache from -2 s on,0,TRUE
+level-hold values that differ before -2 s (longer run-in),504992,TRUE
+values up to a frame ignore every later frame,0,TRUE
+" 9 moments every 5 frames (1.60 s): fits, matches stored values, same now step",0,TRUE
+"21 moments every 2 frames (1.60 s): fits, matches stored values, same now step",0,TRUE
+"41 moments every 1 frames (1.60 s): fits, matches stored values, same now step",0,TRUE
+" 5 moments every 5 frames (0.80 s): fits, matches stored values, same now step",0,TRUE
+"11 moments every 2 frames (0.80 s): fits, matches stored values, same now step",0,TRUE
+" 5 moments every 1 frames (0.16 s): fits, matches stored values, same now step",0,TRUE
+"13 moments every 5 frames (2.40 s): fits, matches stored values, same now step",0,TRUE

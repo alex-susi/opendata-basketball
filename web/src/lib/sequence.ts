@@ -168,7 +168,7 @@ export function layoutTimeline(play: Play, seq: number[], width: number, measure
     if (play.frames[seq[k]] - play.frames[seq[k - 1]] > 1) cuts.push(k / end);
   }
   for (const { k, event } of eventsInSeq(play, seq)) {
-    const w = Math.max(measure(shortScreen(event.short ?? "")) + (event.flag ? 30 : 0), measure(event.who ?? "")) + 8;
+    const w = Math.max(measure(caption(event)) + (event.flag ? 30 : 0), measure(event.who ?? "")) + 8;
     groups.push([{ k, frac: k / end, event, lean: "flat", at: 0, width: w }]);
   }
   groups.sort((g, h) => g[0].k - h[0].k);
@@ -214,3 +214,8 @@ export function ballHandler(play: Play, frame: number): number | null {
 
 /** A caption shortened for the trace panel and the play list: "Screen" becomes "Scr". */
 export const shortScreen = (text: string): string => text.replace(/\bScreen\b/g, "Scr");
+
+/** An event's caption on the trace panel's timeline: every pick and off-ball screen reads "Screen" (owner, 2026-11-28),
+ * the rest their own caption, shortened. */
+export const caption = (event: PlayEvent): string =>
+  event.kind === "pick" || event.kind === "off_ball_screen" ? "Screen" : shortScreen(event.short ?? "");

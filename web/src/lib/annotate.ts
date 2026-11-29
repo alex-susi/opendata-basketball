@@ -12,11 +12,11 @@ import { canvasType } from "./appearance.svelte";
 import { COLORS, px, py, type Layout } from "./court";
 import { CONTEST_COLORS, SCREEN_NAMES, coverageText, frameIndex, lastShot, playerOf } from "./context";
 import { clamp } from "./geometry";
-import { CUT_TAG } from "./cuts";
+import { cutTag } from "./cuts";
 import { inPaint, motion, PATH_HALF } from "./motion";
 import type { Cursor } from "./sequence";
 import { withAlpha } from "./teamColors";
-import type { AnnShot, Play, PlayerTrack, Role, TeamColors } from "./types";
+import type { AnnCut, AnnShot, Play, PlayerTrack, Role, TeamColors } from "./types";
 
 // The canvas text font: the Play Viewer font from the Font menu (lib/appearance.svelte.ts), read on every draw.
 const font = () => canvasType.family;
@@ -512,8 +512,10 @@ function drawScreenTags(k: Ctx, names: boolean, coverage: boolean): void {
   ctx.globalAlpha = 1;
 }
 
-function drawEventsOver(k: Ctx): void {
+function drawEventsOver(k: Ctx, glassOn: boolean): void {
   const { ctx, play, frame, r } = k, ann = play.ann!;
+  // A crash already tagged "Crash" by the rebounding roles (glassOn) is not tagged again.
+  const crashing = (pid: number, shotF: number) => glassOn && (ann.glass ?? []).some((g) => g.f === shotF && g.pid === pid && (g.role === "crash" || g.role === "follow"));
   const def = kitOf(play, "def");
   for (const d of ann.drives) {
     const a = life(frame, d.f, d.f1, HOLD.drive);
@@ -525,11 +527,11 @@ function drawEventsOver(k: Ctx): void {
   }
   for (const c of ann.cuts ?? []) {
     const a = life(frame, c.f, c.f1, HOLD.cut);
-    if (!a) continue;
+    if (!a || (c.crash != null && crashing(c.pid, c.crash))) continue;
     const at = routeNow(k, c.pid, c.f, c.f1, [NaN, NaN]);
     if (Number.isNaN(at[0])) continue;
     ctx.globalAlpha = a;
-    tag(ctx, X(k, at[0]), Y(k, at[1]) - r - 10, CUT_TAG[c.kind], COLORS.ink, 10);
+    tag(ctx, X(k, at[0]), Y(k, at[1]) - r - 10, cutTag(c), COLORS.ink, 10);
   }
   for (const c of ann.closeouts) {
     const a = life(frame, c.f, c.f1, HOLD.closeout);
@@ -609,7 +611,9 @@ function drawGlassOver(k: Ctx): void {
   // Players already tagged above their dot by a drive or a cut get the role one line higher.
   const busy = new Set<number>();
   for (const d of ann.drives) if (life(frame, d.f, d.f1, HOLD.drive)) busy.add(d.pid);
-  for (const c of ann.cuts ?? []) if (life(frame, c.f, c.f1, HOLD.cut)) busy.add(c.pid);
+  // (A crash's cut tag gives way to the role tag, drawEventsOver, so it does not count.)
+  const crasher = (c: AnnCut) => c.crash != null && (ann.glass ?? []).some((g) => g.f === c.crash && g.pid === c.pid && (g.role === "crash" || g.role === "follow"));
+  for (const c of ann.cuts ?? []) if (life(frame, c.f, c.f1, HOLD.cut) && !crasher(c)) busy.add(c.pid);
   for (const g of ann.glass ?? []) {
     const a = life(frame, g.f, g.f1, 25);
     const name = GLASS_NAMES[g.role];
@@ -640,7 +644,7 @@ function drawGlassOver(k: Ctx): void {
 export function drawAnnotationsOver(k: Ctx, o: AnnSections, handler: number | null, focus: number | null): void {
   if (k.play.ann) {
     if (o.events || o.defense) drawScreenTags(k, o.events, o.defense);
-    if (o.events) drawEventsOver(k);
+    if (o.events) drawEventsOver(k, o.glass);
     if (o.glass) drawGlassOver(k);
     if (o.defense) drawDefenseOver(k, handler);
   }
