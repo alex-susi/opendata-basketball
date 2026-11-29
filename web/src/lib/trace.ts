@@ -28,13 +28,13 @@ export interface MetricInfo {
 /** The measures, in the order of the panel's menu. */
 export const METRICS: MetricInfo[] = [
   { key: "nearest", axis: "Gap to Opponent", label: "Nearest Opponent", unit: "ft", title: "Floor distance to the closest player of the other team", pair: true },
-  { key: "matchup", axis: "Gap to Matchup", label: "Gap to Matchup", unit: "ft", title: "Floor distance to his assigned matchup: the defender guarding him, or the man he guards (matchups table)", pair: true },
+  { key: "matchup", axis: "Gap to Matchup", label: "Gap to Matchup", unit: "ft", title: "Gap to his matchup: his defender, or the man he guards", pair: true },
   { key: "teammate", axis: "Gap to Teammate", label: "Nearest Teammate", unit: "ft", title: "Floor distance to the closest teammate (spacing)", pair: true },
   { key: "hoop", axis: "To Basket", label: "Distance to Basket", unit: "ft", title: "Floor distance to the basket the offense attacks" },
   { key: "ball", axis: "To Ball", label: "Distance to Ball", unit: "ft", title: "Floor distance to the ball (ball height left out)" },
-  { key: "speed", axis: "Speed", label: "Speed", unit: "ft/s", title: "Speed: positions averaged over 0.12 s, then their change over 0.08 s" },
-  { key: "accel", axis: "Acceleration", label: "Acceleration", unit: "ft/s²", title: "Change in speed over 0.16 s (from 0.08 s before to 0.08 s after); negative while slowing down. Blank for the first 0.16 s of a player's tracking" },
-  { key: "toward", axis: "Toward Basket", label: "Speed Toward Basket", unit: "ft/s", title: "Speed toward the basket the offense attacks; negative while moving away from it" },
+  { key: "speed", axis: "Speed", label: "Speed", unit: "ft/s", title: "Speed, lightly smoothed" },
+  { key: "accel", axis: "Acceleration", label: "Acceleration", unit: "ft/s²", title: "Change in speed. Negative while slowing down" },
+  { key: "toward", axis: "Toward Basket", label: "Speed Toward Basket", unit: "ft/s", title: "Speed toward the basket. Negative while moving away" },
 ];
 
 export const metricInfo = (m: Metric): MetricInfo => METRICS.find((x) => x.key === m) ?? METRICS[0];

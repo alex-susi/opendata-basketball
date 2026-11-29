@@ -74,32 +74,39 @@
 
   // The cue beside each of the three option rows.
   const CUE_ROWS = [
-    { key: "depth", label: "Depth", title: "How much higher (farther from the rim) or deeper than the screener he stands" },
-    { key: "handler", label: "Handler", title: "His distance to the ball handler, and how fast it closed or opened over the last 0.08 s (ft/s)" },
-    { key: "screener", label: "Screener", title: "His distance to the screener, and how fast it closed or opened over the last 0.08 s (ft/s)" },
+    { key: "depth", label: "Depth", title: "How far above (toward half court) or below the screener he is" },
+    { key: "handler", label: "Handler", title: "Gap to the ball handler and how fast it is closing (ft/s)" },
+    { key: "screener", label: "Screener", title: "Gap to the screener and how fast it is closing (ft/s)" },
   ] as const;
   const depthText = (v: number | null) => (v == null ? "–" : `${Math.abs(v).toFixed(1)} ft ${v >= 0 ? "higher" : "deeper"}`);
   /** Off camera at this frame (an estimated position) for either player of a cue. */
   const faint = (...ids: (number | undefined)[]) => ids.some((pid) => { const p = play?.players.find((q) => q.id === pid); return !!p && p.d[live.i0] === 0; });
-  // The trace's axis: -2 s to +1.5 s across 100 units, 0-100% up 14.
+  // The trace's axis: -2 s to +1.5 s across 100 units; the stack's shares top to bottom across 100.
   const tx = (t: number) => ((t + 2) / 3.5) * 100;
-  const ty = (pct: number) => 14 - (pct / 100) * 14;
-  /** One option's trace as line and area segments, broken where frames have no forecast. */
-  function traceSegments(label: string): { line: string; area: string }[] {
-    if (!cov) return [];
-    const out: { line: string; area: string }[] = [];
-    let run: [number, number][] = [];
+  /** The three options' stacked trace: per run of frames with a forecast (a gap breaks it), one polygon per option
+   * (points "x,y ..."), the first option's band on top. Each moment's three shares are scaled to sum to 100. */
+  function stackSegments(labels: string[]): string[][] {
+    const file = cov;
+    if (!file) return [];
+    const out: string[][] = [];
+    let run: { t: number; cum: number[] }[] = [];
     const flush = () => {
-      if (run.length) {
-        const line = run.map(([t, v]) => `${tx(t).toFixed(2)},${ty(v).toFixed(2)}`).join(" ");
-        out.push({ line, area: `${tx(run[0][0]).toFixed(2)},14 ${line} ${tx(run[run.length - 1][0]).toFixed(2)},14` });
+      if (run.length > 1) {
+        out.push(labels.map((_, b) => {
+          const upper = run.map((p) => `${tx(p.t).toFixed(2)},${p.cum[b].toFixed(2)}`);
+          const lower = run.slice().reverse().map((p) => `${tx(p.t).toFixed(2)},${p.cum[b + 1].toFixed(2)}`);
+          return [...upper, ...lower].join(" ");
+        }));
       }
       run = [];
     };
     for (const [t, pct] of trace) {
-      const v = partSeries(cov.calls, pct, [label])[0];
-      if (run.length && t - run[run.length - 1][0] > 0.05) flush();
-      run.push([t, v]);
+      const vals = labels.map((l) => Math.max(0, partSeries(file.calls, pct, [l])[0]));
+      const sum = vals.reduce((a, b) => a + b, 0) || 1;
+      const cum = [0];
+      for (const v of vals) cum.push(cum[cum.length - 1] + (100 * v) / sum);
+      if (run.length && t - run[run.length - 1].t > 0.05) flush();
+      run.push({ t, cum });
     }
     flush();
     return out;
@@ -130,6 +137,8 @@
         {#each [{ label: who(scored.bd), exp: lead(dp.ball).label, pct: lead(dp.ball).pct, act: partOf(actual, "ball") },
                 { label: who(scored.sd), exp: lead(dp.big).label, pct: lead(dp.big).pct, act: partOf(actual, "big") },
                 { label: "Combined", exp: cov.calls[top], pct: read.pct[top], act: actual }] as row, i (i)}
+          <!-- The rule over the Combined row: one line across the whole row, so no cell can sit it lower. -->
+          {#if i === 2}<span class="cov-sep"></span>{/if}
           <span class="cov-k" class:combined={i === 2}>{row.label}</span>
           <span></span>
           <span class="cov-exp" class:combined={i === 2}>{@render callName(row.exp)}</span>
@@ -150,7 +159,7 @@
     <!-- The Probability Trace switch, at the right end of the first defender's subheader (moved here from the Display
          panel's Annotations, owner 2026-11-28). -->
     <span class="card-head cp-head"><span>{title}</span>
-      <label class="switch cp-trace-switch" title="Each option's probability over time in place of its bar: from 2 s before the pick marker up to this moment (never ahead of it), with the pick marker dashed and a thin line at the current moment. The % beside it is the current forecast">
+      <label class="switch cp-trace-switch" title="Each coverage's chance over time, from 2 s before the screen to now. Dashed line: the screen">
         <span>Probability Trace</span>
         <input type="checkbox" role="switch" bind:checked={viewer.ann.trace} />
         <span class="switch-track"></span>
@@ -159,40 +168,46 @@
   {:else}
     <span class="card-head">{title}</span>
   {/if}
-  {#each rows as row, i (row.label)}
-    {@const k = CUE_ROWS[i]}
-    <span class="cov-row cp-split" class:top={row.top}>
-      <span class="cov-label">{cap(row.label)}</span>
-      {#if viewer.ann.trace}
-        {@render traceRow(row.label)}
-      {:else}
-        <span class="cov-bar"><span style:width="{row.pct}%" style:background={PART_COLORS[row.label]}></span></span>
+  <!-- One grid for the defender's three rows: colour square, option, %, then the bar (or, with the trace on, one
+       stacked trace across all three rows), then his cues. The squares keep their room with the trace off, so
+       switching moves nothing. -->
+  <div class="cp-sec" class:traced={viewer.ann.trace}>
+    {#each rows as row, i (row.label)}
+      {@const k = CUE_ROWS[i]}
+      <span class="cp-sq" style:grid-row={i + 1} style:background={PART_COLORS[row.label]}></span>
+      <span class="cov-label" class:top={row.top} style:grid-row={i + 1}>{cap(row.label)}</span>
+      <span class="cov-pct" class:top={row.top} style:grid-row={i + 1}>{Math.round(row.pct)}%</span>
+      {#if !viewer.ann.trace}
+        <span class="cov-bar" style:grid-row={i + 1}><span style:width="{row.pct}%" style:background={PART_COLORS[row.label]}></span></span>
       {/if}
-      <span class="cov-pct">{Math.round(row.pct)}%</span>
-      <span class="cp-cue-k" title={k.title}>{k.label}</span>
+      <span class="cp-cue-k" style:grid-row={i + 1} title={k.title}>{k.label}</span>
       {#if k.key === "depth"}
-        <span class="cp-cue-v span" class:faint={faint(id, scored?.s)}>{depthText(c?.depth ?? null)}</span>
+        <span class="cp-cue-v span" style:grid-row={i + 1} class:faint={faint(id, scored?.s)}>{depthText(c?.depth ?? null)}</span>
       {:else}
         {@const other = k.key === "handler" ? scored?.h : scored?.s}
         {@const d = k.key === "handler" ? c?.toHandler : c?.toScreener}
         {@const v = k.key === "handler" ? c?.onHandler : c?.onScreener}
-        <span class="cp-cue-v" class:faint={faint(id, other)}>{d == null ? "–" : `${d.toFixed(1)} ft`}</span>
-        <span class="cp-cue-m" class:faint={faint(id, other)}>{v == null ? "" : `${v >= 0 ? "closing" : "opening"} ${Math.abs(v).toFixed(1)}`}</span>
+        <span class="cp-cue-v" style:grid-row={i + 1} class:faint={faint(id, other)}>{d == null ? "–" : `${d.toFixed(1)} ft`}</span>
+        <span class="cp-cue-m" style:grid-row={i + 1} class:faint={faint(id, other)}>{v == null ? "" : `${v >= 0 ? "closing" : "opening"} ${Math.abs(v).toFixed(1)}`}</span>
       {/if}
-    </span>
-  {/each}
+    {/each}
+    {#if viewer.ann.trace}{@render stacked(rows.map((r) => r.label))}{/if}
+  </div>
 {/snippet}
 
-<!-- One option's forecast from -2 s to this frame, on a fixed -2 s to +1.5 s axis (the bar's slot, 0-100% up). -->
-{#snippet traceRow(label: string)}
-  <svg class="cp-trace" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">
-    <rect x="0" y="0" width="100" height="14" rx="2" class="cp-trace-bg" />
-    <line x1={tx(0)} x2={tx(0)} y1="0" y2="14" class="cp-trace-pick" />
-    {#each traceSegments(label) as s, j (j)}
-      <polygon points={s.area} fill={PART_COLORS[label]} opacity="0.22" />
-      <polyline points={s.line} fill="none" stroke={PART_COLORS[label]} stroke-width="1.5" vector-effect="non-scaling-stroke" />
+<!-- The defender's three options as one stacked trace from -2 s to this frame, on a fixed -2 s to +1.5 s axis, the
+     first row's option on top (so each band sits level with its row). The pick marker is dashed, the current moment a
+     thin line. -->
+{#snippet stacked(labels: string[])}
+  <svg class="cp-trace" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <rect x="0" y="0" width="100" height="100" class="cp-trace-bg" />
+    {#each stackSegments(labels) as seg, j (j)}
+      {#each seg as band, b (b)}
+        <polygon points={band} fill={PART_COLORS[labels[b]]} opacity="0.85" />
+      {/each}
     {/each}
-    {#if read}<line x1={tx(read.t)} x2={tx(read.t)} y1="0" y2="14" class="cp-trace-now" />{/if}
+    <line x1={tx(0)} x2={tx(0)} y1="0" y2="100" class="cp-trace-pick" />
+    {#if read}<line x1={tx(read.t)} x2={tx(read.t)} y1="0" y2="100" class="cp-trace-now" />{/if}
   </svg>
 {/snippet}
 
@@ -232,9 +247,23 @@
   .cp-status i.after { color: #F5B02E; }
   .cp-status small { color: var(--muted); white-space: normal; }
   .cp-plus { color: var(--muted); }
-  /* Option, bar or trace, %, then the cue's label, value and motion. Fixed columns, so nothing moves in playback. */
-  .cov-row.cp-split { grid-template-columns: 46px minmax(0, 1fr) 30px 54px 42px 70px; column-gap: 6px; }
-  .cp-split > .cp-cue-k { padding-left: 8px; border-left: 1px solid var(--line); }
+  /* Colour square, option, %, bar or trace, then the cue's label, value and motion. Fixed columns, so nothing moves in
+     playback or when the trace is switched on. */
+  .cp-sec {
+    display: grid; grid-template-columns: 8px 44px 30px minmax(0, 1fr) 54px 42px 70px; grid-auto-rows: 16px;
+    column-gap: 6px; row-gap: 1px; align-items: center; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .cp-sec > :global(.cov-label) { grid-column: 2; }
+  .cp-sec > :global(.cov-pct) { grid-column: 3; }
+  .cp-sec > :global(.cov-bar) { grid-column: 4; }
+  .cp-sec .top { color: var(--ink); font-weight: 600; }
+  /* The colour square: room kept with the trace off, shown with it on. */
+  .cp-sq { grid-column: 1; width: 8px; height: 8px; border-radius: 2px; opacity: 0; transition: opacity .15s; }
+  .cp-sec.traced .cp-sq { opacity: 1; }
+  .cp-sec > .cp-cue-k { grid-column: 5; padding-left: 8px; border-left: 1px solid var(--line); }
+  .cp-sec > .cp-cue-v { grid-column: 6; }
+  .cp-sec > .cp-cue-v.span { grid-column: 6 / span 2; }
+  .cp-sec > .cp-cue-m { grid-column: 7; }
   .cp-cue-k, .cp-cue-v, .cp-cue-m { font-weight: 400; color: var(--muted); white-space: nowrap; }
   .cp-cue-v { color: var(--ink); text-align: right; }
   .cp-cue-v.span { grid-column: span 2; text-align: left; }
@@ -242,7 +271,8 @@
   .faint { opacity: 0.45; }
   .cp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .cp-trace-switch { margin: 0; font-size: 10.5px; font-weight: 400; color: var(--muted); pointer-events: auto; }
-  .cp-trace { display: block; width: 100%; height: 14px; overflow: visible; }
+  /* The stacked trace fills the bar column across the three rows. */
+  .cp-trace { grid-column: 4; grid-row: 1 / span 3; display: block; width: 100%; height: 100%; border-radius: 3px; overflow: hidden; }
   .cp-trace-bg { fill: rgba(255, 255, 255, .07); }
   :global(:root[data-theme="light"]) .cp-trace-bg { fill: rgba(0, 0, 0, .07); }
   .cp-trace-pick { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }

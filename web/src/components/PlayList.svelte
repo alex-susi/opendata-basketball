@@ -57,7 +57,7 @@
     </span>
   </div>
   <div class="plays-sub">
-    <label class="switch" title="Show the actions in each play (screens, drives, offensive rebounds)">
+    <label class="switch" title="List each play's screens, drives and offensive rebounds">
       <input type="checkbox" role="switch" checked={details} onchange={(ev) => setDetails((ev.currentTarget as HTMLInputElement).checked)} />
       <span class="switch-track"></span>
       <span>Show Details</span>
@@ -75,7 +75,7 @@
         <span class="pi-result {outcome(row)}" title={!details && row.who ? `${row.result} · ${row.who}` : null}>{details && row.who ? `${row.result} · ${row.who}` : row.result}{#if row.and1}<i class="pi-and1" title="Made while fouled: a basket plus a free throw">And-1</i>{/if}</span>
         {#if details && (row.typeLabels || row.oreb > 0)}
           <span class="pi-tags">
-            {#if row.oreb > 0}<i class="oreb" title="Offensive rebounds collected by a player in this possession">{oreb(row)}</i>{/if}
+            {#if row.oreb > 0}<i class="oreb" title="Offensive rebounds in this possession">{oreb(row)}</i>{/if}
             {#if row.typeLabels}{#each row.typeLabels.split("|") as type, k}<i>{shortScreen(type)}{#if (row.typeCounts?.[k] ?? 1) > 1}&nbsp;×{row.typeCounts?.[k]}{/if}</i>{/each}{/if}
           </span>
         {/if}

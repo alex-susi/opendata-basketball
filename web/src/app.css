@@ -493,6 +493,15 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .tc-col.one > .tc-group { flex: 1; display: flex; flex-direction: column; }
 .tc-col.one .tc-rows { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
 
+/* The site's hover tip (lib/tooltip.ts), in place of the browser's: narrow, so longer text wraps. */
+.hover-tip {
+  position: fixed; z-index: 100; max-width: 230px; padding: 5px 8px; pointer-events: none;
+  background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .4); font-size: 11.5px; font-weight: 400; line-height: 1.35; white-space: normal;
+  text-align: left; text-transform: none; letter-spacing: 0;
+}
+.hover-tip[hidden] { display: none; }
+
 /* Round icon buttons: the playback controls. */
 .icon-btn {
   display: grid; place-items: center; width: 34px; height: 34px; flex: none; padding: 0;
@@ -1041,7 +1050,7 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .cov-plus { color: var(--muted); }
 .cov-table .cov-k { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .cov-table .tbd { color: var(--muted); }
-.cov-table .combined { margin-top: 2px; padding-top: 2px; border-top: 1px solid var(--line); }
+.cov-table .cov-sep { grid-column: 1 / -1; height: 1px; margin: 2px 0 1px; background: var(--line); }
 .cov-table .cov-k.combined { color: var(--ink); font-weight: 600; }
 .cov-mark { text-align: right; font-weight: 700; }
 .cov-mark.right { color: #3ccb7f; }

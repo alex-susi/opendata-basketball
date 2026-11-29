@@ -218,7 +218,7 @@
     </div>
     {#if viewer.trace !== "players"}
       <!-- Captions as words or as small icons (TickIcon.svelte; each icon names its action on hover). -->
-      <label class="switch trace-icons" title="Show the actions over the chart as small icons instead of words (hover an icon for its name)">
+      <label class="switch trace-icons" title="Show the actions as icons. Hover the line for the action's card">
         <input type="checkbox" role="switch" bind:checked={viewer.tickIcons} />
         <span class="switch-track"></span>
         <span>Icons</span>

@@ -23,16 +23,16 @@
   const following = (id: number) => viewer.showTrace && viewer.trace === "player" && viewer.focusPid === id;
 
   const SECTIONS: { key: keyof typeof viewer.ann; label: string; title: string }[] = [
-    { key: "events", label: "Event Markers", title: "Where each action happened: shot spots (filled made, ringed missed, coloured by contest), passes, dribbles, drives, screens, closeouts, fouls, rebounds, turnovers, and every player at the last shot's release (dashed)" },
-    { key: "defense", label: "Defensive Context", title: "Coverage on screens, matchup lines with switches (SW), the shot's closest defender, and help defenders" },
-    { key: "groups", label: "Player Groups", title: "Each player's position group on his circle: G guard, F forward (a wing) or C center (a big), from his offensive archetype (Primary or Secondary Ball Handler and Slasher are guards; Off Screen, Movement and Stationary Shooter and Athletic Finisher are wings; Post Scorer, Roll & Cut Big and Versatile Big are bigs)" },
-    { key: "tracking", label: "Tracking Readouts", title: "Openness of each offensive player (feet to the nearest defender), the followed player's speed, the ball's path and the shot's ball peak" },
-    { key: "possession", label: "Possession Context", title: "How the possession began, chances, touches, passes and dribbles so far, who has had the ball, game state, free throws" },
-    { key: "glass", label: "Rebounding Roles", title: "While a shot is in the air: which attackers crash the glass, retreat, stay back as the safety or hold their spot, and which defenders box out (? = mostly off camera)" },
-    { key: "coverage", label: "Screen Coverage Read", title: "Around each ball screen (2 s before to 1.5 s after, or until the handler passes, the next screen comes, the ball is dead or the chance ends): the live model's forecast for each defender's part of the coverage with his observed cues beside it (depth against the screener, distance to the handler and to the screener and how fast each closed or opened over the last 0.08 s), then what it expects against the recorded coverage. The model is a transformer that reads all ten players' last 1.6 s and is never told when the screen comes, held out from this game. The recorded coverage shows once the screen is set (TBD before it)" },
-    { key: "attention", label: "Model Attention", title: "Around each on-ball screen, a purple percentage above every player on the court shows his share of the live coverage model's attention from the four players of the screen (last layer, heads averaged). Attention shows which players' information the model mixes in, not what caused the coverage" },
-    { key: "lanes", label: "Roll Lanes", title: "Around each on-ball screen (2 s before to 1 s after): the straight lane from the screener to the rim (gold dashes), each off-ball defender's nearest point on it (dotted), an arrow for his last 0.2 s, and the experiment's inputs: his gap to the lane and how fast it closed (+ = moving toward it). These are inputs of an experimental model variant, not the live Coverage Read; a still-approaching screener or a pop makes the lane a poor guide" },
-    { key: "quality", label: "Data Quality", title: "Extrapolated players drawn faint, tracking's expected error round each player, the chance's quality index" },
+    { key: "events", label: "Event Markers", title: "Where each action happened: shots (filled made, ringed missed, coloured by contest), passes, dribbles, drives, screens, closeouts, fouls, rebounds and turnovers" },
+    { key: "defense", label: "Defensive Context", title: "Screen coverages, matchups and switches (SW), the shooter's closest defender and help defenders" },
+    { key: "groups", label: "Player Groups", title: "G, F or C on each player, from his offensive archetype" },
+    { key: "tracking", label: "Tracking Readouts", title: "Each attacker's gap to his nearest defender, the followed player's speed and the ball's path" },
+    { key: "possession", label: "Possession Context", title: "How the possession started, plus chances, touches, passes and dribbles so far" },
+    { key: "glass", label: "Rebounding Roles", title: "While the shot is in the air: who crashes, gets back, stays as the safety or holds, and who boxes out (? = mostly off camera)" },
+    { key: "coverage", label: "Screen Coverage Read", title: "On each ball screen: the model's live read of each defender's coverage beside what he is doing, then its read against the recorded coverage (TBD until the screen is set)" },
+    { key: "attention", label: "Model Attention", title: "On each ball screen: how much the coverage model weighs each player (purple %). Weight, not cause" },
+    { key: "lanes", label: "Roll Lanes", title: "On each ball screen: the screener's straight lane to the rim (gold), each help defender's gap to it and how fast he is closing. Experimental" },
+    { key: "quality", label: "Data Quality", title: "Off-camera players drawn faint, each player's tracking error and the chance's quality index" },
   ];
 
   // The player whose card is open (clicked).
@@ -58,7 +58,7 @@
     <div class="panel-head">
       <h2>Display</h2>
       <!-- What happens at the end of a play: replay it, or go on to the next one in the possession list. -->
-      <label class="switch two-way" title="At the end of a play: replay it (left) or play the next one in the possession list (right)">
+      <label class="switch two-way" title="At the end of a play: replay it or go to the next one">
         <span class:on={viewer.atEnd === "loop"}>Loop</span>
         <input type="checkbox" role="switch" aria-label="Play the next play at the end" checked={viewer.atEnd === "next"}
                onchange={(ev) => (viewer.atEnd = ev.currentTarget.checked ? "next" : "loop")} />
@@ -71,14 +71,14 @@
     <div class="toggle-grid by-column">
       <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.off.fill} bind:checked={viewer.showOff} />Offensive hull</label>
       <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.def.fill} bind:checked={viewer.showDef} />Defensive hull</label>
-      <label class="toggle" title="Tag each player on the court with his archetype (abbreviated, in its colour), as beside his name below">
+      <label class="toggle" title="Each player's archetype on his circle">
         <input type="checkbox" bind:checked={viewer.showArch} />Player archetypes
       </label>
-      <label class="toggle" title="A fading trail behind each player: where he has been over the last 0.6 seconds, so a longer trail means a faster player">
+      <label class="toggle" title="Where each player was over the last 0.6 s. Longer trail, faster player">
         <input type="checkbox" bind:checked={viewer.showTrails} />Player trails
       </label>
       <label class="toggle"><input type="checkbox" checked={viewer.skipDead} onchange={(ev) => onskip(ev.currentTarget.checked)} />Skip dead ball</label>
-      <label class="toggle" title="Floor control: at every spot, which team would get to the ball first if it were passed there now, allowing for the ball's travel time and each player's speed and direction. Pale is a toss-up.">
+      <label class="toggle" title="Which team would reach a pass to each spot first. Pale is a toss-up">
         <input type="checkbox" bind:checked={viewer.showControl} />Floor control
       </label>
     </div>
@@ -101,7 +101,7 @@
           <button type="button" role="radio" aria-checked={viewer.controlScope === "court"} class:on={viewer.controlScope === "court"}
                   title="Shares of the whole court" onclick={() => (viewer.controlScope = "court")}>Full</button>
           <button type="button" role="radio" aria-checked={viewer.controlScope === "half"} class:on={viewer.controlScope === "half"}
-                  title="Shares of the half the offense attacks (the one that matters in a half-court set)" onclick={() => (viewer.controlScope = "half")}>Half</button>
+                  title="Shares of the frontcourt only" onclick={() => (viewer.controlScope = "half")}>Half</button>
         </div>
       </div>
     {/if}
@@ -128,7 +128,7 @@
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
           <li class:bench={!live.onCourt.includes(p.id)} class:has-ball={live.handler === p.id} class:following={following(p.id)}
               class:pinned={pinned?.id === p.id}
-              title="Click to open his card and follow him in the trace panel"
+              title="Open his card and follow him in the trace panel"
               onmouseenter={() => (viewer.hoverPid = p.id)} onmouseleave={() => (viewer.hoverPid = null)} onclick={() => follow(p)}>
             <span class="num">{p.jersey}</span><span class="name" title={p.name}>{p.name}</span><span class="ball-mark"></span>
             {#if p.arch}

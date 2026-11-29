@@ -4,7 +4,7 @@
   // cut a straight arrow, a handoff a line crossed by two bars. Shots are a ball with a tick or a cross, a rebound a
   // rim with the ball coming off it, a crash an arrow up into the rim. Isolations and post-ups, which have no
   // playbook mark, are short words in a box. Every icon is drawn in the caption's colour (currentColor) on a 16 × 16
-  // grid; its name is the caption, shown on hover.
+  // grid. Captions take no pointer events, so hovering near the line opens the action's card, which names it.
   export const ICON_W = 16;
 </script>
 
@@ -28,7 +28,6 @@
 </script>
 
 <svg class="tick-icon" viewBox="0 0 16 16" width="16" height="16" aria-label={caption} role="img">
-  <title>{caption}</title>
   <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
     {#if icon === "made"}
       <circle cx="8" cy="8" r="6.2" /><path d="M5 8.2l2.1 2.1L11.2 6" />

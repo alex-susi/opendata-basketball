@@ -37,8 +37,8 @@
   // short: the header in the All view, where every column must fit a one-line name (the unit goes on a second line).
   interface Column { key: string; head: string; short: string; unit?: string; title: string; group: Exclude<TrackGroup, "all">; left?: boolean }
   const COLUMNS: Column[] = [
-    { key: "speed", head: "Speed", short: "Speed", unit: "ft/s", title: "Speed now: positions averaged over 0.12 s, then their change over 0.08 s. Blank for the first 0.08 s of a player's tracking", group: "movement" },
-    { key: "accel", head: "Acceleration", short: "Accel", unit: "ft/s²", title: "Change in speed over 0.16 s (from 0.08 s before to 0.08 s after); negative while slowing down. Blank for the first 0.16 s of a player's tracking", group: "movement" },
+    { key: "speed", head: "Speed", short: "Speed", unit: "ft/s", title: "Speed now, lightly smoothed", group: "movement" },
+    { key: "accel", head: "Acceleration", short: "Accel", unit: "ft/s²", title: "Change in speed. Negative while slowing down", group: "movement" },
     { key: "toward", head: "Toward Basket", short: "To Bskt", unit: "ft/s", title: "Speed toward the basket (negative: away from it)", group: "movement" },
     { key: "across", head: "Sideways", short: "Sideways", unit: "ft/s", title: "Speed across the line to the basket", group: "movement" },
     { key: "top", head: "Top Speed", short: "Top Speed", unit: "ft/s", title: "Fastest speed so far in this play", group: "movement" },
@@ -46,10 +46,10 @@
     { key: "region", head: "Court Region", short: "Region", title: "Where he stands, in SkillCorner's regions", group: "position", left: true },
     { key: "hoop", head: "To Basket", short: "Bskt Dist", unit: "ft", title: "Distance to the basket the offense attacks", group: "position" },
     { key: "paint", head: "In Paint", short: "Paint", title: "In the paint", group: "position" },
-    { key: "near", head: "Nearest Opp.", short: "Nearest Opp", unit: "ft", title: "Distance to the nearest player of the other team, and who he is", group: "position" },
-    { key: "sep", head: "Separation Change, 1 s", short: "Sep Chg 1s", unit: "ft", title: "How the gap to the nearest opponent changed over the last second (positive: more space)", group: "position" },
-    { key: "contest", head: "Contest", short: "Contest", title: "Offense only: a contest level from the nearest defender's distance (under 3.5 ft plus, 3.5-5.5 average, 5.5-6.5 light, else open), a stand-in for SkillCorner's shot contest levels", group: "position" },
-    { key: "match", head: "Matchup", short: "Matchup", unit: "ft", title: "The defender assigned to him (offense) or the player he is assigned to (defense), and the gap between them", group: "position" },
+    { key: "near", head: "Nearest Opp.", short: "Nearest Opp", unit: "ft", title: "Gap to the nearest opponent, and who he is", group: "position" },
+    { key: "sep", head: "Separation Change, 1 s", short: "Sep Chg 1s", unit: "ft", title: "Change in that gap over the last second. Positive: more space", group: "position" },
+    { key: "contest", head: "Contest", short: "Contest", title: "Attackers only: contest from the nearest defender's gap. Under 3.5 ft plus, 3.5-5.5 average, 5.5-6.5 light, more open", group: "position" },
+    { key: "match", head: "Matchup", short: "Matchup", unit: "ft", title: "His matchup and the gap between them", group: "position" },
     { key: "min", head: "Minutes Played", short: "Min Played", title: "Minutes played entering this chance", group: "ball" },
     { key: "touches", head: "Touches", short: "Touches", title: "Touches this possession so far", group: "ball" },
     { key: "dribbles", head: "Dribbles", short: "Dribbles", title: "Dribbles this possession so far", group: "ball" },
@@ -204,7 +204,7 @@
         {#each list as r (r.p.id)}
           <tr class="player" class:has-ball={live.handler === r.p.id} onmouseenter={() => (viewer.hoverPid = r.p.id)}
               onmouseleave={() => (viewer.hoverPid = null)} onclick={() => follow(r.p.id)}
-              title="Click to follow his distance to the nearest opponent">
+              title="Follow his gap to the nearest opponent">
             <td class="name"><span class="num" style:background={kit.fill} style:color={kit.ink}>{r.p.jersey}</span>{r.p.name}{#if live.handler === r.p.id}<span class="ball-dot" title="Has the ball"></span>{/if}{#if role === "def" && spaced.rim?.pid === r.p.id}<svg class="rim-shield" viewBox="0 0 16 16" aria-label="Rim protector"><title>Rim protector: the defender nearest the basket ({spaced.rim.dist.toFixed(1)} ft)</title><path d="M8 1 2.5 3v4.6c0 3.4 2.4 6 5.5 7.4 3.1-1.4 5.5-4 5.5-7.4V3z" /></svg>{/if}</td>
             {#each shown as c (c.key)}
               {@const cell = r.cells[c.key]}
