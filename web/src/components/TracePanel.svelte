@@ -19,6 +19,7 @@
   // the panel to the slim timeline (TimelineStrip.svelte), whose + opens it again.
   import { toPage } from "../lib/fit.svelte";
   import ActionCard from "./ActionCard.svelte";
+  import TickIcon, { ICON_W } from "./TickIcon.svelte";
   import TrackingTable, { TRACK_GROUPS } from "./TrackingTable.svelte";
   import { clamp } from "../lib/geometry";
   import { COLORS } from "../lib/court";
@@ -86,7 +87,8 @@
   const X = (t: number) => M.left + (t / tEnd) * plotW;
 
   const empty: Timeline = { ticks: [], cuts: [], marks: [] };
-  const timeline = $derived(play && seq.length && plotW > 10 ? layoutTimeline(play, seq, plotW, measure) : empty);
+  // With the Icons switch on, every caption is one icon wide.
+  const timeline = $derived(play && seq.length && plotW > 10 ? layoutTimeline(play, seq, plotW, viewer.tickIcons ? () => ICON_W - 4 : measure) : empty);
   const top = $derived(viewer.showTickLabels ? BAND + 2 : 12);
   const H = CHART_H;
   const bottom = $derived(H - AXIS);
@@ -214,6 +216,14 @@
       <button type="button" role="radio" aria-checked={viewer.trace === "players"} class:on={viewer.trace === "players"}
               onclick={() => (viewer.trace = "players")}>Player Tracking</button>
     </div>
+    {#if viewer.trace !== "players"}
+      <!-- Captions as words or as small icons (TickIcon.svelte; each icon names its action on hover). -->
+      <label class="switch trace-icons" title="Show the actions over the chart as small icons instead of words (hover an icon for its name)">
+        <input type="checkbox" role="switch" bind:checked={viewer.tickIcons} />
+        <span class="switch-track"></span>
+        <span>Icons</span>
+      </label>
+    {/if}
     <!-- Each tab's own controls straight after the tabs, so they never move; the value at the right end. -->
     {#if viewer.trace === "players"}
       <div class="seg trace-cols" role="radiogroup" aria-label="Columns shown">
@@ -320,7 +330,7 @@
       {/if}
       {#if viewer.showTickLabels}
         <!-- The action over its line, above the plot. -->
-        <div class="trace-captions" style:left="{M.left}px" style:top="{top - 2 - BAND}px" style:width="{plotW}px"
+        <div class="trace-captions" class:icons={viewer.tickIcons} style:left="{M.left}px" style:top="{top - 2 - BAND}px" style:width="{plotW}px"
              style:height="{BAND}px" aria-hidden="true">
           <svg class="leaders">
             {#each tilted as tick}
@@ -329,7 +339,7 @@
           </svg>
           {#each timeline.ticks as tick}
             <span class="tick-label above lean-{tick.lean} {tick.event.kind}" class:on={cardTicks.includes(tick)}
-                  style:left="{tick.at}px" style:width={boxWidth(tick)}>{caption(tick.event)}{#if tick.event.flag}<i class="event-flag">{tick.event.flag}</i>{/if}</span>
+                  style:left="{tick.at}px" style:width={boxWidth(tick)}>{#if viewer.tickIcons}<TickIcon event={tick.event} caption={caption(tick.event)} />{:else}{caption(tick.event)}{/if}{#if tick.event.flag}<i class="event-flag">{tick.event.flag}</i>{/if}</span>
           {/each}
         </div>
       {/if}

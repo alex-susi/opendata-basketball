@@ -16,7 +16,8 @@
   // around it.
   //
   // Each defender's section (2026-11-28, owner's request) has two halves, row by row:
-  //   left    his three options as bars of the current forecast, or with the Display panel's Probability Trace on,
+  //   left    his three options as bars of the current forecast, or with the Probability Trace switch on (at the
+  //           right end of the On the Ball subheader),
   //           as traces of the forecast from 2 s before the pick marker up to this frame (never past it), with the
   //           pick marker dashed and the current moment as a thin line
   //   right   his observed cues at this frame (coverage_cues.json, 44_export_cues.R) · Depth against the screener,
@@ -121,8 +122,8 @@
     {#if read?.pct && cov && scored}
       {@const top = read.pct.indexOf(Math.max(...read.pct))}
       {@const dp = defenderParts(cov.calls, read.pct)}
-      {@render section(`On the Ball · ${who(scored.bd)}`, dp.ball, cue?.bd ?? null, scored.bd)}
-      {@render section(`On the Screener · ${who(scored.sd)}`, dp.big, cue?.sd ?? null, scored.sd)}
+      {@render section(`On the Ball · ${who(scored.bd)}`, dp.ball, cue?.bd ?? null, scored.bd, true)}
+      {@render section(`On the Screener · ${who(scored.sd)}`, dp.big, cue?.sd ?? null, scored.sd, false)}
       <!-- Expected (the model's leading option and its %) against Actual (the recorded coverage), with a mark. -->
       <span class="cov-table">
         <span></span><span></span><span class="cov-th">Expected</span><span></span><span class="cov-th">Actual</span>
@@ -138,15 +139,26 @@
           <span class="cov-mark" class:right={actualShown && row.exp === row.act} class:wrong={actualShown && row.exp !== row.act} class:combined={i === 2}>{actualShown ? (row.exp === row.act ? "✓" : "✗") : " "}</span>
         {/each}
       </span>
-      <small class="cp-cue-note">Distances in feet, speeds in ft/s over the last 0.08 s. Faint means a player is off camera</small>
     {:else}
       {@render status()}
     {/if}
   </div>
 {/if}
 
-{#snippet section(title: string, rows: PartRow[], c: DefenderCues | null, id: number)}
-  <span class="card-head">{title}</span>
+{#snippet section(title: string, rows: PartRow[], c: DefenderCues | null, id: number, toggle: boolean)}
+  {#if toggle}
+    <!-- The Probability Trace switch, at the right end of the first defender's subheader (moved here from the Display
+         panel's Annotations, owner 2026-11-28). -->
+    <span class="card-head cp-head"><span>{title}</span>
+      <label class="switch cp-trace-switch" title="Each option's probability over time in place of its bar: from 2 s before the pick marker up to this moment (never ahead of it), with the pick marker dashed and a thin line at the current moment. The % beside it is the current forecast">
+        <span>Probability Trace</span>
+        <input type="checkbox" role="switch" bind:checked={viewer.ann.trace} />
+        <span class="switch-track"></span>
+      </label>
+    </span>
+  {:else}
+    <span class="card-head">{title}</span>
+  {/if}
   {#each rows as row, i (row.label)}
     {@const k = CUE_ROWS[i]}
     <span class="cov-row cp-split" class:top={row.top}>
@@ -228,7 +240,8 @@
   .cp-cue-v.span { grid-column: span 2; text-align: left; }
   .cp-cue-m { text-align: right; }
   .faint { opacity: 0.45; }
-  .cp-cue-note { margin-top: 3px; color: var(--muted); font-size: 10.5px; white-space: normal; }
+  .cp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .cp-trace-switch { margin: 0; font-size: 10.5px; font-weight: 400; color: var(--muted); pointer-events: auto; }
   .cp-trace { display: block; width: 100%; height: 14px; overflow: visible; }
   .cp-trace-bg { fill: rgba(255, 255, 255, .07); }
   :global(:root[data-theme="light"]) .cp-trace-bg { fill: rgba(0, 0, 0, .07); }

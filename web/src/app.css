@@ -460,21 +460,31 @@ h1, h2, p, ul { margin: 0; padding: 0; }
   background: var(--raised); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
   font-size: 12.5px; line-height: 1.35;
 }
+/* Rising over the court, with room above for the time's tab. */
 .trace-card.up { transform: translateY(calc(-100% - 12px)); z-index: 5; }
-/* The title, its time just after it, and (an action about one attacker) his number and name at the right end. */
+/* The title and (an action about one attacker) his number and name at the right end. */
 .trace-card-head { display: flex; align-items: baseline; gap: 6px; }
-.trace-card-who { margin-left: auto; padding-left: 16px; text-align: right; }
+.trace-card-who { margin-left: auto; padding-left: 14px; text-align: right; }
+/* A card whose first row is not a subheader (a cut, a screen): a little room between the title and that row. */
+.trace-card-head + .card-line { margin-top: 4px; }
 /* Several actions under the pointer: their sections side by side, titles level, a thin rule between them. */
 .trace-card:has(> .tc-card + .tc-card) { grid-auto-flow: column; grid-auto-columns: max-content; align-items: start; column-gap: 12px; }
-.tc-card { display: grid; gap: 1px; align-content: start; }
+.tc-card { position: relative; display: grid; gap: 1px; align-content: start; }
 .tc-card + .tc-card { padding-left: 12px; border-left: 1px solid var(--line); align-self: stretch; }
-.trace-card-time { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+/* The time, on a tab over each section's top-left corner like a file folder's label: the card's own background and
+   border, open at the bottom where it meets the card (covering the card's top border there). */
+.tc-tab {
+  position: absolute; left: -4px; bottom: calc(100% + 6px); padding: 1px 8px 2px;
+  background: var(--raised); border: 1px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0;
+  color: var(--muted); font-size: 11px; line-height: 1.35; font-variant-numeric: tabular-nums;
+}
+.tc-card + .tc-card > .tc-tab { left: 8px; }
 .trace-card b.made { color: var(--made); }
 .trace-card b.missed, .trace-card b.turnover { color: var(--missed); }
-/* A tall hover card's groups in two columns (ActionCard.svelte): both columns start and end level. The spare height
-   goes between a column's groups, or between the rows (under its subheader) of a column that holds one group. */
+/* A tall hover card's groups in two columns (ActionCard.svelte), packed from the top so the shot card's Creation
+   starts level with Defense (owner, 2026-11-28). A column that holds one group spreads its rows to the other's end. */
 .tc-cols { display: grid; grid-template-columns: max-content max-content; column-gap: 22px; align-items: stretch; }
-.tc-col { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.tc-col { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
 .tc-group, .tc-rows { display: grid; gap: 1px; }
 .tc-col.one > .tc-group { flex: 1; display: flex; flex-direction: column; }
 .tc-col.one .tc-rows { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
@@ -511,6 +521,13 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .tick-label.above.lean-left { top: 24px; transform-origin: 100% 100%; transform: translateX(-100%) rotate(20deg); }
 .tick-label.below.lean-right { top: 5px; transform-origin: 0 0; transform: rotate(20deg); }
 .tick-label.below.lean-left { top: 5px; transform-origin: 100% 0; transform: translateX(-100%) rotate(-20deg); }
+/* Icons instead of words (the trace panel's Icons switch, TickIcon.svelte): upright, a crowded one centred on its
+   anchor at the top of its leader, the hovered one on a faint backing. */
+.trace-captions.icons .tick-label { overflow: visible; line-height: 16px; top: 22px; }
+.trace-captions.icons .tick-label.lean-right, .trace-captions.icons .tick-label.lean-left { transform: translateX(-50%); }
+.trace-captions.icons .tick-label .tick-icon { display: inline-block; vertical-align: top; }
+.trace-captions.icons .tick-label.on { text-decoration: none; background: var(--hover); border-radius: 4px; }
+.trace-icons { margin: 0; font-size: 11px; color: var(--muted); }
 .leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .leaders line { stroke: #6C7A96; stroke-width: 1; }
 

@@ -40,6 +40,8 @@ export const viewer = $state({
   focusPid: null as number | null,
   /** Caption the actions in the trace panel: the action above the plot, the player under the time axis. */
   showTickLabels: true,
+  /** Caption the trace panel's actions with small icons (TickIcon.svelte) instead of words. */
+  tickIcons: false,
   hoverPid: null as number | null,
   /** The player card beside the rosters: which view it shows. */
   cardView: "basic" as "basic" | "advanced" | "tracking" | "actions" | "playstyle",

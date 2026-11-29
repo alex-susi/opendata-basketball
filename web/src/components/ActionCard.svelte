@@ -23,9 +23,7 @@
   // The players in an action, each named by his part in it. Where the action has no annotation row to name them
   // from (a free throw, say), the player as the label gives him.
   const role = (k: string, pid: number | undefined): Line[] => (pid == null ? [] : [{ k, v: nameOf(play, pid) }]);
-  const SCREEN_ROLES: Record<string, [string, string]> = {
-    pick: ["Screener", "Ballhandler"], handoff: ["Setter", "Receiver"], off_ball_screen: ["Screener", "Cutter"],
-  };
+  const SCREEN_ROLES = new Set(["pick", "handoff", "off_ball_screen"]);
   // Rows the detail lines already carry for a foul, a turnover or a rebound (its shooter): shown with the players
   // instead, above the card's subheaders. A drive's or cut's defender stays in its Defense group.
   const PLAYER_KEYS = new Set(["Fouler", "Fouled", "Lost By", "Stolen By", "Shooter"]);
@@ -48,10 +46,8 @@
       return rest ? [{ k: "Player", v: rest }] : [];
     };
     if (!ann) return fallback();
-    if (ev.kind in SCREEN_ROLES) {
-      const sc = ann.screens.find((r) => r.f === ev.f && r.kind === ev.kind);
-      const [a, b] = SCREEN_ROLES[ev.kind];
-      return sc ? [...role(a, sc.scr), ...role(b, sc.use)] : fallback();
+    if (SCREEN_ROLES.has(ev.kind)) {   // a screen's players are in its lines, under its Type (screenLines)
+      return ann.screens.some((r) => r.f === ev.f && r.kind === ev.kind) ? [] : fallback();
     }
     if (whoFor(tick) != null) {   // the attacker is on the title line; a post-up's or isolation's defender keeps his row
       const solo = ev.kind === "post" || ev.kind === "isolation" ? ann.solos?.find((r) => r.f === ev.f && r.kind === ev.kind) : undefined;
@@ -151,8 +147,10 @@
     return { tick, who: whoFor(tick), roles, lines: rest, ...columns(rest, roles.length + 1) };
   }));
   const rises = $derived(up || cards.length > 1 || cards.some((c) => c.lines.length > 0 || c.roles.length > 0));
-  // The action alone: the label before its players ("Pick", "Made 2", "Shooting Foul"), without a shot type.
-  const title = (tick: Tick) => titleCase(tick.event.label.split(": ")[0].replace(/ \([^)]*\)$/, ""));
+  // The action alone: the label before its players ("Made 2", "Shooting Foul"), without a shot type. Picks and
+  // off-ball screens are both "Screen" (their Type row says which, owner 2026-11-28).
+  const title = (tick: Tick) => tick.event.kind === "pick" || tick.event.kind === "off_ball_screen" ? "Screen"
+    : titleCase(tick.event.label.split(": ")[0].replace(/ \([^)]*\)$/, ""));
   let w = $state(260);
 </script>
 
@@ -161,7 +159,9 @@
        style:left="{clamp(x - w / 2, 4, Math.max(4, toPage(window.innerWidth) - w - 4))}px" style:top="{y + 6}px">
     {#each cards as card, n (n)}
       <div class="tc-card">
-      <span class="trace-card-head"><b class={card.tick.event.kind}>{title(card.tick)}{#if card.tick.event.flag}<i class="event-flag">{card.tick.event.flag === "BLK" ? "Blocked" : "Steal"}</i>{/if}</b><span class="trace-card-time">{(card.tick.k / FPS).toFixed(1)} s</span>{#if card.who}<b class="trace-card-who">{card.who}</b>{/if}</span>
+      <!-- The time on a tab over the section's top-left corner, like a file folder's label. -->
+      <span class="tc-tab">{(card.tick.k / FPS).toFixed(1)} s</span>
+      <span class="trace-card-head"><b class={card.tick.event.kind}>{title(card.tick)}{#if card.tick.event.flag}<i class="event-flag">{card.tick.event.flag === "BLK" ? "Blocked" : "Steal"}</i>{/if}</b>{#if card.who}<b class="trace-card-who">{card.who}</b>{/if}</span>
       {#each card.roles as line}<span class="card-line"><span>{line.k}</span><span>{line.v}</span></span>{/each}
       {#if card.cols}
         {#each card.top as g}{@render group(g)}{/each}

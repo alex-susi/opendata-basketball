@@ -383,27 +383,39 @@ export function closeoutLines(play: Play, c: AnnCloseout): Line[] {
 const SCREEN_PARTS: Record<AnnScreen["kind"], [string, string]> = {
   pick: ["Ballhandler", "Screener"], handoff: ["Receiver", "Setter"], off_ball_screen: ["Cutter", "Screener"],
 };
-const SPOT_NAMES: Record<string, string> = { middle: "Middle", wing: "Wing", stepUp: "Step-Up" };
+/** A screen's court region, as the shot card names regions but without two or three: "Right Wing", "Left Corner",
+ * "Middle", "Key", "Restricted Area" (owner, 2026-11-28). */
+export function screenRegion(x: number, y: number): string {
+  if (Number.isNaN(x) || Number.isNaN(y)) return "–";
+  return regionName(courtRegion(x, y)).replace(/ (Two|Three)$/, "").replace(/^ATB$/, "Top");
+}
 
-/** A pick, handoff or off-ball screen, grouped. Coverage: for each attacker, his defender (his matchup as the screen
- * is set; "Receiver's Defender") and, on the next row, the coverage that defender played ("Receiver Coverage"), when
- * coverage is shown ("TBD" while `pending`, a pick ahead of playback). Location: the screen's spot (SkillCorner's locationType; picks and handoffs only). */
+/** A pick, handoff or off-ball screen. First, under the title: its type, the two attackers and its region. Coverage:
+ * for each attacker, his defender (his matchup as the screen is set; "Receiver Defender") and, on the next row, the
+ * coverage that defender played ("Receiver Coverage"), when coverage is shown ("TBD" while `pending`, a pick ahead of
+ * playback). */
 export function screenLines(play: Play, s: AnnScreen, coverage: boolean, pending = false): Line[] {
   const defOf = (off: number) => play.ann?.matchups.find((x) => x.off === off && x.f <= s.f && x.f1 >= s.f)?.def;
   // The same rows on every card of a kind (owner, 2026-11-28): a defender not found reads "–", no coverage called "None".
+  const [usePart, scrPart] = SCREEN_PARTS[s.kind];
   const cov: Line[] = [];
   if (coverage) {
-    const [usePart, scrPart] = SCREEN_PARTS[s.kind];
     for (const [part, off, c] of [[usePart, s.use, s.covUse], [scrPart, s.scr, s.covScr]] as [string, number, string | undefined][]) {
       const def = defOf(off);
-      cov.push({ k: `${part}'s Defender`, v: def != null ? nameOf(play, def) : "–" });
+      cov.push({ k: `${part} Defender`, v: def != null ? nameOf(play, def) : "–" });
       cov.push({ k: `${part} Coverage`, v: pending ? "TBD" : c && c !== "none" ? titleCase(COVERAGE[c] ?? c) : "None" });
     }
   }
-  // SkillCorner gives a spot for picks and handoffs only.
-  const where: Line[] = s.kind === "off_ball_screen" ? []
-    : [{ k: "Spot", v: s.spot && s.spot !== "unknown" ? SPOT_NAMES[s.spot] ?? titleCase(words(s.spot)) : "–" }];
-  return [...grouped("Coverage", cov), ...grouped("Location", where)];
+  // Under the title, without a subheader: a screen's type (on or off the ball), the player using it (the ball handler,
+  // cutter or receiver) above the screener or setter, and the court region of the screener's spot (the shot card's
+  // regions without two or three: "Right Wing").
+  const top: Line[] = [
+    ...(s.kind === "handoff" ? [] : [{ k: "Type", v: s.kind === "pick" ? "On-ball" : "Off-ball" }]),
+    { k: usePart, v: nameOf(play, s.use) },
+    { k: scrPart, v: nameOf(play, s.scr) },
+    { k: "Region", v: screenRegion(s.x, s.y) },
+  ];
+  return [...top, ...grouped("Coverage", cov)];
 }
 
 // ---- rebounds --------------------------------------------------------------------------------------
