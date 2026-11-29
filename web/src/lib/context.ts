@@ -192,6 +192,52 @@ export function shooterSpeed(play: Play, shot: AnnShot): number | null {
   return Number.isNaN(v) ? null : v;
 }
 
+/** The shooter's gap to the nearest defender (whoever is nearest then) at frame f, ft, from the tracking; null when he
+ * or no defender is tracked within 2 frames of it. */
+function nearestDefGap(play: Play, pid: number, f: number): number | null {
+  const i = frameIndex(play, f);
+  const p = playerOf(play, pid);
+  if (!p || Math.abs(play.frames[i] - f) > 2 || Number.isNaN(p.x[i])) return null;
+  let best = Infinity;
+  for (const q of play.players) {
+    if (q.role !== "def" || Number.isNaN(q.x[i])) continue;
+    best = Math.min(best, Math.hypot(q.x[i] - p.x[i], q.y[i] - p.y[i]));
+  }
+  return Number.isFinite(best) ? best : null;
+}
+
+/** Space Created: how much the shooter's gap to the nearest defender grew (+) or shrank (−) over the second before the
+ * release (ft), as the Player Tracking tab's Separation Change, 1 s. The nearest defender can be a different man at
+ * the two moments (a help defender rotating over counts against him). Null where either moment is untracked. */
+export function spaceCreated(play: Play, shot: AnnShot): number | null {
+  const now = nearestDefGap(play, shot.pid, shot.f), before = nearestDefGap(play, shot.pid, shot.f - 25);
+  return now == null || before == null ? null : now - before;
+}
+
+// Created From: how long before the release an action can still count as having set the shot up (3 s).
+const CREATED_WINDOW = 75;
+
+/** The action that set the shot up: the latest one the shooter was part of in the 3 s before his release, as the ball
+ * handler, cutter or receiver of a screen (or the screener of a pick or handoff, rolling or popping), the driver, the
+ * ballhandler of an isolation, post-up or closeout, or the cutter of a cut (a crash is not one). "None" when there was
+ * no such action. */
+export function createdFrom(play: Play, shot: AnnShot): string {
+  const ann = play.ann;
+  if (!ann) return "–";
+  const inWindow = (f: number) => f <= shot.f && f >= shot.f - CREATED_WINDOW;
+  const SCREEN_WORD: Record<AnnScreen["kind"], string> = { pick: "Pick", handoff: "Handoff", off_ball_screen: "Off-ball Screen" };
+  const found: { f: number; name: string }[] = [
+    ...ann.screens.filter((s) => inWindow(s.f) && (s.use === shot.pid || (s.kind !== "off_ball_screen" && s.scr === shot.pid)))
+      .map((s) => ({ f: s.f, name: SCREEN_WORD[s.kind] })),
+    ...ann.drives.filter((d) => inWindow(d.f) && d.pid === shot.pid).map((d) => ({ f: d.f, name: "Drive" })),
+    ...(ann.solos ?? []).filter((s) => inWindow(s.f) && s.pid === shot.pid).map((s) => ({ f: s.f, name: s.kind === "post" ? "Post-up" : "Isolation" })),
+    ...ann.closeouts.filter((c) => inWindow(c.f) && c.pid === shot.pid).map((c) => ({ f: c.f, name: "Closeout" })),
+    ...(ann.cuts ?? []).filter((c) => inWindow(c.f) && c.pid === shot.pid && c.crash == null).map((c) => ({ f: c.f, name: c.kind === "pop" ? "Pop" : "Cut" })),
+  ];
+  if (!found.length) return "None";
+  return found.reduce((a, b) => (b.f >= a.f ? b : a)).name;
+}
+
 /** "1st", "2nd", "3rd", "4th", ..., "11th", "21st". */
 const ordinal = (n: number): string => {
   const t = n % 100, u = n % 10;
@@ -248,11 +294,14 @@ export function shotCard(play: Play, shot: AnnShot, opts: { peak: boolean; seaso
   ];
 
   const speed = shooterSpeed(play, shot);
+  const space = spaceCreated(play, shot);
   const creation: Line[] = [
     shot.rt != null ? { k: "Release Time (s)", v: shot.rt.toFixed(1) } : { k: "Release Time (s)", ...blank },
     { k: "Speed at Release (ft/s)", v: fmtNum(speed, 1) },
+    { k: "Space Created (ft)", v: space == null ? "–" : `${space > 0.05 ? "+" : ""}${Math.abs(space) < 0.05 ? "0.0" : space.toFixed(1)}`, tone: space == null ? MUTED : undefined },
     shot.drb != null ? { k: "Dribbles", v: String(shot.drb) } : { k: "Dribbles", ...blank },
     shot.cns != null ? { k: "Creation", v: shot.cns ? "Catch and Shoot" : "Off the Dribble" } : { k: "Creation", ...blank },
+    { k: "Created From", v: createdFrom(play, shot) },
     shot.type ? { k: "Type", v: titleCase(words(shot.type)) } : { k: "Type", ...blank },
     shot.sc != null ? { k: "Shot Clock (s)", v: shot.sc.toFixed(1) } : { k: "Shot Clock (s)", ...blank },
     ...passLines(play, shot),

@@ -485,6 +485,10 @@ h1, h2, p, ul { margin: 0; padding: 0; }
    starts level with Defense (owner, 2026-11-28). A column that holds one group spreads its rows to the other's end. */
 .tc-cols { display: grid; grid-template-columns: max-content max-content; column-gap: 22px; align-items: stretch; }
 .tc-col { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
+/* The last group of each column takes up the rest of its height, its rows spread evenly, so both columns end level
+   (the shot card's Creation with Rebounding Roles; subheaders are taller than rows, so row counts alone leave a gap). */
+.tc-col > .tc-group:last-child { flex: 1; display: flex; flex-direction: column; }
+.tc-col > .tc-group:last-child > .tc-rows { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
 .tc-group, .tc-rows { display: grid; gap: 1px; }
 .tc-col.one > .tc-group { flex: 1; display: flex; flex-direction: column; }
 .tc-col.one .tc-rows { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
