@@ -207,7 +207,8 @@ if (is.na(SPACING) || is.na(MOMENTS) || SPACING < 1L || MOMENTS < 1L) stop("--sp
 if (SPACING_TEST && MOTION != "trailing") stop("--spacing and --moments are built for trailing B2: add --data=episodes_v2 --pairs --motion=trailing")
 if (SPACING_TEST && HISTORY == "none") stop("--history=none already has one moment")
 LOOKBACK <- (MOMENTS - 1L) * SPACING
-if (MOTION == "trailing" && LOOKBACK > 40L) seq_path <- file.path(data_dir, "sequences_pairs_trailing_wide.rds")
+# With --spot the long histories read the wide cache with the screen-set channels (57_screen_spot_cache.R --wide).
+if (MOTION == "trailing" && LOOKBACK > 40L) seq_path <- file.path(data_dir, if (SPOT) "sequences_pairs_trailing_wide_spot.rds" else "sequences_pairs_trailing_wide.rds")
 # Input-drop experiment (owner, 2026-11-29): --drop=<input,input> leaves those player inputs out of every history
 # moment. Position and presence stay, since mirroring and masking read them.
 DROP_FEATS <- if (is.na(arg("drop", NA_character_))) character(0) else strsplit(arg("drop"), ",")[[1]]

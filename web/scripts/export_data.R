@@ -208,13 +208,23 @@ play_actions <- function(i) {
   list(types = types, counts = counts[o], labels = paste(c(a$PLAY_TYPES, CUT_CHIPS)[types], collapse = "|"),
        actors = if (is.null(cuts) || !nrow(cuts)) list() else lapply(seq_len(nrow(cuts)), function(j) list(paste0("cut_", cuts$kind[j]), cuts$pid[j])))
 }
+# The Result filter's Shooting Foul and Non-Shooting Foul (the site only, owner 2026-11-30): "shooting" for an
+# and-one or a play that ends on a foul whose last (non-technical) foul came on a shot, "other" for a play that ends
+# on any other foul. Left out for plays that end otherwise.
+foul_kind <- function(i) {
+  if (isTRUE(plays$and1[i])) return("shooting")
+  if (!identical(shown$result[i], "Foul")) return(NULL)
+  fp <- game_ann[[as.character(plays$game_id[i])]]$foul_poss
+  fp <- if (is.null(fp)) fp else fp[poss == plays$id[i] & !fcoalesce(tech, FALSE)][order(f)]
+  if (!is.null(fp) && nrow(fp) && (isTRUE(fp$shooting[nrow(fp)]) || identical(fp$type[nrow(fp)], "shooting"))) "shooting" else "other"
+}
 # One light record per play for the list and the filters.
 light <- lapply(seq_len(nrow(plays)), function(i) {
   acted <- actors[[plays$id[i]]]
   acts <- play_actions(i)
   list(id = plays$id[i], file = plays$file[i], gameId = plays$game_id[i], game = shown$game[i], q = shown$q[i],
        clock = shown$clock[i], off = shown$off[i], def = shown$def[i], secs = shown$secs[i], result = shown$result[i], and1 = isTRUE(plays$and1[i]),
-       who = shown$who[i], typeLabels = acts$labels, types = I(acts$types), typeCounts = I(as.integer(acts$counts)),
+       foul = foul_kind(i), who = shown$who[i], typeLabels = acts$labels, types = I(acts$types), typeCounts = I(as.integer(acts$counts)),
        shotTypes = I(as.character(plays$shot_types[[i]])), offTeam = plays$off_team[i], defTeam = plays$def_team[i],
        oreb = plays$n_oreb[i], offIds = I(as.integer(plays$off_ids[[i]])), defIds = I(as.integer(plays$def_ids[[i]])),
        actors = c(if (is.null(acted)) list() else lapply(seq_len(nrow(acted)), function(j) list(acted$type[j], acted$pid[j])), acts$actors))

@@ -1,6 +1,6 @@
 ## ═════════════════════════════════════════════════════════════════════════════
 # Screen coverage, step 50: history spacing and length on trailing B2 (owner, 2026-11-28).
-#   Rscript screen_coverage/01_scripts/50_spacing_compare.R
+#   Rscript screen_coverage/01_scripts/50_spacing_compare.R [--spot]
 #
 # Pairs each run of the grid (03_train_transformer.R --spacing=k --moments=n, named sp<k>_m<n>) against live trailing
 # B2 (9 moments 5 frames apart, b2_trailing_s1-4) on the same eligible episode rows, as 48_history_compare.R does for
@@ -19,6 +19,10 @@
 # and passes the five frozen conditions against matched (40_evaluate_horizons.R, promotion_check.csv).
 #
 # Writes screen_coverage/03_outputs/experiments_spacing/windows.csv, by_time.csv and verdict.csv.
+#
+# --spot (owner, 2026-11-30): the same grid rerun on the screen-spot model (live since 2026-11-30). Live is its
+# unblended folds (b2_trailing_noturn_spot_s1-4), start noise its starts 5-8, and each run is
+# b2_trailing_noturn_spot_sp<k>_m<n>_s1-4. Same windows and rule. Writes to experiments_spacing/spot/.
 ## ═════════════════════════════════════════════════════════════════════════════
 
 source_root <- function() {
@@ -32,7 +36,9 @@ scripts <- file.path(root, "screen_coverage", "01_scripts")
 source(file.path(scripts, "R", "window_weights.R"))
 ep_dir <- file.path(root, "screen_coverage", "02_cache", "episodes_v2")
 run_dir <- file.path(root, "screen_coverage", "02_cache", "experiments", "coverage_product")
+SPOT <- "--spot" %in% commandArgs(TRUE)
 out_dir <- file.path(root, "screen_coverage", "03_outputs", "experiments_spacing")
+if (SPOT) out_dir <- file.path(out_dir, "spot")
 eval_dir <- file.path(root, "screen_coverage", "03_outputs", "evaluation")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 REPS <- 2000L
@@ -55,6 +61,9 @@ RUNS <- c(live = "b2_trailing_s1-4", live_s5_8 = "b2_trailing_s5-8", nohist = "b
           sp1_m5 = "b2_trailing_sp1_m5_s1-4", sp5_m5 = "b2_trailing_sp5_m5_s1-4", sp2_m11 = "b2_trailing_sp2_m11_s1-4",
           sp2_m21 = "b2_trailing_sp2_m21_s1-4", sp1_m41 = "b2_trailing_sp1_m41_s1-4", sp5_m13 = "b2_trailing_sp5_m13_s1-4",
           noaccelturn = "b2_trailing_noaccelturn_s1-4", noturn = "b2_trailing_noturn_s1-4")
+if (SPOT) RUNS <- c(live = "b2_trailing_noturn_spot_s1-4", live_s5_8 = "b2_trailing_noturn_spot_s5-8",
+                    setNames(sprintf("b2_trailing_noturn_spot_%s_s1-4", c("sp1_m5", "sp5_m5", "sp2_m11", "sp2_m21", "sp1_m41", "sp5_m13")),
+                             c("sp1_m5", "sp5_m5", "sp2_m11", "sp2_m21", "sp1_m41", "sp5_m13")))
 complete <- vapply(RUNS, function(r) all(file.exists(file.path(run_dir, r, sprintf("seqheads_%d.rds", GAMES)))), TRUE)
 if (any(!complete)) cat("Skipped (not complete):", paste(names(RUNS)[!complete], collapse = ", "), "\n")
 RUNS <- RUNS[complete]
@@ -152,7 +161,7 @@ bt <- rbindlist(lapply(MODELS, function(m) rbindlist(lapply(OFFS, function(o) {
 
 # The rule set before training, for each grid run (not the live restart or the no-history run).
 noise <- abs(win[model == "live_s5_8" & window == "main" & measure == "joint"]$minus_live)
-promo <- if (file.exists(file.path(eval_dir, "promotion_check.csv"))) fread(file.path(eval_dir, "promotion_check.csv")) else NULL
+promo <- if (SPOT) NULL else if (file.exists(file.path(eval_dir, "promotion_check.csv"))) fread(file.path(eval_dir, "promotion_check.csv")) else NULL
 grid <- intersect(c("sp1_m5", "sp5_m5", "sp2_m11", "sp2_m21", "sp1_m41", "sp5_m13"), MODELS)
 verdict <- rbindlist(lapply(grid, function(m) {
   mn <- win[model == m & window == "main" & measure == "joint"]
@@ -162,7 +171,7 @@ verdict <- rbindlist(lapply(grid, function(m) {
              beats_live = mn$hi < 0 && -mn$minus_live > noise, after_minus_live = af$minus_live, after_hi = af$hi,
              after_not_worse = af$minus_live <= 0, five_conditions_vs_matched = five)
 }))
-if (nrow(verdict)) verdict[, replaces_live := beats_live & after_not_worse & five_conditions_vs_matched %in% TRUE]
+if (nrow(verdict)) verdict[, replaces_live := beats_live & after_not_worse & (SPOT | five_conditions_vs_matched %in% TRUE)]
 # Trailing B2 without acceleration and turn, and without turn alone (owner, 2026-11-29), judged by their own rule set
 # before training: a run matches live if the main curve, -2 s to -1 s and after-screen windows each sit under start
 # noise.

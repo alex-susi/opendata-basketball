@@ -286,6 +286,10 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .pi-result.made { color: var(--made); font-weight: 600; }
 .pi-result.missed { color: var(--missed); }
 .pi-and1 { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 4px; font-style: normal; font-size: 10px; font-weight: 700; line-height: 15px; color: #F5B02E; border: 1px solid currentColor; vertical-align: 1px; }
+/* An and-one's make, underlined in the And-1 tag's orange (the tag itself shows with Show Details on). */
+/* Kept close to the text: the one-line row clips anything below its line box. */
+.and1-mark { text-decoration: underline 2px #F5B02E; text-underline-offset: 1px; text-decoration-skip-ink: none; }
+:root[data-theme="light"] .and1-mark { text-decoration-color: #B87400; }
 .pi-tags { grid-area: tags; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .pi-tags i { font-style: normal; font-size: 11px; padding: 0 6px; border-radius: 9px; background: #2A3550; color: #C3CDE0; }
 .pi-tags i.oreb { background: #3B2A12; color: #FFC46B; font-weight: 600; }
@@ -534,13 +538,17 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .tick-label.above.lean-left { top: 24px; transform-origin: 100% 100%; transform: translateX(-100%) rotate(20deg); }
 .tick-label.below.lean-right { top: 5px; transform-origin: 0 0; transform: rotate(20deg); }
 .tick-label.below.lean-left { top: 5px; transform-origin: 100% 0; transform: translateX(-100%) rotate(-20deg); }
-/* Icons instead of words (the trace panel's Icons switch, TickIcon.svelte): upright, a crowded one centred on its
-   anchor at the top of its leader, the hovered one on a faint backing. */
-.trace-captions.icons .tick-label { overflow: visible; line-height: 16px; top: 22px; }
-.trace-captions.icons .tick-label.lean-right, .trace-captions.icons .tick-label.lean-left { transform: translateX(-50%); }
-.trace-captions.icons .tick-label .tick-icon { display: inline-block; vertical-align: top; }
-.trace-captions.icons .tick-label.on { text-decoration: none; background: var(--hover); border-radius: 4px; }
-.trace-icons { margin: 0; font-size: 11px; color: var(--muted); }
+/* Icons instead of words (the trace panel's Icons box, TickIcon.svelte): each centred over its line, or several
+   stacked at the midpoint of their lines (earliest on top), joined to each line by a leader. The hovered one sits on
+   a faint backing. */
+.icon-stack { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 1px; transform: translateX(-50%); }
+.tick-icon-cell { display: flex; align-items: center; height: 16px; padding: 0 1px; color: var(--ink); border-radius: 4px; }
+.tick-icon-cell.made { color: var(--made); }
+.tick-icon-cell.missed, .tick-icon-cell.turnover { color: var(--missed); }
+.tick-icon-cell.on { background: var(--hover); }
+.tick-icon-cell .event-flag { margin-left: 3px; }
+/* The Icons box, level with the middle of the tab buttons beside it. */
+.trace-head > .trace-icons { align-self: center; margin: 0; font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1; }
 .leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .leaders line { stroke: #6C7A96; stroke-width: 1; }
 

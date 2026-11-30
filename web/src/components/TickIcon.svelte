@@ -1,8 +1,8 @@
 <script lang="ts" module>
-  // Small icons for the trace panel's action captions, its Icons switch on (owner, 2026-11-28). They borrow the
-  // playbook's marks where there is one: a screen is a line ending in a bar, a drive a squiggly (dribbling) arrow, a
-  // cut a straight arrow, a handoff a line crossed by two bars. Shots are a ball with a tick or a cross, a rebound a
-  // rim with the ball coming off it, a crash an arrow up into the rim. Isolations and post-ups, which have no
+  // Small icons for the trace panel's action captions, its Icons box ticked (owner, 2026-11-28). A screen is the
+  // playbook's line ending in a bar (an on-ball screen with a basketball at the handler's end), a handoff a line
+  // crossed by two bars, a drive a race car, a cut a pair of scissors (owner, 2026-11-30). Shots are a ball with a
+  // tick or a cross, a rebound a backboard and hoop, a crash an arrow up into the rim. Isolations and post-ups, which have no
   // playbook mark, are short words in a box. Every icon is drawn in the caption's colour (currentColor) on a 16 × 16
   // grid. Captions take no pointer events, so hovering near the line opens the action's card, which names it.
   export const ICON_W = 16;
@@ -34,16 +34,23 @@
     {:else if icon === "missed"}
       <circle cx="8" cy="8" r="6.2" /><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" />
     {:else if icon === "pick"}
-      <!-- On the ball: the screen's bar with the ball (a dot) at the handler's end. -->
-      <path d="M8 14.5V5M3.5 5h9" /><circle cx="8" cy="14" r="1.6" fill="currentColor" stroke="none" />
+      <!-- On the ball: the playbook's screen (a line ending in a bar) with a basketball at the handler's end. -->
+      <path d="M7.6 8H13.6M13.6 3.5v9" />
+      <g stroke="#141822" stroke-width="0.7">
+        <circle cx="4.2" cy="8" r="3.6" fill="#E8772E" />
+        <path d="M0.6 8h7.2M4.2 4.4v7.2M1.7 5.4c1.3 1.4 1.3 3.8 0 5.2M6.7 5.4c-1.3 1.4-1.3 3.8 0 5.2" />
+      </g>
     {:else if icon === "off_ball_screen"}
-      <path d="M8 14.5V5M3.5 5h9" />
+      <path d="M4 8h9.6M13.6 3.5v9" />
     {:else if icon === "handoff"}
       <path d="M2 8h12M6 4.5v7M10 4.5v7" />
     {:else if icon === "drive"}
-      <path d="M2 12.5c1.2-1.5 2.2 0.6 3.4-0.9s1-2.9 2.3-3.3 2-1.1 2.9-2.4" /><path d="M8.3 4.3l3.2-1.2-0.5 3.4" />
+      <!-- A race car, side on, heading right. -->
+      <path d="M2.2 10.6V8.8l4-0.5 1.2-1.6h1.8l0.8 1.6 5.4 1.3v1z" /><path d="M2.4 8.6V5.2M0.8 5.2h3.4" />
+      <circle cx="4" cy="11.4" r="2.4" fill="currentColor" stroke="none" /><circle cx="12.2" cy="11.4" r="2.4" fill="currentColor" stroke="none" />
     {:else if icon === "cut"}
-      <path d="M2.5 13.5L12.5 3.5M7 3.5h5.5V9" />
+      <!-- Scissors. -->
+      <circle cx="3.6" cy="4.4" r="2.2" /><circle cx="3.6" cy="11.6" r="2.2" /><path d="M5.5 5.6L14.5 11.6M5.5 10.4L14.5 4.4" />
     {:else if icon === "crash"}
       <ellipse cx="8" cy="3.6" rx="4.5" ry="1.6" /><path d="M8 15V7.5M5.2 10.2L8 7.4l2.8 2.8" />
     {:else if icon === "pop"}
@@ -51,7 +58,9 @@
     {:else if icon === "closeout"}
       <path d="M1.5 8h9.5M8 5l3 3-3 3M13.8 3.5v9" />
     {:else if icon === "rebound"}
-      <ellipse cx="8" cy="4" rx="5" ry="1.7" /><path d="M5 5.6l1 3.4M11 5.6l-1 3.4" /><circle cx="12" cy="12.2" r="2.3" />
+      <!-- A backboard with the rim and net. -->
+      <rect x="1.5" y="1" width="13" height="8" rx="0.6" /><rect x="5.6" y="4.2" width="4.8" height="3.4" stroke-width="1.1" />
+      <ellipse cx="8" cy="10.2" rx="3.2" ry="1" /><path d="M5.2 10.6l1.2 4M10.8 10.6l-1.2 4M8 11.2v3.4" stroke-width="1" />
     {:else if icon === "foul"}
       <!-- A whistle. -->
       <circle cx="6" cy="10" r="4" /><path d="M8.5 6.8L14.5 5v3.4L9.8 9" /><circle cx="6" cy="10" r="1" fill="currentColor" stroke="none" />

@@ -185,6 +185,44 @@ export function layoutTimeline(play: Play, seq: number[], width: number, measure
   return { ticks: groups.flat(), cuts, marks: eventMarks(play, seq) };
 }
 
+/** Icon captions (the trace panel's Icons box) that sit together: stacked one above the other, centred between
+ * their lines, each line joined to the stack by a short leader. */
+export interface IconStack {
+  /** Centre of the stack along the plot, px. */
+  x: number;
+  /** In time order, earliest on top. */
+  ticks: Tick[];
+}
+
+/** Events this many frames apart or closer always share a stack (an and-one's make and its whistle). */
+export const STACK_FRAMES = 10;
+
+/** Groups icon captions into stacks (owner, 2026-11-30): events a few frames apart (STACK_FRAMES), and any icons
+ * that would overlap on the rail (`size` px wide), share one stack at the midpoint of their lines. Stacks that come
+ * to overlap after moving to their midpoints are merged too. */
+export function stackIcons(ticks: Tick[], width: number, size: number): IconStack[] {
+  const sorted = [...ticks].sort((a, b) => a.k - b.k || a.event.f - b.event.f);
+  const xOf = (g: Tick[]) => clamp(((g[0].frac + g[g.length - 1].frac) / 2) * width, size / 2, Math.max(size / 2, width - size / 2));
+  let groups: Tick[][] = [];
+  for (const tick of sorted) {
+    const last = groups[groups.length - 1];
+    const prev = last?.[last.length - 1];
+    if (prev && (tick.event.f - prev.event.f <= STACK_FRAMES || (tick.frac - prev.frac) * width < size)) last.push(tick);
+    else groups.push([tick]);
+  }
+  for (let merged = true; merged;) {
+    merged = false;
+    for (let i = 0; i + 1 < groups.length; i++) {
+      if (xOf(groups[i + 1]) - xOf(groups[i]) < size + 2) {
+        groups.splice(i, 2, groups[i].concat(groups[i + 1]));
+        merged = true;
+        break;
+      }
+    }
+  }
+  return groups.map((g) => ({ x: xOf(g), ticks: g }));
+}
+
 /** Each event that falls inside the sequence, with its sequence position (the timeline's ticks). */
 export function eventsInSeq(play: Play, seq: number[]): { k: number; event: PlayEvent }[] {
   if (!seq.length) return [];

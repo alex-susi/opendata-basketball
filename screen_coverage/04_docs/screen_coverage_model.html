@@ -685,7 +685,7 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
             </ul></td></tr>
             <tr><td class="lead">Personnel, partly<br>covered now</td><td><ul>
               <li>Since 2026-11-19 the switch part takes whether each screen player is a guard, a wing or a big</li>
-              <li>With a guard guarding the screener, 32% of screens switch. The model says about 29% there and catches 46% of those switches (17% before the position groups)</li>
+              <li>With a guard guarding the screener, 28% of screens switch. The model averages 27% there and catches 43% of those switches, against 17% with a big</li>
               <li>Screens set by a guard (handler on over 60% of his season picks, 109 screens) switch 26% of the time. The model catches 45% of them (17% before the position groups)</li>
               <li>The possession's history is still unseen · after an earlier switch in the possession 28% of screens switch</li>
             </ul></td></tr>
@@ -835,11 +835,11 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
       <li><b>Vendor labels and positions.</b> The coverages come from SkillCorner, and a coaching staff might label some screens differently</li>
       <li><b>The screen is known.</b> The model is told which four players are in the screen. A live system would also need to detect the screen coming</li>
       <li><b>When a coverage becomes readable.</b> In-game tendencies count a coverage 1 s after its pick frame. That is my judgment call</li>
-      <li><b>Where the forecast ends.</b> Trained to +1.5 s, so the prediction now holds after the screen (log loss 0.66 at +0.4 s and 0.62 at +1 s). It is meant for one screen until the handler passes, the next screen comes or the ball is dead</li>
-      <li><b>Probabilities calibrated from about −0.5 s on.</b> Checked in <span class="file">15_calibration.R</span>
+      <li><b>Where the forecast ends.</b> Trained to +1.5 s, so the prediction now holds after the screen (log loss 0.60 at +0.4 s and 0.51 at +1 s). It is meant for one screen until the handler passes, the next screen comes or the ball is dead</li>
+      <li><b>Probabilities calibrated from about −0.6 s on.</b> Checked in <span class="file">15_calibration.R</span>
         <ul>
-          <li>Earlier, the leading coverage is stated too high (9 points at −2 s, 7 at −1 s)</li>
-          <li>After the pick frame, about 5 points too low</li>
+          <li>Earlier, the leading coverage is stated too high (7 points at −2 s, 5 at −1 s)</li>
+          <li>From −0.6 s on, within about 4 points</li>
           <li>A confident switch prediction, P(Switch) ≥ 60%, before the pick frame comes true about 57% of the time</li>
         </ul>
       </li>

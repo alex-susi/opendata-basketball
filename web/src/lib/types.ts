@@ -36,6 +36,8 @@ export interface PlayRow {
   who: string;
   /** The possession's last shot was made while fouled: shown as the make (result) with an And-1 tag. */
   and1?: boolean;
+  /** An and-one, or a play ending on a foul: whether that foul came on a shot ("shooting") or not ("other"). */
+  foul?: "shooting" | "other" | null;
   typeLabels: string;
   types: string[];
   /** How many times each action in types happens in the possession (same order; missing in older exports). */

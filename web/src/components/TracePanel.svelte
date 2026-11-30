@@ -23,7 +23,7 @@
   import TrackingTable, { TRACK_GROUPS } from "./TrackingTable.svelte";
   import { clamp } from "../lib/geometry";
   import { COLORS } from "../lib/court";
-  import { blend, caption, cursorAt, FPS, layoutTimeline, type Tick, type Timeline } from "../lib/sequence";
+  import { blend, caption, cursorAt, FPS, layoutTimeline, stackIcons, type Tick, type Timeline } from "../lib/sequence";
   import { metricInfo, METRICS, partnerChanges, playerValue, traceSamples, type Metric, type PartnerChange, type TraceKind,
            type TraceSample } from "../lib/trace";
   import type { Play, PlayerTrack } from "../lib/types";
@@ -87,9 +87,15 @@
   const X = (t: number) => M.left + (t / tEnd) * plotW;
 
   const empty: Timeline = { ticks: [], cuts: [], marks: [] };
-  // With the Icons switch on, every caption is one icon wide.
+  // With the Icons box ticked, every caption is one icon wide.
   const timeline = $derived(play && seq.length && plotW > 10 ? layoutTimeline(play, seq, plotW, viewer.tickIcons ? () => ICON_W - 4 : measure) : empty);
-  const top = $derived(viewer.showTickLabels ? BAND + 2 : 12);
+  // Icons: events at almost the same moment, or whose icons would overlap, stack one above the other at the midpoint
+  // of their lines (lib/sequence.ts, stackIcons), each line joined to the stack by a leader FAN px tall. The band grows
+  // for a tall stack, taking the room from the plot.
+  const ROW = 17, FAN = 8;
+  const stacks = $derived(viewer.tickIcons ? stackIcons(timeline.ticks, plotW, ICON_W + 2) : []);
+  const band = $derived(Math.max(BAND, ...stacks.map((s) => s.ticks.length * ROW + (s.ticks.length > 1 ? FAN : 0) + 4)));
+  const top = $derived(viewer.showTickLabels ? band + 2 : 12);
   const H = CHART_H;
   const bottom = $derived(H - AXIS);
   const PLOT_H = $derived(bottom - top);
@@ -218,10 +224,8 @@
     </div>
     {#if viewer.trace !== "players"}
       <!-- Captions as words or as small icons (TickIcon.svelte; each icon names its action on hover). -->
-      <label class="switch trace-icons" title="Show the actions as icons. Hover the line for the action's card">
-        <input type="checkbox" role="switch" bind:checked={viewer.tickIcons} />
-        <span class="switch-track"></span>
-        <span>Icons</span>
+      <label class="toggle trace-icons" title="Show the actions as icons. Hover the line for the action's card">
+        <input type="checkbox" bind:checked={viewer.tickIcons} />Icons
       </label>
     {/if}
     <!-- Each tab's own controls straight after the tabs, so they never move; the value at the right end. -->
@@ -328,9 +332,28 @@
           <span><b style:color={kitText(from)}>{name(from)}</b> → <b style:color={kitText(to)}>{name(to)}</b></span>
         </div>
       {/if}
-      {#if viewer.showTickLabels}
+      {#if viewer.showTickLabels && viewer.tickIcons}
+        <!-- Icons over their lines; a stack joined to each of its lines by a leader. -->
+        <div class="trace-captions icons" style:left="{M.left}px" style:top="{top - 2 - band}px" style:width="{plotW}px"
+             style:height="{band}px" aria-hidden="true">
+          <svg class="leaders">
+            {#each stacks as s}
+              {#if s.ticks.length > 1}
+                {#each s.ticks as tick}<line x1={tick.frac * plotW} y1={band} x2={s.x} y2={band - FAN} />{/each}
+              {/if}
+            {/each}
+          </svg>
+          {#each stacks as s}
+            <div class="icon-stack" style:left="{s.x}px" style:bottom="{s.ticks.length > 1 ? FAN : 1}px">
+              {#each s.ticks as tick}
+                <span class="tick-icon-cell {tick.event.kind}" class:on={cardTicks.includes(tick)}><TickIcon event={tick.event} caption={caption(tick.event)} />{#if tick.event.flag}<i class="event-flag">{tick.event.flag}</i>{/if}</span>
+              {/each}
+            </div>
+          {/each}
+        </div>
+      {:else if viewer.showTickLabels}
         <!-- The action over its line, above the plot. -->
-        <div class="trace-captions" class:icons={viewer.tickIcons} style:left="{M.left}px" style:top="{top - 2 - BAND}px" style:width="{plotW}px"
+        <div class="trace-captions" style:left="{M.left}px" style:top="{top - 2 - BAND}px" style:width="{plotW}px"
              style:height="{BAND}px" aria-hidden="true">
           <svg class="leaders">
             {#each tilted as tick}
@@ -339,7 +362,7 @@
           </svg>
           {#each timeline.ticks as tick}
             <span class="tick-label above lean-{tick.lean} {tick.event.kind}" class:on={cardTicks.includes(tick)}
-                  style:left="{tick.at}px" style:width={boxWidth(tick)}>{#if viewer.tickIcons}<TickIcon event={tick.event} caption={caption(tick.event)} />{:else}{caption(tick.event)}{/if}{#if tick.event.flag}<i class="event-flag">{tick.event.flag}</i>{/if}</span>
+                  style:left="{tick.at}px" style:width={boxWidth(tick)}>{caption(tick.event)}{#if tick.event.flag}<i class="event-flag">{tick.event.flag}</i>{/if}</span>
           {/each}
         </div>
       {/if}

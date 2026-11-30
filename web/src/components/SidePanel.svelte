@@ -29,7 +29,7 @@
     { key: "tracking", label: "Tracking Readouts", title: "Each attacker's gap to his nearest defender, the followed player's speed and the ball's path" },
     { key: "possession", label: "Possession Context", title: "How the possession started, plus chances, touches, passes and dribbles so far" },
     { key: "glass", label: "Rebounding Roles", title: "While the shot is in the air: who crashes, gets back, stays as the safety or holds, and who boxes out (? = mostly off camera)" },
-    { key: "coverage", label: "Screen Coverage Prediction", title: "On each ball screen: the model's live prediction of each defender's coverage beside what he is doing, then its prediction against the recorded coverage (TBD until the screen is set)" },
+    { key: "coverage", label: "Screen Coverage", title: "On each ball screen: the model's live prediction of each defender's coverage beside what he is doing, then its prediction against the recorded coverage (TBD until the screen is set)" },
     { key: "attention", label: "Model Attention", title: "On each ball screen: how much the coverage model weighs each player (purple %). Weight, not cause" },
     { key: "lanes", label: "Roll Lanes", title: "On each ball screen: the screener's straight lane to the rim (gold), each help defender's gap to it and how fast he is closing. Experimental" },
     { key: "quality", label: "Data Quality", title: "Off-camera players drawn faint, each player's tracking error and the chance's quality index" },

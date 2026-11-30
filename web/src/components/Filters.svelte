@@ -6,7 +6,7 @@
   // their own any more).
   // One filter per row while the left column is narrow; a filter and the drop-down that qualifies it share a row
   // once the column is dragged wide enough (.filters is a size container, see app.css).
-  import { emptyFilters, OREB_ACTION, type FilterState } from "../lib/filters";
+  import { emptyFilters, NON_SHOOTING_FOUL, OREB_ACTION, SHOOTING_FOUL, type FilterState } from "../lib/filters";
   import { gameParts, teamAbbr } from "../lib/teams";
   import type { Meta, Option } from "../lib/types";
   import MultiSelect from "./MultiSelect.svelte";
@@ -20,6 +20,9 @@
   const actions = $derived([...meta.types.map((o) => ({ ...o, label: ACTION_NAMES[o.value] ?? o.label })),
                             { value: OREB_ACTION, label: "Offensive Rebound" }]
     .sort((a, b) => a.label.localeCompare(b.label)));
+  // Results: "Foul" split into a foul on a shot and a foul not on a shot (lib/filters.ts), in its place.
+  const results = $derived(meta.result.flatMap((o) => (o.value === "Foul"
+    ? [{ value: SHOOTING_FOUL, label: SHOOTING_FOUL }, { value: NON_SHOOTING_FOUL, label: NON_SHOOTING_FOUL }] : [o])));
   // A player's label is "Name (Team)": split it, and find the team's id for its colours.
   const teamIds = $derived(new Map(meta.team.map((t) => [t.label, t.value])));
   function playerParts(o: Option): { name: string; team: string; colors?: [string, string] } {
@@ -77,7 +80,7 @@
     </div>
     <div class="pair even">
       <MultiSelect label="Quarter" options={meta.period} placeholder="All" bind:value={filters.period} />
-      <MultiSelect label="Result" options={meta.result} placeholder="Any result" bind:value={filters.result} />
+      <MultiSelect label="Result" options={results} placeholder="Any result" bind:value={filters.result} />
     </div>
     <MultiSelect label="Shot type" options={meta.shotType} placeholder="Any shot type" bind:value={filters.shotType} />
   </div>

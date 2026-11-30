@@ -1,6 +1,6 @@
 ## ═════════════════════════════════════════════════════════════════════════════
 # Screen coverage, step 57: screen-set inputs measured from where the screen was set (owner, 2026-11-30).
-#   Rscript screen_coverage/01_scripts/57_screen_spot_cache.R
+#   Rscript screen_coverage/01_scripts/57_screen_spot_cache.R [--wide]
 #
 # The owner treats SkillCorner's pick frame as the ground truth for when the screen happened. From that frame on, the
 # screen spot is the screener's position at it, and the screener-relative inputs gain versions measured from the spot,
@@ -10,6 +10,8 @@
 # to_p_vy) are mirrored with the rest, and to_p_* channels are masked by to_p_ok.
 #
 # Writes screen_coverage/02_cache/episodes_v2/sequences_pairs_trailing_spot.rds (03_train_transformer.R --spot).
+# --wide (2026-11-30, spacing grid on the screen-spot model) reads the wide trailing cache (49_wide_history_cache.R,
+# frames from -4.4 s) and writes sequences_pairs_trailing_wide_spot.rds, for histories longer than 1.6 s.
 ## ═════════════════════════════════════════════════════════════════════════════
 
 source_root <- function() {
@@ -33,7 +35,10 @@ ep_dir <- file.path(root, "screen_coverage", "02_cache", "episodes_v2")
 ## 01 - BUILD ------------------------------------------------------------------
 ## ═════════════════════════════════════════════════════════════════════════════
 
-SQ <- readRDS(file.path(ep_dir, "sequences_pairs_trailing.rds"))
+WIDE <- "--wide" %in% commandArgs(TRUE)
+in_name <- if (WIDE) "sequences_pairs_trailing_wide.rds" else "sequences_pairs_trailing.rds"
+out_name <- if (WIDE) "sequences_pairs_trailing_wide_spot.rds" else "sequences_pairs_trailing_spot.rds"
+SQ <- readRDS(file.path(ep_dir, in_name))
 stopifnot(identical(SQ$motion, "trailing"))
 sp <- spot_channels(SQ$base, SQ$base_offs, SQ$vlag)
 base <- sp$base
@@ -64,7 +69,7 @@ SQ2$flip <- c(SQ$flip, SPOT_FLIP)
 SQ2$masked <- c(SQ$masked, SPOT_MASKED)
 SQ2$spot_version <- SPOT_VERSION
 SQ2$spot <- cbind(data.table(screen = SQ$screen_ids), sp$spot)
-saveRDS(SQ2, file.path(ep_dir, "sequences_pairs_trailing_spot.rds"))
+saveRDS(SQ2, file.path(ep_dir, out_name))
 
 # Tavares on pick-184439-4-161 (screener's defender, row 4).
 k <- match("pick-184439-4-161", SQ$screen_ids)
@@ -73,4 +78,4 @@ bb <- match(offs, SQ$base_offs)
 fb <- function(f) round(base[k, bb, 4, f], 2)
 print(data.table(t = offs / 25, screen_set = fb("screen_set"), lvl = fb("lvl"), lvl_s = fb("lvl_s"), lvl_max = fb("lvl_max"),
                  lvl_h = fb("lvl_h"), lvl_hold = fb("lvl_hold"), to_p_d = fb("to_p_d"), to_s_d = fb("to_s_d")))
-cat("Wrote sequences_pairs_trailing_spot.rds ·", length(SQ2$feats), "channels\n")
+cat("Wrote", out_name, "·", length(SQ2$feats), "channels\n")

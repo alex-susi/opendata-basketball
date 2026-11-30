@@ -21,6 +21,14 @@ export interface FilterState {
  * matches plays where a player collected at least one (combined with the other actions by Any / All like them). */
 export const OREB_ACTION = "oreb";
 
+/** The Result filter's two foul choices, in place of the export's "Foul" (owner, 2026-11-30): a foul on a shot (an
+ * and-one included) and a foul not on a shot. */
+export const SHOOTING_FOUL = "Shooting Foul", NON_SHOOTING_FOUL = "Non-Shooting Foul";
+const resultIs = (p: PlayRow, r: string): boolean =>
+  r === SHOOTING_FOUL ? p.foul === "shooting"
+  : r === NON_SHOOTING_FOUL ? p.result === "Foul" && p.foul !== "shooting" && !p.and1
+  : p.result === r;
+
 export function emptyFilters(): FilterState {
   return { game: [], period: [], result: [], shotType: [], types: [], typesMode: "any", team: [], teamSide: "any",
            player: "", playerRole: "any", oreb: "any" };
@@ -34,7 +42,7 @@ export function filterPlays(plays: PlayRow[], f: FilterState): PlayRow[] {
   return plays.filter((p) => {
     if (games.length && !games.includes(p.gameId)) return false;
     if (periods.length && !periods.includes(p.q)) return false;
-    if (f.result.length && !f.result.includes(p.result)) return false;
+    if (f.result.length && !f.result.some((r) => resultIs(p, r))) return false;
     if (f.shotType.length && !p.shotTypes.some((s) => f.shotType.includes(s))) return false;
     if (f.oreb === "with" && !(p.oreb > 0)) return false;
     if (f.oreb === "without" && p.oreb > 0) return false;

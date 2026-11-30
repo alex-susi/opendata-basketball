@@ -16,8 +16,8 @@ import type { AnnCut, Play, PlayEvent } from "./types";
 export const cutTitle = (c: AnnCut): string => (c.crash != null ? "Crash" : "Cut");
 /** The timeline caption: "Cut" for every cut, "Pop" for a pick-and-pop, "Crash" for a crash. */
 export const cutShort = (c: AnnCut): string => (c.crash != null ? "Crash" : c.kind === "pop" ? "Pop" : "Cut");
-/** The tag on the court. */
-const CUT_TAG: Record<AnnCut["kind"], string> = { basket: "Cut · basket", in: "Cut · in", out: "Cut · out", pop: "Pop" };
+/** The tag on the court: just "Cut" (owner, 2026-11-30), the kind and direction being on the card. */
+const CUT_TAG: Record<AnnCut["kind"], string> = { basket: "Cut", in: "Cut", out: "Cut", pop: "Pop" };
 export const cutTag = (c: AnnCut): string => (c.crash != null ? "Crash" : CUT_TAG[c.kind]);
 
 // Frames around a shot's flight in which a cut counts as a crash: from just before the release (crashers often leave

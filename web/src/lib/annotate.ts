@@ -305,6 +305,21 @@ function letter(k: Ctx, x: number, y: number, text: string, fill: string, ink: s
   ctx.fillText(text, cx, cy + 0.5);
 }
 
+/** Which way a screen's mark points (unit vector, feet): the way the screener was moving as he got to his spot
+ * (owner, 2026-11-30), over the second before the screen, or two if he barely moved. A screener standing still
+ * faces the player using the screen, as the mark did before. */
+function screenHeading(k: Ctx, s: { f: number; x: number; y: number; scr: number; use: number }): [number, number] {
+  for (const back of [25, 50]) {
+    const path = pathOf(k, s.scr, s.f - back, s.f);
+    if (path.length < 2) continue;
+    const [x0, y0] = path[0], [x1, y1] = path[path.length - 1], len = Math.hypot(x1 - x0, y1 - y0);
+    if (len >= 1.5) return [(x1 - x0) / len, (y1 - y0) / len];
+  }
+  const user = posAt(k, s.use, s.f);
+  const len = user ? Math.hypot(user[0] - s.x, user[1] - s.y) : 0;
+  return user && len > 0.1 ? [(user[0] - s.x) / len, (user[1] - s.y) / len] : [1, 0];
+}
+
 // ---- under the players ---------------------------------------------------------------------------
 
 function drawEventsUnder(k: Ctx): void {
@@ -371,18 +386,13 @@ function drawEventsUnder(k: Ctx): void {
     const a = life(frame, s.f - HOLD.screenBefore, s.f, HOLD.screenAfter);
     if (!a) continue;
     ctx.globalAlpha = a;
-    const user = posAt(k, s.use, s.f);
-    let ux = 1, uy = 0;
-    if (user) {
-      const len = Math.hypot(user[0] - s.x, user[1] - s.y);
-      if (len > 0.1) { ux = (user[0] - s.x) / len; uy = (user[1] - s.y) / len; }
-    }
-    // A "T": the stem from the screener's spot to a wall facing the player using the screen.
-    const wx = s.x + 1.1 * ux, wy = s.y + 1.1 * uy, half = 1.5;
+    const [ux, uy] = screenHeading(k, s);
+    // The playbook's screen: the stem runs along the screener's path into his spot, ending in a bar across it.
+    const wx = s.x + 1.1 * ux, wy = s.y + 1.1 * uy, half = 1.5, tail = 3.2;
     ctx.lineCap = "round";
     for (const [w, color] of [[6.5, "rgba(11,14,20,.5)"], [4, off.mark]] as const) {
       ctx.beginPath();
-      ctx.moveTo(X(k, s.x), Y(k, s.y)); ctx.lineTo(X(k, wx), Y(k, wy));
+      ctx.moveTo(X(k, s.x - tail * ux), Y(k, s.y - tail * uy)); ctx.lineTo(X(k, wx), Y(k, wy));
       ctx.moveTo(X(k, wx - half * uy), Y(k, wy + half * ux)); ctx.lineTo(X(k, wx + half * uy), Y(k, wy - half * ux));
       ctx.lineWidth = w;
       ctx.strokeStyle = color;
@@ -579,9 +589,9 @@ function drawEventsOver(k: Ctx, glassOn: boolean): void {
     const a = life(frame, d.f, d.f1, HOLD.drive);
     if (!a) continue;
     ctx.globalAlpha = a;
-    const text = ["Drive", d.dir, d.blowby ? "blow-by" : null].filter(Boolean).join(" · ");
+    // Just "Drive" (owner, 2026-11-30): direction and blow-by are on the action card.
     const [ex, ey] = routeNow(k, d.pid, d.f, d.f1, [d.x1, d.y1]);
-    tag(ctx, X(k, ex), Y(k, ey) - r - 10, text, COLORS.ink, 10);
+    tag(ctx, X(k, ex), Y(k, ey) - r - 10, "Drive", COLORS.ink, 10);
   }
   for (const c of ann.cuts ?? []) {
     const a = life(frame, c.f, c.f1, HOLD.cut);

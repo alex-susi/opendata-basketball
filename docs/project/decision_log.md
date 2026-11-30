@@ -3154,3 +3154,26 @@ The owner asked for both tabs to follow the updated alex-writing-style rules (ho
 - **Model page** (`screen_coverage/04_docs/screen_coverage_model.html`, byte copy in `web/public/docs/`, artifact v15) · new hook and statement, 3 questions rewritten, openers for Results, Probability Scores, Top-Coverage Accuracy and Each Defender, log loss defined plainly, first-person "I made it live". The live chip now says 2026-11-30 (it still said 2026-11-29). No number changed
 - **Checked in the browser** · both tabs render with no console errors, no question marks left in visible text
 - **Card renamed (owner's request, same day)** · the play viewer's Screen Coverage Read card is now Screen Coverage Prediction (card title, Display toggle and its tooltip, "the five coverages the model predicts" in the no-forecast message, code comments in `web/src`, `web/tests`, `06_export_live.R` and `44_export_cues.R`). The model page (artifact v16) and the reads page's current-status lines (artifact v55) use the new name. Dated log entries keep the old name. In the browser the title fits beside the countdown on the 384 px card
+
+## 2026-11-30 — Spacing grid rerun on the screen-spot model (training)
+
+The owner asked to rerun the six-setting history grid on the live model, since its inputs changed after the first grid.
+
+- **Runs** · the same six settings with live's flags (`--drop=turn --spot`), plus live retrained with starts 5–8 for start noise on the new inputs. 70 folds, queued 2026-11-30 about 17:00
+- **Code** · `57_screen_spot_cache.R --wide` writes the wide screen-spot cache for the 2.4 s history. `03_train_transformer.R` reads it when `--spot` needs more than 1.6 s. `50_spacing_compare.R --spot` scores the grid against live's unblended folds
+- **Rule** · written in `coverage_experiments.md` before results, same as the first grid
+
+## 2026-11-30 — Play viewer display changes (owner's request)
+
+- **Result filter** · Foul is split into Shooting Foul and Non-Shooting Foul. A play counts as Shooting Foul when it is an and-one or its last non-technical foul came on a shot (`shooting` or foulType `shooting`), otherwise Non-Shooting Foul. Over the ten games that is 145 shooting (116 foul endings plus 29 and-ones) and 77 non-shooting
+- **Data** · `export_data.R` now writes `foul` on each `plays.json` row from the event files' fouls (`annotations.R`, `foul_poss`). The current `plays.json` got the same field added in place, so the export stamp and parity reference stay valid. The next full export writes it itself
+- **Trace icons** · the Icons toggle is a checkbox. Screens point like the playbook mark (on-ball with an orange basketball), drives are a race car, cuts are scissors, rebounds a backboard and hoop. Icons within 10 frames of each other, or that would overlap, stack at the midpoint of their lines with a leader to each line
+- **Court** · a screen's mark runs along the screener's path over the second before the screen (two if he barely moved, facing the user if he stood still). Drive and cut tags read just Drive and Cut
+- **Labels** · the Display toggle is now Screen Coverage. The And-1 tag shows only with Show Details on, and the make is underlined in orange either way
+
+## 2026-11-30 — README brought up to the live screen-spot model, plus a writing-style pass (owner signed off)
+
+- **README** · results, findings, inputs, validation, limitations and run commands now describe the live model (release `live_2026-11-30_spot`). Every number traces to an output dated 2026-11-30 (`weighted_scores/`, `evaluation/defender_accuracy.csv`, `confusion/per_call.csv`, `calibration/top_call_by_time.csv`, `evaluation/scores_by_frame.csv`, `call_diagnostics/by_roles.csv`, the EDA tab's switch table). Title is now "Predicting Pick-and-Roll Coverage Before the Screen", with a hook then "This project tests whether…", no questions, model output called a prediction, and a closing next-step line
+- **Run commands** · follow the script headers (01, 02, 28, 29, 39, 41, 46, 57, training with the live flags, 42, 58, then 04, 14, 15, 22, 25, 27). Not yet run from a clean checkout, and `58_promote_spot.R` expects the previous live folds to exist
+- **Length** · prose (no code, badges or images) went from about 970 to about 1,310 words, then the owner approved a trim to about 966 words, under the 1,000-word limit (target 900–950)
+- **Model page** (site copy and artifact v17) · three numbers still from the 2026-11-29 model fixed · calibration (7 points high at −2 s, 5 at −1 s, within about 4 points from −0.6 s), log loss after the screen (0.60 at +0.4 s, 0.51 at +1 s), and the guard-on-the-screener switch bullet (28% switch, model averages 27%, catches 43% against 17% with a big)

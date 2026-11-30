@@ -224,8 +224,16 @@ game_annotations <- function(game_id) {
     out
   })
 
+  # Each foul's possession, for the Result filter's Shooting Foul and Non-Shooting Foul (export_data.R, section 03).
+  # Not drawn, so play_annotations() leaves it out of the play headers.
+  foul_poss <- ann_table(ev$fouls, function(fo) {
+    data.table(poss = ann_chr(fo, "possessionId"), f = ann_int(fo, "frame"), shooting = ann_lgl(fo, "shooting"),
+               type = ann_chr(fo, "foulType"), tech = ann_lgl(fo, "isTechnical"))
+  })
+
   list(shots = shots, passes = passes, dribbles = dribbles, drives = drives, screens = screens, closeouts = closeouts,
-       solos = solos, cuts = cuts, glass = glass, fouls = fouls, rebounds = rebounds, turnovers = turnovers, matchups = matchups, chances = chances)
+       solos = solos, cuts = cuts, glass = glass, fouls = fouls, rebounds = rebounds, turnovers = turnovers, matchups = matchups, chances = chances,
+       foul_poss = foul_poss)
 }
 
 

@@ -830,3 +830,23 @@ Written before training.
 - `58_promote_spot.R` keeps the outgoing blended folds in `02_cache/v2_blend_2026-11-29/tf/` (`SEQ_BLEND_DIR`), checks that choosing the mirror rule's side reproduces the run's saved forecasts, copies the networks into `02_cache/tf/`, writes forecasts blended over both orientations, reruns 06, 44 and 45, and freezes release `live_2026-11-30_spot` (65 files, the rerun from the release copies matches exactly)
 - On the 1,463 graded screens · main curve 1.075 against 1.098 for the model it replaced, 0.023 better (0.013 to 0.033), 9 of 10 games. Every frame weighted evenly 0.036 better, all 10. Before the screen 1.251, after 0.601. 0.118 better than the logistic baseline. Top coverage right at −0.4 s 56.1%, at the pick frame 69.4%. Switch AUC 0.79
 - Example Play (blended) · under + drop 80% at the screen and 72% at +1.0 s, with no jump at +0.64 s
+
+## History spacing and length on the screen-spot model
+
+The owner asked on 2026-11-30 to rerun the spacing grid on the live screen-spot model, since its inputs changed after the first grid (no turn, screen-set inputs from the spot, level hold frozen at the pick frame). Set up and started 2026-11-30 about 17:00.
+
+- **Same six settings as the first grid** · `sp2_m21`, `sp1_m41`, `sp5_m5`, `sp2_m11`, `sp1_m5`, `sp5_m13`, each run `b2_trailing_noturn_spot_sp<k>_m<n>_s1-4` with live's flags (`--drop=turn --spot`) plus `--spacing=<k> --moments=<n>`
+- **Start-noise control** · live retrained with starts 5–8 (`b2_trailing_noturn_spot_s5-8`), since the 0.006 noise came from the older model
+- **Reference** · live's unblended folds (`b2_trailing_noturn_spot_s1-4`), so the orientation blend enters neither side. A setting put forward would be blended before going live
+- **Long history** · `57_screen_spot_cache.R --wide` (new option) adds the screen-set channels to the wide cache and writes `sequences_pairs_trailing_wide_spot.rds`. `03_train_transformer.R` reads it for histories over 1.6 s when `--spot` is on. It equals the live spot cache on every shared frame for every input but level hold, and level hold from −2 s on. As in the first grid, only the 2.4 s run reads the corrected hold before −2 s
+- **Smoke runs** (3 epochs, fold 114243) · `sp5_m13` 67 s, `sp1_m41` 194 s, each read the intended cache
+- **Training** · 70 folds in one queue (`scratchpad` queue script), started only while 12 GB is free and at most 12 at once, 2 minutes apart, heaviest settings first
+- **Scoring** · `50_spacing_compare.R --spot` (new option), same windows and intervals as the first grid. Outputs in `screen_coverage/03_outputs/experiments_spacing/spot/`
+
+### How it will be judged
+
+Written before training, the same rule as the first grid.
+
+- A setting replaces live only if it beats live on the main curve by more than the new start noise with an interval below 0, and is not worse on the after window (+0.52 s to +1.5 s)
+- The five conditions against matched are not rechecked, since live already clears them by a wide margin
+- A setting put forward would also need the past-only test and the orientation blend
