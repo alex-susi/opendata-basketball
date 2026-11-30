@@ -29,3 +29,9 @@ lvlmem,guard,level hold resets,2214,0.0173,0.0574,0.0099,5
 lvlmem,big,other frames,120156,0.0153,0.0485,0.0068,183
 lvlmem,big,screener crosses the middle,798,0.0829,0.2172,0.3108,126
 lvlmem,big,level hold resets,2214,0.0168,0.0511,0.005,3
+spot,guard,other frames,120156,0.0132,0.0465,0.0106,520
+spot,guard,screener crosses the middle,798,0.0586,0.1991,0.1855,67
+spot,guard,level hold resets,2214,0.025,0.0857,0.0384,44
+spot,big,other frames,120156,0.0162,0.0526,0.0133,630
+spot,big,screener crosses the middle,798,0.0777,0.2177,0.2907,111
+spot,big,level hold resets,2214,0.0222,0.0704,0.0221,16

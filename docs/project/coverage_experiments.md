@@ -774,3 +774,59 @@ Blend minus live, joint log loss, interval from resampling whole games.
 
 - The owner put the 1 ft blend live on 2026-11-29 (late night). `56_promote_blend.R` keeps the outgoing folds in `02_cache/v2_noturn_2026-11-29/tf/` (`SEQ_NOTURN_DIR`), checks that picking the mirror rule's side reproduces every saved forecast (episode, validation, heads, attention), writes the blended forecasts into `02_cache/tf/`, reruns 06, 44 and 45, and freezes release `live_2026-11-29_blend` (64 files, the rerun from the release copies matches exactly). The networks are the same files
 - On the 1,463 graded screens · main curve 1.098, 0.0009 better (0.0004 to 0.0015), 9 of 10 games. Before the screen 1.274 (was 1.275), after 0.661 (was 0.662). 0.095 better than the logistic baseline. Top coverage right at −0.4 s 55.6%, at the pick frame 68.8%
+
+## Screen-set inputs measured from where the screen was set
+
+The owner chose this on 2026-11-30, taking SkillCorner's pick frame as the ground truth for when the screen happened. Aimed at the level-hold jump (Tavares at +1.00 s on pick-184439-4-161, where Shermadini's roll pulled Tavares's level against him into the ±0.5 ft band) and at reads after the screen that follow where the rolling screener went.
+
+- **One run against live (trailing B2 without turn), all changes together** · `57_screen_spot_cache.R` adds 15 channels to every player's history and freezes level hold at its pick-frame value. `03_train_transformer.R ... --drop=turn --spot`, run `b2_trailing_noturn_spot_s1-4`
+  - screen_set · 1 from the pick frame on
+  - Level, level speed and position measured from the screen spot (the screener at the pick frame) after the screen, from the screener before it. The two agree at the pick frame
+  - Highest and lowest level since the pick frame, so a show big who retreats with the drive keeps the height he reached at the screen
+  - Depth against the handler, every frame
+  - The screen defenders' pair channels to the spot (gap, distance, relative velocity, closing speed)
+- **What the model now knows** · still never told when the screen will come. From the pick frame on, it is told the screen has come, at SkillCorner's frame
+- **Compared unblended against live's unblended folds** (`b2_trailing_noturn_s1-4`), so the orientation blend does not enter either side. A run that passes would be blended the same way before going live
+
+### How it will be judged
+
+Written before training.
+
+- **It can replace live** if its main curve, −2 s to −1 s and after-screen windows are each no worse than live by more than start noise (0.006), and its mean read change on live's level-hold reset frames is at most half of live's for both defenders
+- **Also reported** · every window, by time, the two plays frame by frame, and read changes on other frames
+
+### Results
+
+10 folds × starts 1–4, 2026-11-30, about 30 minutes. Run minus live (both unblended), joint log loss, interval from resampling whole games.
+
+| Window | Run | Live | Run minus live | Games worse |
+|---|---|---|---|---|
+| Main curve | 1.073 | 1.097 | **−0.023** (−0.034 to −0.013) | 1 of 10 |
+| −1 s to the marker | 1.133 | 1.146 | −0.014 (−0.026 to −0.001) | 2 |
+| −0.3 to +0.54 s | 0.764 | 0.789 | −0.026 (−0.035 to −0.015) | 0 |
+| −2 s to −1 s | 1.366 | 1.401 | **−0.036** (−0.051 to −0.021) | 1 |
+| After the screen | 0.547 | 0.647 | **−0.101** (−0.117 to −0.081) | 0 |
+
+- **By defender (main curve)** · ball handler's defender −0.016, screener's defender −0.010
+- **By time** · better at every time checked, −0.028 at −2 s, −0.012 at −0.4 s, −0.020 at the pick frame, −0.053 at +0.4 s, −0.14 at +1.2 s, −0.19 at +1.52 s
+- **Before the screen only one input is new** · depth against the handler. Every other new channel equals its screener-relative twin there and screen_set is 0, so the early gain comes from depth against the handler
+- **Level-hold reset frames** · mean read change 4.0 / 3.8 → 2.5 / 2.2 points (guard / big), down 37% and 41%. Jumps over 15 points there 55 / 81 → 44 / 16
+- **A new jump at the pick frame** · on that one frame the read moves a median 10 points (guard) and 11 points (big), against 1 point for live. 428 guard and 479 big jumps over 15 points out of 1,490 screens. Every other stretch has fewer or similar large jumps than live (after +0.52 s · 70 / 41 against 68 / 113)
+- **Top-coverage changes per screen after +0.52 s** · guard 0.30 → 0.23, big 0.34 → 0.28
+- **The two plays** · Tavares's show read no longer jumps at +1.00 s (37% → 39%, live 15% → 62%), and his show read climbs steadily to 45% by +1.2 s. The Example Play's guard stays under through +1.0 s (76%, recorded under + drop) instead of flipping to over. The unblended mirror jump at +0.64 s is still there (over 7% → 32%), which the orientation blend removes
+- **Verdict by the rule set before training** · the scores pass easily, but hold-reset frames fall 37–41%, short of the half the rule asked for. So by the rule it cannot replace live. The owner decides
+
+### Reading the results
+
+- **The largest gain of any change so far.** Main curve −0.023 against start noise of 0.006, better in 9 of 10 games, and −0.10 after the screen
+- **Reads after the screen now hold the coverage instead of following the roll.** Highest level since the screen and the spot reference keep the show/drop decision made at the screen, and the guard's under no longer flips once the play moves
+- **The model leans on knowing the screen has happened.** The read sharpens in one frame at SkillCorner's pick frame, and that move is toward the recorded coverage on average (−0.020 at the pick frame). It is a reaction to the marker, not to anything new on the floor at that frame
+- **If it goes live** · it would be blended over both orientations like live, the past-only test (42) would need the new channels rebuilt from raw tracking, and the model page would need to say the model is told when the screen has happened
+
+### Promotion
+
+- The owner put it live on 2026-11-30 despite the steadiness miss
+- **Past-only test** · the screen-set channels moved into `R/screen_spot.R` (`spot_channels()`), shared by `57_screen_spot_cache.R` (reproduces the trained cache bit for bit) and `42_test_past_only_episodes.R`, which now rebuilds them from raw tracking. 199 of 199 rows pass, including the rows before the pick frame where the scrambled future holds the pick frame itself
+- `58_promote_spot.R` keeps the outgoing blended folds in `02_cache/v2_blend_2026-11-29/tf/` (`SEQ_BLEND_DIR`), checks that choosing the mirror rule's side reproduces the run's saved forecasts, copies the networks into `02_cache/tf/`, writes forecasts blended over both orientations, reruns 06, 44 and 45, and freezes release `live_2026-11-30_spot` (65 files, the rerun from the release copies matches exactly)
+- On the 1,463 graded screens · main curve 1.075 against 1.098 for the model it replaced, 0.023 better (0.013 to 0.033), 9 of 10 games. Every frame weighted evenly 0.036 better, all 10. Before the screen 1.251, after 0.601. 0.118 better than the logistic baseline. Top coverage right at −0.4 s 56.1%, at the pick frame 69.4%. Switch AUC 0.79
+- Example Play (blended) · under + drop 80% at the screen and 72% at +1.0 s, with no jump at +0.64 s

@@ -3123,3 +3123,23 @@ The owner said put it live and update the site's Screen Coverage Model tab.
 - **On the 1,463 graded screens** · main curve 1.098, 0.0009 better (0.0004 to 0.0015), 9 of 10 games. Before 1.274, after 0.661. Baseline gap 0.095 (0.071 to 0.117). Accuracy at −0.4 s 55.6%, at the pick frame 68.8%. Switch AUC 0.78
 - **Reruns** · 04, 14, 15, 22, 23, 25, 26, 27 and the site's coverage EDA tab. Model page (and site copy, artifact v13) and reads page (artifact v52) updated, Example Play and matrices re-embedded. In the browser the Model tab shows the new numbers and the site data names the new release. The Example Play's guard now moves from under to over across 0.4 s
 - **Not changed** · the level-hold jump (Tavares at +1.00 s on pick-184439-4-161) stays. The personnel bullet on the model page still comes from `31_personnel_compare.R`
+
+## 2026-11-30 — Screen-set inputs from the screen spot · much better, misses the steadiness rule, owner to decide
+
+The owner chose one run with all the changes, treating SkillCorner's pick frame as when the screen was set.
+
+- **Change** · `57_screen_spot_cache.R` (new) adds 15 channels to the trailing cache (`sequences_pairs_trailing_spot.rds`) · screen_set, level, level speed and position from the screen spot after the screen (from the screener before it), highest and lowest level since the screen, depth against the handler, the screen defenders' pair channels to the spot. Level hold frozen at its pick-frame value. `03_train_transformer.R --spot` (new), run `b2_trailing_noturn_spot_s1-4`, scored by `53_mirror_hold_compare.R`. Rule written before training
+- **Result** · main curve −0.023 (−0.034 to −0.013), 9 of 10 games better. −2 to −1 s −0.036, after the screen −0.101. Hold-reset read change down 37% (guard) and 41% (big). New one-frame move at the pick frame, median 10–11 points
+- **Verdict** · scores pass, steadiness falls short of the pre-set halving, so by the rule it does not replace live. Live unchanged
+- **Plays** · Tavares's +1.00 s jump gone, his show read climbs to 45% by +1.2 s. The Example Play's guard stays under (recorded under + drop)
+
+## 2026-11-30 — Screen-spot model made live (owner's choice)
+
+The owner said set up promotion after the screen-spot run beat live on every window but missed the pre-set steadiness rule.
+
+- **Shared builder** · `R/screen_spot.R` (`spot_channels()`, `SPOT_VERSION`), now used by `57_screen_spot_cache.R` (cache identical to the trained one) and `42_test_past_only_episodes.R` (rebuilds the 15 channels from raw tracking). Past-only test 199 of 199
+- **`58_promote_spot.R`** (new) · outgoing blended no-turn folds kept in `02_cache/v2_blend_2026-11-29/tf/` (`SEQ_BLEND_DIR`), screen-spot networks copied into `02_cache/tf/`, every forecast blended over both orientations (1 ft), site exports rerun, release `live_2026-11-30_spot` frozen (65 files, rerun matches exactly)
+- **`R/predictions.R`** · `LIVE_RELEASE` is `live_2026-11-30_spot`, `SEQ_MODEL` adds the screen-spot inputs, new `SEQ_BLEND_DIR`. `14_weighted_scores.R` compares against it. `04_evaluate.R` label updated. `25_example_play.R` reads the live cache named in the live folds and shows the 8 new player inputs
+- **On the 1,463 graded screens** · main curve 1.075 (was 1.098), 0.023 better (0.013 to 0.033), 9 of 10 games. Before 1.251, after 0.601. Baseline gap 0.118 (0.098 to 0.136). Accuracy at −0.4 s 56.1%, at the pick frame 69.4%. Switch AUC 0.79. Switch recall at the pick frame fell to 34% (was 41%), under + drop at the pick frame rose to 71% (was 62%)
+- **Pages** · model page (and site tab, artifact v14) · new feature group, Example Play rows, measure counts (44 per player), parameter count 46,243, results, accuracy chart, per-coverage table, pipeline steps. Reads page artifact v54. In the browser the Model tab shows the new numbers and inputs and the site data names the new release
+- **Known trade-off** · the read moves a median 10 points on SkillCorner's pick frame as the model learns the screen is set

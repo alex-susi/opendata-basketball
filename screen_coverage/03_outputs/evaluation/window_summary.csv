@@ -1,5 +1,5 @@
 model,window,logloss,logloss_at_minus_0.4s
-"live transformer, trailing speeds and pair distances, no turn, on the episode rows (since 2026-11-29)",at and after the screen (0 to +1.0 s),0.6609,1.107
+"live transformer, trailing speeds, pair distances and screen-spot inputs, on the episode rows (since 2026-11-30)",at and after the screen (0 to +1.0 s),0.6014,1.0963
 "live transformer, v1 (until 2026-11-12)",at and after the screen (0 to +1.0 s),0.7614,1.1264
 "logistic baseline, v2",at and after the screen (0 to +1.0 s),0.9003,1.2187
 "logistic baseline, v1",at and after the screen (0 to +1.0 s),0.9033,1.224
@@ -8,7 +8,7 @@ model,window,logloss,logloss_at_minus_0.4s
 "baseline: defense so far, v2",at and after the screen (0 to +1.0 s),1.4482,1.4484
 baseline: league mix,at and after the screen (0 to +1.0 s),1.4598,1.4598
 baseline: even split,at and after the screen (0 to +1.0 s),1.6094,1.6094
-"live transformer, trailing speeds and pair distances, no turn, on the episode rows (since 2026-11-29)",before the screen (-2.0 to -0.04 s),1.2742,1.107
+"live transformer, trailing speeds, pair distances and screen-spot inputs, on the episode rows (since 2026-11-30)",before the screen (-2.0 to -0.04 s),1.2508,1.0963
 "live transformer, v1 (until 2026-11-12)",before the screen (-2.0 to -0.04 s),1.2761,1.1264
 "logistic baseline, v2",before the screen (-2.0 to -0.04 s),1.336,1.2187
 "logistic baseline, v1",before the screen (-2.0 to -0.04 s),1.3412,1.224

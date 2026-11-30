@@ -74,9 +74,10 @@ pos <- lapply(seq_along(S$base_offs), function(o) {
 # All 16 movement inputs of the four screen players at each predicted frame, before standardising. The model mirrors
 # the y-type columns so the screener is on the y >= 0 side at the prediction frame (R/past_only.R, seq_history), so
 # they are mirrored here the same way.
-# The inputs come from the live model's trailing cache. Its positions match sequences.rds, so the court drawing and
-# the mirroring are unchanged.
-TR <- readRDS(file.path(root, "screen_coverage", "02_cache", "episodes_v2", "sequences_pairs_trailing.rds"))
+# The inputs come from the live model's own history cache (the trailing cache, with the screen-set channels since
+# 2026-11-30). Its positions match sequences.rds, so the court drawing and the mirroring are unchanged.
+live_fold <- readRDS(file.path(root, "screen_coverage", "02_cache", "tf", "seqheads_188630.rds"))
+TR <- readRDS(file.path(root, "screen_coverage", "02_cache", "episodes_v2", live_fold$episodes$data$cache))
 kt <- match(SCREEN, TR$screen_ids)
 stopifnot(!is.na(kt), identical(TR$motion_version, TRAIL_VERSION), identical(TR$roster[kt, ], S$roster[k, ]),
           all(S$feats %in% TR$feats), all(X$off %in% TR$base_offs))
@@ -87,12 +88,14 @@ stopifnot(max(abs(BT[att, 1:4, c("x", "y")] - B[at, 1:4, c("x", "y")]), na.rm = 
 flip <- ifelse(B[at, 2, "y"] < 0, -1, 1)
 four <- function(f) {
   m <- BT[att, 1:4, f]
-  if (f %in% S$flip) m <- m * flip
-  round(m, if (f %in% c("turn", "present")) 0 else if (f == "lvl_hold") 2 else 1)
+  if (f %in% TR$flip) m <- m * flip
+  round(m, if (f %in% c("turn", "present", "screen_set")) 0 else if (f == "lvl_hold") 2 else 1)
 }
-# Only the movement inputs the live networks read (turn left out since 2026-11-29, 52_promote_noturn.R).
-live_feats <- readRDS(file.path(root, "screen_coverage", "02_cache", "tf", "seqheads_188630.rds"))$norm$feats
-shown <- S$feats[S$feats %in% live_feats]
+# Only the movement inputs the live networks read (turn left out since 2026-11-29, 52_promote_noturn.R), plus the
+# screen-set player inputs when the live networks read them (58_promote_spot.R). Pair channels are not shown.
+live_feats <- live_fold$norm$feats
+SPOT_PLAYER <- c("screen_set", "lvl_s", "lvl_v_s", "rel_sx", "rel_sy", "lvl_max", "lvl_min", "lvl_h")
+shown <- c(S$feats[S$feats %in% live_feats], SPOT_PLAYER[SPOT_PLAYER %in% live_feats])
 inputs <- setNames(lapply(shown, four), shown)
 ctx <- S$ctx[rows, ]
 screen <- list(tta = round(X$tta_now, 1), d_hs = round(X$d_hs, 1), closeness = round(X$closeness, 2),

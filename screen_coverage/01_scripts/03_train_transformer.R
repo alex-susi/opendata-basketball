@@ -87,6 +87,10 @@
 #
 # --level-memory (owner, 2026-11-29, with --data=episodes_v2 --pairs --motion=trailing): level hold replaced by the
 # fold's level memory from 54_level_memory.R. Rows, architecture and every other input are unchanged.
+#
+# --spot (owner, 2026-11-30, with --data=episodes_v2 --pairs --motion=trailing): the 15 screen-set channels of
+# 57_screen_spot_cache.R added to every player's history, level hold frozen at the pick frame. SkillCorner's pick frame
+# is taken as when the screen was set. Rows, architecture and every other input are unchanged.
 ## ═════════════════════════════════════════════════════════════════════════════
 
 source_root <- function() {
@@ -177,6 +181,12 @@ MOTION <- arg("motion", "step")
 if (!MOTION %in% SEQ_MOTION) stop("Unknown --motion: ", MOTION)
 if (MOTION != "step" && !PAIRS) stop("--motion=trailing is built for B2: add --data=episodes_v2 --pairs")
 if (MOTION == "trailing") seq_path <- file.path(data_dir, "sequences_pairs_trailing.rds")
+# Screen-spot experiment (owner, 2026-11-30): --spot reads the trailing cache with the screen-set channels of
+# 57_screen_spot_cache.R (screen_set, the spot-relative level, position and pair channels, highest and lowest level since
+# the screen, depth against the handler, level hold frozen at the pick frame).
+SPOT <- "--spot" %in% commandArgs(TRUE)
+if (SPOT && MOTION != "trailing") stop("--spot is built for trailing B2: add --data=episodes_v2 --pairs --motion=trailing")
+if (SPOT) seq_path <- file.path(data_dir, "sequences_pairs_trailing_spot.rds")
 # No-history experiment (owner, 2026-11-28): --history=none keeps only what is known at the prediction frame. One
 # history step (the "now" step, built exactly as the live model builds it), and the two memory summaries dropped:
 # level hold (seconds on one side of the screener) and contact memory (closest handler-screener distance over the
@@ -583,7 +593,7 @@ if (!is.na(DATA)) saved$data <- list(name = DATA, episode_rules = L$episode_rule
                                        motion = MOTION, motion_version = SQ$motion_version, history = HISTORY,
                                        dropped_feats = c(if (HISTORY == "none") NOHIST_FEATS, DROP_FEATS),
                                        dropped_ctx = if (HISTORY == "none") NOHIST_CTX else character(0),
-                                       spacing = SPACING, moments = K_STEPS, lookback = (K_STEPS - 1L) * SPACING, mirror = MIRROR, level_memory = level_memory,
+                                       spacing = SPACING, moments = K_STEPS, lookback = (K_STEPS - 1L) * SPACING, mirror = MIRROR, level_memory = level_memory, spot_version = SQ$spot_version,
                                        cache = basename(seq_path), feats = SQ$feats, ctx_cols = colnames(ctx_all))
 if (PAIRS) {
   saved$norm$feats <- SQ$feats

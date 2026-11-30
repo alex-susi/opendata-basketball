@@ -1,0 +1,729 @@
+{
+  "release_id": "live_2026-11-30_spot",
+  "frozen": "2026-11-30 14:04 EST",
+  "description": "Live screen-coverage transformer since 2026-11-30: trailing B2 without turn plus the screen-set channels of R/screen_spot.R (SkillCorner's pick frame taken as when the screen was set; level, position and pair channels from the screen spot after it; highest and lowest level since it; depth against the handler; level hold frozen at it), blended over both court orientations within 1 ft of the middle",
+  "promoted_by": "owner, 2026-11-30, after it beat live on every window but fell short of the pre-set steadiness rule",
+  "promotion_script": "screen_coverage/01_scripts/58_promote_spot.R",
+  "blend": {
+    "tau_ft": 1,
+    "weight": "0.5 + y / (2 tau) on the as-turned read, held in [0, 1]",
+    "y": "the screener's own y at the prediction frame",
+    "chosen_by": "55_orientation_blend.R",
+    "unblended_folds": "C:/Users/alexs/Desktop/Data Science Projects/opendata-basketball/screen_coverage/02_cache/experiments/coverage_product/b2_trailing_noturn_spot_s1-4"
+  },
+  "spot": "screen spot v1 (2026-11-30): pick frame = screen set, spot = screener at it, lvl_s rel_s lvl_v_s lvl_max lvl_min lvl_h to_p_*, lvl_hold frozen",
+  "past_only_test": "screen_coverage/03_outputs/past_only_test/past_only_test_episodes_b2_trailing_noturn_spot_s1-4.csv",
+  "training_invocation": "Rscript screen_coverage/01_scripts/03_train_transformer.R --fold=<game> --data=episodes_v2 --personnel --positions=hard --pos-into=switch --memory=no --seeds=1,2,3,4 --pairs --motion=trailing --drop=turn --spot --out-dir=<dir>",
+  "previous_release": "live_2026-11-29_blend",
+  "commit": "c832bb340d49e46beab167d112ea56b233a278ce",
+  "uncommitted": [" M docs/project/coverage_experiments.md", " M docs/project/decision_log.md", " M screen_coverage/01_scripts/03_train_transformer.R", " M screen_coverage/01_scripts/14_weighted_scores.R", " M screen_coverage/01_scripts/25_example_play.R", " M screen_coverage/01_scripts/42_test_past_only_episodes.R", " M screen_coverage/01_scripts/53_mirror_hold_compare.R", " M screen_coverage/01_scripts/R/predictions.R", " M screen_coverage/03_outputs/experiments_mirror/by_time.csv", " M screen_coverage/03_outputs/experiments_mirror/jumps.csv", " M screen_coverage/03_outputs/experiments_mirror/plays.csv", " M screen_coverage/03_outputs/experiments_mirror/top_changes.csv", " M screen_coverage/03_outputs/experiments_mirror/verdict.csv", " M screen_coverage/03_outputs/experiments_mirror/windows.csv", " M screen_coverage/04_docs/screen_coverage_model.html", " M screen_coverage/04_docs/screen_coverage_reads.html", " M web/public/data/coverage_attention.json", " M web/public/data/coverage_cues.json", " M web/public/data/coverage_frames.json", " M web/public/data/coverage_scout.json", "?? screen_coverage/01_scripts/57_screen_spot_cache.R", "?? screen_coverage/01_scripts/58_promote_spot.R", "?? screen_coverage/01_scripts/R/screen_spot.R", "?? screen_coverage/03_outputs/past_only_test/past_only_test_episodes_b2_trailing_noturn_spot_s1-4.csv", "?? screen_coverage/03_outputs/releases/live_2026-11-30_spot/"],
+  "r_version": "R version 4.4.2 (2024-10-31 ucrt)",
+  "packages": {
+    "torch": "0.17.0",
+    "data.table": "1.18.4",
+    "jsonlite": "2.0.0",
+    "nnet": "7.3.20",
+    "digest": "0.6.39"
+  },
+  "rules": {
+    "past_only": "past-only v2 (2026-11-12): backward fill <= 2 frames; so far = calls readable 1 s after tag, even-split prior",
+    "episodes": "episodes v2 (2026-11-24): domain -2 s to +1.5 s, stop = handler pass, next screen/hand-off, dead ball (0.2 s), chance end, history 7 of 9 at 0.2 s",
+    "pairs": "pairs v1 (2026-11-27): to_h / to_s on rows 3-4, x y d vx vy close ok, 0.2 s step",
+    "motion": "trailing motion v1 (2026-11-28): raw positions, velocity over 2 frames, accel and turn vs 4 frames back, caps 35 ft/s and 40 ft/s2",
+    "spot": "screen spot v1 (2026-11-30): pick frame = screen set, spot = screener at it, lvl_s rel_s lvl_v_s lvl_max lvl_min lvl_h to_p_*, lvl_hold frozen"
+  },
+  "labels": ["over + show", "over + drop", "under + drop", "under + show", "switch"],
+  "history": {
+    "steps": 9,
+    "step_frames": 5,
+    "velocity_frames": 2,
+    "accel_frames": 4,
+    "stored_offsets_frames": [-90, 50]
+  },
+  "features": ["x", "y", "rel_x", "rel_y", "rel_h_x", "rel_h_y", "hoop_dist", "lvl", "vx", "vy", "speed", "accel", "lvl_v", "lvl_hold", "present", "to_h_x", "to_h_y", "to_h_d", "to_h_vx", "to_h_vy", "to_h_close", "to_h_ok", "to_s_x", "to_s_y", "to_s_d", "to_s_vx", "to_s_vy", "to_s_close", "to_s_ok", "screen_set", "lvl_s", "lvl_v_s", "rel_sx", "rel_sy", "lvl_max", "lvl_min", "lvl_h", "to_p_x", "to_p_y", "to_p_d", "to_p_vx", "to_p_vy", "to_p_close", "to_p_ok"],
+  "dropped_features": "turn",
+  "mirrored_features": ["y", "rel_y", "rel_h_y", "vy", "to_h_y", "to_h_vy", "to_s_y", "to_s_vy", "rel_sy", "to_p_y", "to_p_vy"],
+  "masked_features": {
+    "to_h_x": "to_h_ok",
+    "to_h_y": "to_h_ok",
+    "to_h_d": "to_h_ok",
+    "to_h_vx": "to_h_ok",
+    "to_h_vy": "to_h_ok",
+    "to_h_close": "to_h_ok",
+    "to_s_x": "to_s_ok",
+    "to_s_y": "to_s_ok",
+    "to_s_d": "to_s_ok",
+    "to_s_vx": "to_s_ok",
+    "to_s_vy": "to_s_ok",
+    "to_s_close": "to_s_ok",
+    "to_p_x": "to_p_ok",
+    "to_p_y": "to_p_ok",
+    "to_p_d": "to_p_ok",
+    "to_p_vx": "to_p_ok",
+    "to_p_vy": "to_p_ok",
+    "to_p_close": "to_p_ok"
+  },
+  "context": ["tta_now", "lsf_1", "lsf_2", "lsf_3", "lsf_4", "lsf_5", "closeness", "hs_min", "since_hs_min"],
+  "switch_part_inputs": ["h_p_guard", "h_p_wing", "h_p_big", "s_p_guard", "s_p_wing", "s_p_big", "bd_p_guard", "bd_p_wing", "bd_p_big", "sd_p_guard", "sd_p_wing", "sd_p_big"],
+  "stopping": {
+    "curve": "main",
+    "seeds": [1, 2, 3, 4],
+    "settings": {
+      "MAX_EPOCHS": 150,
+      "PATIENCE": 15,
+      "BATCH": 128,
+      "LR": 0.0005,
+      "WD": 0.05,
+      "FRAMES_PER_EPOCH": 3,
+      "EVERY": 3,
+      "K_STEPS": 9
+    }
+  },
+  "window_curves": {
+    "main": {
+      "t": [-1.8, -0.9, 0.24, 0.5],
+      "w": [0, 1, 1, 0]
+    },
+    "narrow": {
+      "t": [-0.4, 0.24],
+      "w": [1, 1]
+    },
+    "flat": {
+      "t": [-2, 1],
+      "w": [1, 1]
+    }
+  },
+  "cohort": {
+    "episode_screens": 1496,
+    "episode_rows": 127032,
+    "site_screens": 1463,
+    "site_rows": 111188,
+    "games": [114086, 114099, 114169, 114234, 114243, 178442, 179612, 184439, 188630, 191313]
+  },
+  "folds": [
+    {
+      "test_game": 114086,
+      "val_game": 114099,
+      "train_games": "114169 114234 114243 178442 179612 184439 188630 191313",
+      "site_rows": 10412,
+      "episode_rows": 11721,
+      "episode_screens": 140,
+      "seeds": "1 2 3 4",
+      "best_epochs": "46 37 55 51",
+      "val_main_logloss": "1.034291 1.051258 1.027665 1.047575",
+      "train_seconds": 1900
+    },
+    {
+      "test_game": 114099,
+      "val_game": 114169,
+      "train_games": "114086 114234 114243 178442 179612 184439 188630 191313",
+      "site_rows": 10336,
+      "episode_rows": 11700,
+      "episode_screens": 139,
+      "seeds": "1 2 3 4",
+      "best_epochs": "36 43 33 49",
+      "val_main_logloss": "1.105262 1.112132 1.100972 1.108587",
+      "train_seconds": 1788
+    },
+    {
+      "test_game": 114169,
+      "val_game": 114234,
+      "train_games": "114086 114099 114243 178442 179612 184439 188630 191313",
+      "site_rows": 12616,
+      "episode_rows": 14492,
+      "episode_screens": 169,
+      "seeds": "1 2 3 4",
+      "best_epochs": "37 36 53 35",
+      "val_main_logloss": "1.01961 1.021386 1.018852 1.011517",
+      "train_seconds": 1756
+    },
+    {
+      "test_game": 114234,
+      "val_game": 114243,
+      "train_games": "114086 114099 114169 178442 179612 184439 188630 191313",
+      "site_rows": 10564,
+      "episode_rows": 12135,
+      "episode_screens": 142,
+      "seeds": "1 2 3 4",
+      "best_epochs": "34 12 24 22",
+      "val_main_logloss": "0.9902 1.007627 1.002586 0.996949",
+      "train_seconds": 1339
+    },
+    {
+      "test_game": 114243,
+      "val_game": 178442,
+      "train_games": "114086 114099 114169 114234 179612 184439 188630 191313",
+      "site_rows": 9804,
+      "episode_rows": 10963,
+      "episode_screens": 132,
+      "seeds": "1 2 3 4",
+      "best_epochs": "31 44 47 17",
+      "val_main_logloss": "1.063453 1.085526 1.080169 1.103253",
+      "train_seconds": 1682
+    },
+    {
+      "test_game": 178442,
+      "val_game": 179612,
+      "train_games": "114086 114099 114169 114234 114243 184439 188630 191313",
+      "site_rows": 12084,
+      "episode_rows": 13889,
+      "episode_screens": 163,
+      "seeds": "1 2 3 4",
+      "best_epochs": "23 23 31 23",
+      "val_main_logloss": "1.042484 1.046237 1.050894 1.046497",
+      "train_seconds": 1384
+    },
+    {
+      "test_game": 179612,
+      "val_game": 184439,
+      "train_games": "114086 114099 114169 114234 114243 178442 188630 191313",
+      "site_rows": 11324,
+      "episode_rows": 12874,
+      "episode_screens": 152,
+      "seeds": "1 2 3 4",
+      "best_epochs": "42 35 27 26",
+      "val_main_logloss": "1.036048 1.050789 1.060373 1.038638",
+      "train_seconds": 1595
+    },
+    {
+      "test_game": 184439,
+      "val_game": 188630,
+      "train_games": "114086 114099 114169 114234 114243 178442 179612 191313",
+      "site_rows": 13072,
+      "episode_rows": 14985,
+      "episode_screens": 175,
+      "seeds": "1 2 3 4",
+      "best_epochs": "32 23 46 27",
+      "val_main_logloss": "1.203449 1.218542 1.202145 1.213619",
+      "train_seconds": 1583
+    },
+    {
+      "test_game": 188630,
+      "val_game": 191313,
+      "train_games": "114086 114099 114169 114234 114243 178442 179612 184439",
+      "site_rows": 10412,
+      "episode_rows": 11983,
+      "episode_screens": 139,
+      "seeds": "1 2 3 4",
+      "best_epochs": "23 23 31 32",
+      "val_main_logloss": "1.061566 1.051809 1.045163 1.055024",
+      "train_seconds": 1490
+    },
+    {
+      "test_game": 191313,
+      "val_game": 114086,
+      "train_games": "114099 114169 114234 114243 178442 179612 184439 188630",
+      "site_rows": 10564,
+      "episode_rows": 12290,
+      "episode_screens": 145,
+      "seeds": "1 2 3 4",
+      "best_epochs": "46 50 49 61",
+      "val_main_logloss": "1.05381 1.043923 1.038897 1.050466",
+      "train_seconds": 1978
+    }
+  ],
+  "repro_probabilities": [
+    {
+      "test_game": 114086,
+      "rows": 11721,
+      "site_rows": 10412,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0,
+      "site_rows_max_diff": 0,
+      "row_sums_ok": true,
+      "unblended_check_max": 4.4703483581543e-08,
+      "rows_near_middle": 1043
+    },
+    {
+      "test_game": 114099,
+      "rows": 11700,
+      "site_rows": 10336,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0,
+      "site_rows_max_diff": 0,
+      "row_sums_ok": true,
+      "unblended_check_max": 7.82310962677002e-08,
+      "rows_near_middle": 1011
+    },
+    {
+      "test_game": 114169,
+      "rows": 14492,
+      "site_rows": 12616,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0,
+      "site_rows_max_diff": 0,
+      "row_sums_ok": true,
+      "unblended_check_max": 1.19209289550781e-07,
+      "rows_near_middle": 1131
+    },
+    {
+      "test_game": 114234,
+      "rows": 12135,
+      "site_rows": 10564,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0,
+      "site_rows_max_diff": 0,
+      "row_sums_ok": true,
+      "unblended_check_max": 6.70552253723145e-08,
+      "rows_near_middle": 1161
+    },
+    {
+      "test_game": 114243,
+      "rows": 10963,
+      "site_rows": 9804,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0,
+      "site_rows_max_diff": 0,
+      "row_sums_ok": true,
+      "unblended_check_max": 7.07805156707764e-08,
+      "rows_near_middle": 1158
+    },
+    {
+      "test_game": 178442,
+      "rows": 13889,
+      "site_rows": 12084,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0,
+      "site_rows_max_diff": 0,
+      "row_sums_ok": true,
+      "unblended_check_max": 5.96046447753906e-08,
+      "rows_near_middle": 1368
+    },
+    {
+      "test_game": 179612,
+      "rows": 12874,
+      "site_rows": 11324,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0,
+      "site_rows_max_diff": 0,
+      "row_sums_ok": true,
+      "unblended_check_max": 6.70552253723145e-08,
+      "rows_near_middle": 802
+    },
+    {
+      "test_game": 184439,
+      "rows": 14985,
+      "site_rows": 13072,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0,
+      "site_rows_max_diff": 0,
+      "row_sums_ok": true,
+      "unblended_check_max": 4.4703483581543e-08,
+      "rows_near_middle": 1237
+    },
+    {
+      "test_game": 188630,
+      "rows": 11983,
+      "site_rows": 10412,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0,
+      "site_rows_max_diff": 0,
+      "row_sums_ok": true,
+      "unblended_check_max": 7.45058059692383e-08,
+      "rows_near_middle": 956
+    },
+    {
+      "test_game": 191313,
+      "rows": 12290,
+      "site_rows": 10564,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0,
+      "site_rows_max_diff": 0,
+      "row_sums_ok": true,
+      "unblended_check_max": 6.70552253723145e-08,
+      "rows_near_middle": 950
+    }
+  ],
+  "files": [
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114086.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114086.rds",
+      "bytes": 2869452,
+      "sha256": "5b9af672ab2ae511c477939ddf2b36f706ce9a76217404681ff52d3337440316"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114086_seed1.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114086_seed1.pt",
+      "bytes": 4388708,
+      "sha256": "704c9e0d702b77f4a6c3b3b7ec9409f14d42fb2bda98b26ef85abab4cd1d575c"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114086_seed2.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114086_seed2.pt",
+      "bytes": 4361384,
+      "sha256": "095cc2f57f2264188e33a9fbd5eb61299f93af1c583e7f6bb28ed0b1978bb22c"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114086_seed3.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114086_seed3.pt",
+      "bytes": 4361384,
+      "sha256": "e5e448caa468026ce3078d1c17bd3241ab185f6ff9a7de60f5e1bc48dcbcee81"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114086_seed4.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114086_seed4.pt",
+      "bytes": 4361384,
+      "sha256": "7eeb074d4d613483930cb2248ff8a6faf090332990fa8169f656aa60d252b311"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114099.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114099.rds",
+      "bytes": 2968493,
+      "sha256": "0353c1b47deeda32a549adb71e01dabbda36cff939ece43cff336b569614572a"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114099_seed1.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114099_seed1.pt",
+      "bytes": 4388708,
+      "sha256": "63ae2debb2a573bfe2804f90c7776838def0161a9a53a1e2abb97b76f5a79f97"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114099_seed2.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114099_seed2.pt",
+      "bytes": 4361384,
+      "sha256": "6980922f241012ac26ecdfc96f37b48c8d650fee72e330ab030437bedd5d1f3c"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114099_seed3.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114099_seed3.pt",
+      "bytes": 4361384,
+      "sha256": "8f430ed9eaac0f62b71b2c6488535ae6f360c95a3ab3fa57cea78ea3c7989f22"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114099_seed4.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114099_seed4.pt",
+      "bytes": 4361384,
+      "sha256": "dd508ef48484025b3feae812d3b27ee11ca5d95f9011966484156330e81ef65c"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114169.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114169.rds",
+      "bytes": 3322741,
+      "sha256": "5ec1d951191906c099c738b96862ffd5d6aeaf9d39cda9e9abcfb951fe5871d5"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114169_seed1.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114169_seed1.pt",
+      "bytes": 4388708,
+      "sha256": "3f114c7fb75757df4ad6e177454ce130cf200e9ce3916f419edf6820381eff33"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114169_seed2.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114169_seed2.pt",
+      "bytes": 4361384,
+      "sha256": "efa7a9a775a89f6c23ae3976fc77f0f182962c5a2700db06e5f892238762b590"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114169_seed3.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114169_seed3.pt",
+      "bytes": 4361384,
+      "sha256": "6656c8242ae37d18f6289b0ce2b7c2a11f749633e37221f6ec7b21da4fd8f0fd"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114169_seed4.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114169_seed4.pt",
+      "bytes": 4361384,
+      "sha256": "59791338e27eceb8bf808e48f105b5a5a62fbc59894eeafad49ee5d706e3df63"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114234.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114234.rds",
+      "bytes": 2834657,
+      "sha256": "dc633318e535f891c3b2531ba5db174ceb637b929ea0bf6b5d46efdd336c2241"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114234_seed1.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114234_seed1.pt",
+      "bytes": 4388708,
+      "sha256": "9cfe8d3b061350316101979b7bab808b6cbc7a1dda27bd761f207f82b3735cdb"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114234_seed2.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114234_seed2.pt",
+      "bytes": 4361384,
+      "sha256": "c36e89be535327199d0aeed4479a69554ec37f00b69bc2df8e4b423f6da0808d"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114234_seed3.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114234_seed3.pt",
+      "bytes": 4361384,
+      "sha256": "3d0e255b2976a724a6073d0440f020adfe9b1ff2a08b4099a4a427cfb110faaf"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114234_seed4.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114234_seed4.pt",
+      "bytes": 4361384,
+      "sha256": "8e53ee49a5f0f1fa76998fea5d3af12b71afc2bf4dc06627dc5e97652a3566ed"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114243.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114243.rds",
+      "bytes": 2766737,
+      "sha256": "f57f0c313c6255f5df1dbd9cc7c7116c46cc05d4e53f9f4498467d1c661277f3"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114243_seed1.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114243_seed1.pt",
+      "bytes": 4388708,
+      "sha256": "fcd1a071ed8b1f1fc544e515a70ccb5b929deb7c1be5268c32fd96568c833a7d"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114243_seed2.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114243_seed2.pt",
+      "bytes": 4361384,
+      "sha256": "52c5edf07fc56c0d0902d45bda683630b969035799d738db53f70d4a935a5ee7"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114243_seed3.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114243_seed3.pt",
+      "bytes": 4361384,
+      "sha256": "5be2d7c58faa485fb649b02912d019bd3ee1821ae0d6532dccec7191ac8922bb"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_114243_seed4.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_114243_seed4.pt",
+      "bytes": 4361384,
+      "sha256": "563eac05d49dba298b4e6de1042b2a327567dbc78159ea67fecbc938ee093e82"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_178442.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_178442.rds",
+      "bytes": 3192526,
+      "sha256": "54ef0fa43f68d70ed256f2cd5ed6ca7785a15fc220d57bf805c2c7948e06984b"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_178442_seed1.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_178442_seed1.pt",
+      "bytes": 4388708,
+      "sha256": "d78a08bb2c0d0ba20f45307df61992838eed8cceffe2d236dfdc41a243d24c62"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_178442_seed2.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_178442_seed2.pt",
+      "bytes": 4361384,
+      "sha256": "1ed08aa59b8a60fd9a8e2246916c48dd2537c8ab4258fbb84bb0d61951a0112e"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_178442_seed3.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_178442_seed3.pt",
+      "bytes": 4361384,
+      "sha256": "4c4b4ec1a90dbb455fed6e17bbb2679b4144cd65905dd340a7faf5d1abaa8fb8"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_178442_seed4.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_178442_seed4.pt",
+      "bytes": 4361384,
+      "sha256": "9d3281b2e1987c729de7d0e770a65bc301f60ade0d03735526fbf0cb823446b2"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_179612.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_179612.rds",
+      "bytes": 3185752,
+      "sha256": "e64c02e5802d74a8f0fae617aef71b3e5935e54dd8f60515a0151c15b5b1e186"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_179612_seed1.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_179612_seed1.pt",
+      "bytes": 4388708,
+      "sha256": "74458a9b9e7823c36e64bc40e2e9b2c51f31a01a9e83bbe32a081f8033aa7308"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_179612_seed2.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_179612_seed2.pt",
+      "bytes": 4361384,
+      "sha256": "80069ff8a8783a04bdb97a1ca5c58edac2013388e3212349d73c7b014b7aea7c"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_179612_seed3.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_179612_seed3.pt",
+      "bytes": 4361384,
+      "sha256": "e93d3299fbd244574832b01e3dc0930d93ad7b328cb8b4e0ac69f760d69bf00c"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_179612_seed4.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_179612_seed4.pt",
+      "bytes": 4361384,
+      "sha256": "60f7a26ece5aa96c7ccbd33ae5625793d374d11f7634b01f87dec92b683c8d56"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_184439.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_184439.rds",
+      "bytes": 3391516,
+      "sha256": "b74c9e870677beaa964f5602140e1fdff8983f6be6cfcab0ab2450f1441294d4"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_184439_seed1.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_184439_seed1.pt",
+      "bytes": 4388708,
+      "sha256": "3ca3ef2604720ff9a6e8419bffe6af66f9644387b9835c4b4c58f9bbb9d24caf"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_184439_seed2.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_184439_seed2.pt",
+      "bytes": 4361384,
+      "sha256": "9b6d78c97f13eec2d5d00b53d1731337c960f7aa21dbf4fc08655c8766043160"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_184439_seed3.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_184439_seed3.pt",
+      "bytes": 4361384,
+      "sha256": "34900e2208edd9c384826f8b4fac1c3b62295338361153bcb256834db5e578b2"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_184439_seed4.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_184439_seed4.pt",
+      "bytes": 4361384,
+      "sha256": "b86f2614333aa3e2ba6b01b9db73a43d8f6135cf40439323a334b1fc9dbb8ee2"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_188630.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_188630.rds",
+      "bytes": 2839474,
+      "sha256": "6d7c54519ab06d762342fcdbc288740f9ae5722e94661228bb367224276a41ef"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_188630_seed1.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_188630_seed1.pt",
+      "bytes": 4388708,
+      "sha256": "3ca36af8e4fe4c938ebb75d87711267d8a01174b41237ea42cf9f6a72f00941c"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_188630_seed2.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_188630_seed2.pt",
+      "bytes": 4361384,
+      "sha256": "28bd2d05f4c4a3cec09ec9181d863d9aef324fe07b5d69f8ca30f06ad493ede3"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_188630_seed3.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_188630_seed3.pt",
+      "bytes": 4361384,
+      "sha256": "e27517f0ef09ce3db3e101e907f8fdfbabb7d5c9281da3aa926a0096c95c8afd"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_188630_seed4.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_188630_seed4.pt",
+      "bytes": 4361384,
+      "sha256": "d10fb67f228f391dcd7c32beba102338ccc972433b9529218b55037a592484c4"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_191313.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_191313.rds",
+      "bytes": 2973621,
+      "sha256": "c31e6f2ee585934f0f451ce61aa19ead9f0f56858fe88077cb6a43af52ebdccc"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_191313_seed1.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_191313_seed1.pt",
+      "bytes": 4388708,
+      "sha256": "c0c9e45d99be40b2cac05ab361fd78c7640fd4bb839b036baa7a8eb8455aa125"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_191313_seed2.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_191313_seed2.pt",
+      "bytes": 4361384,
+      "sha256": "1486e5d4054e1440381c4ff132a3439addbce45eea51553beb8ebeef5acd88c5"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_191313_seed3.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_191313_seed3.pt",
+      "bytes": 4361384,
+      "sha256": "1b30780323c926890a934e17381f73f11c344dd149c00748b0051718d1ce205a"
+    },
+    {
+      "path": "screen_coverage/02_cache/tf/seqheads_191313_seed4.pt",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/tf/seqheads_191313_seed4.pt",
+      "bytes": 4361384,
+      "sha256": "df04f676bf331b5a9dc98867bd2558c19e259a390f3b8326c75a31ea8a464aea"
+    },
+    {
+      "path": "screen_coverage/02_cache/episodes_v2/rows.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/episodes_v2/rows.rds",
+      "bytes": 20548078,
+      "sha256": "cab9f45cdb140f3198a34c787f7cef5887a3f2d4c8822649b41883b522f50472"
+    },
+    {
+      "path": "screen_coverage/02_cache/episodes_v2/sequences.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/episodes_v2/sequences.rds",
+      "bytes": 128335132,
+      "sha256": "d69b52964eac7954b1d5da900f3fffcadb123128857c49e0fc72add8364431be"
+    },
+    {
+      "path": "screen_coverage/02_cache/episodes_v2/sequences_pairs.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/episodes_v2/sequences_pairs.rds",
+      "bytes": 149930522,
+      "sha256": "225a29dc9dc5772e8bb54d5d6a08c382163cddd9d7dd03870f09b1a0d3d2b914"
+    },
+    {
+      "path": "screen_coverage/02_cache/episodes_v2/sequences_pairs_trailing.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/episodes_v2/sequences_pairs_trailing.rds",
+      "bytes": 143550708,
+      "sha256": "ae8e28eec2a3a965a8c56e46920e9887a30cbda2a9e5fe60d2d8cc1998c5be20"
+    },
+    {
+      "path": "screen_coverage/02_cache/episodes_v2/sequences_pairs_trailing_spot.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/episodes_v2/sequences_pairs_trailing_spot.rds",
+      "bytes": 231872084,
+      "sha256": "1d94b098c22cd82ebfbdb7ea285575c27aae82e7a195070890b3f30ef63e9037"
+    },
+    {
+      "path": "screen_coverage/02_cache/episodes_v2/positions.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/episodes_v2/positions.rds",
+      "bytes": 141500,
+      "sha256": "da0e536103074b1c7568c62192a7693513dbb2d64e0725807cdb2e4086bcce91"
+    },
+    {
+      "path": "screen_coverage/02_cache/episodes_v2/predictions.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/episodes_v2/predictions.rds",
+      "bytes": 9646090,
+      "sha256": "b767f4d9b55dc2ddeaf0657447b6fada2896a9c0f696d31473306e3811bde5c2"
+    },
+    {
+      "path": "screen_coverage/02_cache/logistic_per_frame.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/logistic_per_frame.rds",
+      "bytes": 26988332,
+      "sha256": "24955105564ab47646446ebf24775b9bc07206b140110a54e2c3b2eac6fce3e1"
+    },
+    {
+      "path": "screen_coverage/02_cache/per_frame_features.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/per_frame_features.rds",
+      "bytes": 9680774,
+      "sha256": "3c4a5074d5c673af9eea3a29e12a73388351ac324fb7bd485e51c94e75069339"
+    },
+    {
+      "path": "screen_coverage/02_cache/eligibility_rows.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/eligibility_rows.rds",
+      "bytes": 503244,
+      "sha256": "538112ba13e00093d38c5f4de9dbe90d244d5c8a67cb534e848217e8344e5635"
+    },
+    {
+      "path": "screen_coverage/02_cache/experiments/personnel/positions_by_fold.rds",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/experiments/personnel/positions_by_fold.rds",
+      "bytes": 91137,
+      "sha256": "f5884507b3e602a5a851b6a7fe5323f330270aaf22590c6c877eadc607b5db78"
+    },
+    {
+      "path": "web/public/data/coverage_frames.json",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/site/coverage_frames.json",
+      "bytes": 2347589,
+      "sha256": "5455f2426e5df77bc64eaff78f3799a31cd77737c09cf7240214816cb15ff23e"
+    },
+    {
+      "path": "web/public/data/coverage_attention.json",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/site/coverage_attention.json",
+      "bytes": 5332394,
+      "sha256": "c227279038ae196663af6378ef3f529bdca94d6ddf3b6fb89afd78c9fd781ee4"
+    },
+    {
+      "path": "web/public/data/coverage_cues.json",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/site/coverage_cues.json",
+      "bytes": 4794613,
+      "sha256": "527651e40833f2a87b4da638b168076900805e7b507bed8a994c85d10209a921"
+    },
+    {
+      "path": "web/public/data/coverage_scout.json",
+      "release_path": "screen_coverage/02_cache/releases/live_2026-11-30_spot/site/coverage_scout.json",
+      "bytes": 891244,
+      "sha256": "556652e2469a5bff599808082ba08afb843eb64a658e60706c7bf0b72e6ab31f"
+    }
+  ]
+}

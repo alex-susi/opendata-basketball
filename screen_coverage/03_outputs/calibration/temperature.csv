@@ -1,7 +1,7 @@
 model,score,temperature,loss_before,loss_after
-transformer,joint,1.0542,1.0975,1.0966
-transformer,guard,1.0519,0.6871,0.6865
-transformer,big,1.0762,0.7779,0.7768
+transformer,joint,1.0602,1.0748,1.0738
+transformer,guard,1.0723,0.6712,0.6701
+transformer,big,1.0576,0.7679,0.7673
 logistic,joint,0.9925,1.1924,1.1924
 logistic,guard,0.9989,0.7346,0.7346
 logistic,big,1.008,0.8384,0.8383

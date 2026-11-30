@@ -1,31 +1,31 @@
 grouping,group,group_screens,call,share_of_group,actual_screens,read_screens,recall,precision
-screener_role,screener is a big (handler <20%),1340,over + show,0.347,465,517.8927,0.6875,0.6173
-screener_role,screener is a big (handler <20%),1340,over + drop,0.3343,448,573.6973,0.7264,0.5672
-screener_role,screener is a big (handler <20%),1340,under + drop,0.1134,152,103.6485,0.3472,0.5091
-screener_role,screener is a big (handler <20%),1340,under + show,0.0739,99,48.1042,0.2179,0.4484
-screener_role,screener is a big (handler <20%),1340,switch,0.1313,176,96.6573,0.2398,0.4367
-screener_role,mixed (20-60%),14,over + show,0.2857,4,3.7128,0.1824,0.1965
-screener_role,mixed (20-60%),14,over + drop,0.0714,1,5.9951,0.845,0.141
-screener_role,mixed (20-60%),14,under + drop,0.0714,1,0.4414,0,0
-screener_role,mixed (20-60%),14,under + show,0.0714,1,0,0,
-screener_role,mixed (20-60%),14,switch,0.5,7,3.8507,0.2069,0.3761
-screener_role,screener is a guard (handler >60%),109,over + show,0.2569,28,34.9863,0.5752,0.4604
-screener_role,screener is a guard (handler >60%),109,over + drop,0.3119,34,38.3604,0.5963,0.5285
-screener_role,screener is a guard (handler >60%),109,under + drop,0.0917,10,4.8149,0.3172,0.6589
-screener_role,screener is a guard (handler >60%),109,under + show,0.0826,9,1.7155,0.0159,0.0836
-screener_role,screener is a guard (handler >60%),109,switch,0.2569,28,29.1228,0.4461,0.4289
-handler_shooting,handler 3PA rate <30%,223,over + show,0.2915,65,61.2205,0.5978,0.6348
-handler_shooting,handler 3PA rate <30%,223,over + drop,0.3094,69,106.1832,0.7999,0.5198
-handler_shooting,handler 3PA rate <30%,223,under + drop,0.157,35,27.1849,0.409,0.5266
-handler_shooting,handler 3PA rate <30%,223,under + show,0.1211,27,11.1188,0.2936,0.713
-handler_shooting,handler 3PA rate <30%,223,switch,0.1211,27,17.2926,0.2768,0.4322
-handler_shooting,30-50%,642,over + show,0.3396,218,245.6769,0.6889,0.6113
-handler_shooting,30-50%,642,over + drop,0.352,226,271.4803,0.7047,0.5866
-handler_shooting,30-50%,642,under + drop,0.0997,64,45.6144,0.3397,0.4766
-handler_shooting,30-50%,642,under + show,0.067,43,24.2522,0.188,0.3334
-handler_shooting,30-50%,642,switch,0.1417,91,54.9763,0.2389,0.3955
-handler_shooting,>50%,598,over + show,0.3579,214,249.6944,0.6893,0.5908
-handler_shooting,>50%,598,over + drop,0.3144,188,240.3893,0.7026,0.5495
-handler_shooting,>50%,598,under + drop,0.107,64,36.1056,0.3108,0.5509
-handler_shooting,>50%,598,under + show,0.0652,39,14.4488,0.1462,0.3946
-handler_shooting,>50%,598,switch,0.1555,93,57.3619,0.2896,0.4695
+screener_role,screener is a big (handler <20%),1340,over + show,0.347,465,537.1765,0.7054,0.6106
+screener_role,screener is a big (handler <20%),1340,over + drop,0.3343,448,568.3287,0.7296,0.5751
+screener_role,screener is a big (handler <20%),1340,under + drop,0.1134,152,92.0579,0.3606,0.5953
+screener_role,screener is a big (handler <20%),1340,under + show,0.0739,99,49.2117,0.2176,0.4377
+screener_role,screener is a big (handler <20%),1340,switch,0.1313,176,93.2252,0.2268,0.4281
+screener_role,mixed (20-60%),14,over + show,0.2857,4,4.4902,0.1976,0.176
+screener_role,mixed (20-60%),14,over + drop,0.0714,1,5.019,0.7055,0.1406
+screener_role,mixed (20-60%),14,under + drop,0.0714,1,0.3434,0.093,0.2708
+screener_role,mixed (20-60%),14,under + show,0.0714,1,0.0548,0,0
+screener_role,mixed (20-60%),14,switch,0.5,7,4.0927,0.2109,0.3606
+screener_role,screener is a guard (handler >60%),109,over + show,0.2569,28,34.1478,0.5404,0.4431
+screener_role,screener is a guard (handler >60%),109,over + drop,0.3119,34,35.7628,0.5816,0.5529
+screener_role,screener is a guard (handler >60%),109,under + drop,0.0917,10,5.447,0.3323,0.6101
+screener_role,screener is a guard (handler >60%),109,under + show,0.0826,9,2.775,0.0669,0.2171
+screener_role,screener is a guard (handler >60%),109,switch,0.2569,28,30.8673,0.4554,0.4131
+handler_shooting,handler 3PA rate <30%,223,over + show,0.2915,65,64.21,0.597,0.6044
+handler_shooting,handler 3PA rate <30%,223,over + drop,0.3094,69,107.9418,0.8197,0.524
+handler_shooting,handler 3PA rate <30%,223,under + drop,0.157,35,25.0441,0.4245,0.5933
+handler_shooting,handler 3PA rate <30%,223,under + show,0.1211,27,11.553,0.2828,0.6609
+handler_shooting,handler 3PA rate <30%,223,switch,0.1211,27,14.2511,0.2236,0.4237
+handler_shooting,30-50%,642,over + show,0.3396,218,257.5598,0.7109,0.6017
+handler_shooting,30-50%,642,over + drop,0.352,226,268.915,0.7134,0.5995
+handler_shooting,30-50%,642,under + drop,0.0997,64,38.8353,0.3509,0.5783
+handler_shooting,30-50%,642,under + show,0.067,43,24.0582,0.1912,0.3417
+handler_shooting,30-50%,642,switch,0.1417,91,52.6317,0.2237,0.3868
+handler_shooting,>50%,598,over + show,0.3579,214,254.0447,0.7015,0.591
+handler_shooting,>50%,598,over + drop,0.3144,188,232.2537,0.6891,0.5578
+handler_shooting,>50%,598,under + drop,0.107,64,33.969,0.3266,0.6153
+handler_shooting,>50%,598,under + show,0.0652,39,16.4302,0.1612,0.3826
+handler_shooting,>50%,598,switch,0.1555,93,61.3024,0.2983,0.4525

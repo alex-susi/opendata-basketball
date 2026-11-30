@@ -7,6 +7,7 @@
 #   mirror_nohold   the same without the level-hold input (03 --mirror=both --drop=turn,lvl_hold)
 #   raw             no mirroring at all, the court as turned for the attack (03 --mirror=none, owner, 2026-11-29)
 #   lvlmem          level hold replaced by the level memory of 54_level_memory.R (03 --level-memory, owner, 2026-11-29)
+#   spot            screen-set channels measured from the screen spot, 57_screen_spot_cache.R (03 --spot, owner, 2026-11-30)
 # Why: the live read jumps on the frame the screener crosses the middle of the floor (every left/right input flips)
 # and on the frame a defender's level hold resets to 0 (found 2026-11-29 on pick-184439-4-161 and the Example Play).
 #
@@ -61,7 +62,8 @@ D[, y := match(call, CALLS)]
 GAMES <- sort(unique(D$game_id))
 RUNS <- c(live = "b2_trailing_noturn_s1-4", trailing = "b2_trailing_s1-4", trailing_s5_8 = "b2_trailing_s5-8",
           mirror = "b2_trailing_noturn_mirror_s1-4", mirror_nohold = "b2_trailing_noturn_nohold_mirror_s1-4",
-          raw = "b2_trailing_noturn_raw_s1-4", lvlmem = "b2_trailing_noturn_lvlmem_s1-4")
+          raw = "b2_trailing_noturn_raw_s1-4", lvlmem = "b2_trailing_noturn_lvlmem_s1-4",
+          spot = "b2_trailing_noturn_spot_s1-4")
 complete <- vapply(RUNS, function(r) all(file.exists(file.path(run_dir, r, sprintf("seqheads_%d.rds", GAMES)))), TRUE)
 if (any(!complete)) cat("Skipped (not complete):", paste(names(RUNS)[!complete], collapse = ", "), "\n")
 RUNS <- RUNS[complete]
@@ -112,7 +114,7 @@ W <- list(main = fifelse(D$eligible, window_weight(D$off, "main"), 0),
           early = as.numeric(D$eligible & D$off >= -50L & D$off <= -25L),
           after = as.numeric(D$eligible & D$off >= 13L & D$off <= 38L))
 # Each model against its reference: the two runs against live, mirror_nohold also against mirror, start noise.
-PAIRS <- rbindlist(list(data.table(model = intersect(c("mirror", "mirror_nohold", "raw", "lvlmem"), names(RUNS)), ref = "live"),
+PAIRS <- rbindlist(list(data.table(model = intersect(c("mirror", "mirror_nohold", "raw", "lvlmem", "spot"), names(RUNS)), ref = "live"),
                         if (all(c("mirror", "mirror_nohold") %in% names(RUNS))) data.table(model = "mirror_nohold", ref = "mirror"),
                         data.table(model = "trailing_s5_8", ref = "trailing")))
 win <- rbindlist(lapply(seq_len(nrow(PAIRS)), function(i) rbindlist(lapply(names(W), function(s) rbindlist(lapply(c("joint", "bh", "scr"), function(ms) {
@@ -202,7 +204,8 @@ verdict <- rbindlist(list(if ("mirror" %in% MODELS) judge("mirror", "live", "scr
                           if ("mirror_nohold" %in% MODELS) judge("mirror_nohold", "live", "screener crosses the middle"),
                           if (all(c("mirror", "mirror_nohold") %in% MODELS)) judge("mirror_nohold", "mirror", "level hold resets"),
                           if ("raw" %in% MODELS) judge("raw", "live", "screener crosses the middle"),
-                          if ("lvlmem" %in% MODELS) judge("lvlmem", "live", "level hold resets")))
+                          if ("lvlmem" %in% MODELS) judge("lvlmem", "live", "level hold resets"),
+                          if ("spot" %in% MODELS) judge("spot", "live", "level hold resets")))
 if (nrow(verdict)) verdict[, steadier := guard_change <= guard_change_ref / 2 & big_change <= big_change_ref / 2][
   , can_replace := scores_hold & steadier]
 num <- c("model_value", "ref_value", "minus_ref", "lo", "hi")

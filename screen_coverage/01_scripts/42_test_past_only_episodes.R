@@ -6,7 +6,9 @@
 # The same test as 05_test_past_only.R, on the episode rows of 39_episode_predictions.R (all 1,496 five-coverage
 # screens, -2 s to +1.5 s) and for a run in 02_cache/experiments/coverage_product/<run>/ trained with
 # 03_train_transformer.R --data=episodes_v2. A run trained with --pairs (B2) also reads the pair channels of
-# R/pair_geometry.R, rebuilt here from the raw bundle like every other input.
+# R/pair_geometry.R, rebuilt here from the raw bundle like every other input. A run trained with --spot also reads the
+# screen-set channels of R/screen_spot.R (2026-11-30), rebuilt the same way. Before the pick frame they must not
+# depend on where the screen will be, which the scrambled-future check covers for the prediction frames before it.
 #
 # For three screens per game (re-screens first) and the prediction frames -2, -1, -0.4, 0, +0.48, +1 and +1.52 s,
 # the inputs are rebuilt from the raw bundle twice: as delivered, and after scrambling everything AFTER the
@@ -35,6 +37,7 @@ root <- normalizePath(file.path(dirname(normalizePath(script)), "..", ".."), win
 source(file.path(root, "screen_coverage", "01_scripts", "R", "past_only.R"))
 source(file.path(root, "screen_coverage", "01_scripts", "R", "episode_eligibility.R"))
 source(file.path(root, "screen_coverage", "01_scripts", "R", "pair_geometry.R"))
+source(file.path(root, "screen_coverage", "01_scripts", "R", "screen_spot.R"))
 source(file.path(root, "screen_coverage", "01_scripts", "R", "seq_transformer.R"))
 torch_set_num_threads(1L)
 cache_dir <- file.path(root, "screen_coverage", "02_cache")
@@ -75,6 +78,9 @@ SQ_FILE <- if (!is.null(o1$data$cache)) o1$data$cache else if (MOTION == "traili
 SQ <- readRDS(file.path(ep_dir, SQ_FILE))
 HSTEP <- if (is.null(o1$data$spacing)) SQ$step else o1$data$spacing
 VLAG_PAIR <- if (MOTION == "trailing") TRAIL_VLAG else SQ$step
+# A run trained with --spot (2026-11-30) also reads the screen-set channels of R/screen_spot.R, rebuilt here too.
+SPOT <- !is.null(o1$data$spot_version)
+if (SPOT) stopifnot(PAIRS, identical(o1$data$spot_version, SPOT_VERSION), identical(SQ$spot_version, SPOT_VERSION))
 # A run trained with --history=none (2026-11-28) reads one step and drops level hold and the contact memory.
 DROP_FEATS <- if (is.null(o1$data$dropped_feats)) character(0) else o1$data$dropped_feats
 DROP_CTX <- if (is.null(o1$data$dropped_ctx)) character(0) else o1$data$dropped_ctx
@@ -139,6 +145,7 @@ screen_base <- function(PX, PY) {
     nb <- dim(base)
     base <- array(c(base, pc), c(nb[1:3], nb[4] + length(PAIR_FEATS)), dimnames = list(NULL, NULL, NULL, c(dimnames(base)[[4]], PAIR_FEATS)))
   }
+  if (SPOT) base <- spot_channels(base, BASE_OFFS, VLAG_PAIR)$base
   base[, , , !dimnames(base)[[4]] %in% DROP_FEATS, drop = FALSE]
 }
 
