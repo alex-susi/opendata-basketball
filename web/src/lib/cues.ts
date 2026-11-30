@@ -1,4 +1,4 @@
-// The screen defenders' observed cues, shown beside each defender's options on the Screen Coverage Read card
+// The screen defenders' observed cues, shown beside each defender's options on the Screen Coverage Prediction card
 // (CoveragePanel.svelte, coverage product plan Phase 7, 2026-11-28).
 //
 // coverage_cues.json is written by screen_coverage/01_scripts/44_export_cues.R. For every five-coverage screen, at

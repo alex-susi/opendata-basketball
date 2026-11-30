@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The Screen Coverage Read: drawn as a card over the backcourt while the court is at least 480 px wide
+  // The Screen Coverage Prediction: drawn as a card over the backcourt while the court is at least 480 px wide
   // (Annotations.svelte). The copy under a narrower court was taken off on 2026-11-24 at the owner's request.
   //
   // The card is the Classic one: each defender's bars (the live model's forecast for his part of the coverage, from
@@ -66,9 +66,9 @@
   // Why a screen has no forecast. While the recorded coverage is hidden (the blind review, or before the pick frame) the reason stays general,
   // since naming ice or blitz would give the coverage away (owner's review, 2026-11-23).
   const FIVE = new Set(["over + show", "over + drop", "under + show", "under + drop", "switch"]);
-  const noForecastWhy = $derived(!recorded ? "Tracking incomplete or a coverage outside the five the model reads"
+  const noForecastWhy = $derived(!recorded ? "Tracking incomplete or a coverage outside the five the model predicts"
     : FIVE.has(recorded) ? "Left out of the model for incomplete tracking around the screen"
-    : `${cap([...new Set(recorded.split(" + "))].join(" + "))} is outside the five coverages the model reads`);
+    : `${cap([...new Set(recorded.split(" + "))].join(" + "))} is outside the five coverages the model predicts`);
 
   const lead = (rows: PartRow[]) => rows.find((row) => row.top) ?? rows[0];
 
@@ -117,7 +117,7 @@
 
 {#if play && sel}
   <div class="ann-card cov-card cp-classic">
-    <span class="cov-title"><b>Screen Coverage Read</b>
+    <span class="cov-title"><b>Screen Coverage Prediction</b>
       <i class="event-flag cov-flag" class:set={sel.t >= 0} title={sel.t >= 0 ? "Seconds since the screen was set" : "Seconds until the screen is set"}>{fmtT(sel.t)}</i></span>
     <span class="card-line"><span>Screener</span><span>{who(sel.pick.scr)}</span></span>
     <span class="card-line"><span>Ballhandler</span><span>{who(sel.pick.use)}</span></span>

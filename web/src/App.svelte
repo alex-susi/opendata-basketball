@@ -176,7 +176,7 @@
   }
 
   // The play-review panel (?review in the address): open a case's possession paused 2 s before its pick marker,
-  // with the Screen Coverage Read on so its blind and reveal stages show.
+  // with the Screen Coverage Prediction on so its blind and reveal stages show.
   const reviewOn = new URLSearchParams(location.search).has("review");
   function openCase(c: ReviewCase): void {
     viewer.ann.coverage = true;
@@ -191,7 +191,7 @@
   }
 
   // The Scout tab: its filters and selected screen in the address (#/coverage-scout?...), and its "Open before screen"
-  // button, which pins that screen on the Screen Coverage Read and opens its possession paused 2 s before the pick
+  // button, which pins that screen on the Screen Coverage Prediction and opens its possession paused 2 s before the pick
   // marker (coverage product plan Phase 7).
   let scoutStart = $state(first === "coverage-scout" ? (location.hash.split("?")[1] ?? "") : "");
   // A Scout link followed while the page is open starts the tab again from that link's filters.

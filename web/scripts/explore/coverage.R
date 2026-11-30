@@ -442,9 +442,9 @@ switch_check <- function(M) {
     p
   }
   sig <- "sd_small + like + cross + sw_before + re_pick"
-  fs <- list(c("The model's read (main curve)", "y ~ lp", "m"), c("Signals alone", paste("y ~", sig), "m"),
-             c("The model's read + signals", paste("y ~ lp +", sig), "m"),
-             c("The model's read before the pick frame", "y ~ lpp", "b"), c("Before the pick frame + signals", paste("y ~ lpp +", sig), "b"))
+  fs <- list(c("The model's prediction (main curve)", "y ~ lp", "m"), c("Signals alone", paste("y ~", sig), "m"),
+             c("The model's prediction + signals", paste("y ~ lp +", sig), "m"),
+             c("The model's prediction before the pick frame", "y ~ lpp", "b"), c("Before the pick frame + signals", paste("y ~ lpp +", sig), "b"))
   P <- lapply(fs, function(f) logo(as.formula(f[2])))
   ll_g <- function(p) M[, .(ll = -mean(y * log(p[.I]) + (1 - y) * log(1 - p[.I]))), by = game]$ll
   ref <- list(m = ll_g(P[[1]]), b = ll_g(P[[4]]))
@@ -547,7 +547,8 @@ sec_label <- function(E) in_E(E, {
   s_cmp_lv <- c("drop", "show", "switch", "ice", "blitz")
   maj <- JOINT_LV[which.max(cnt)]
   SECTION("cv-question", "The Coverages",
-          P("How SkillCorner labels each screen, how often each coverage happens, and whether the ten games look like the season."),
+          P(sprintf("Over is the default coverage, on %s of labelled screens, and the ten games match the season's mix. This section shows how SkillCorner labels each screen and how often each coverage happens.",
+                    pct((cnt[["over · drop"]] + cnt[["over · show"]]) / n7))),
           KPIS(KPI("Screens", int(n_all), "on-ball screens in the ten games"),
                KPI("Labelled screens", int(n7), sprintf("%d with no coverage on the screener's defender left out", n_all - n7)),
                KPI("Most common coverage", maj, sprintf("%s of screens", pct(max(cnt) / n7))),
@@ -564,7 +565,7 @@ sec_label <- function(E) in_E(E, {
                                                                              col("n", "Screens", "int", title = "Screens with this coverage in the ten games"),
                                                                              col("share", "Share", "pct1", title = "Share of the labelled screens"),
                                                                              col("games", "Games", "int", title = "Games (of ten) with at least one"))),
-          H("Are the Ten Games Typical?"),
+          H("The Ten Games Against the Season"),
           P("The season files count direct ball screens only (the handler or screener shot, passed for an assist or drew a foul right after the screen). They give each defender's coverage across the league, never the pair together."),
           GRID(COLS("Handler's defender: ten games vs season", h_cmp_lv, labels = TRUE,
                     list(SERIES1("ten games (direct ball screens)", sapply(h_cmp_lv, function(l) mean(dir10$cov == l)), PAL[1]),
@@ -600,7 +601,7 @@ sec_motion <- function(E) in_E(E, {
   mk <- P[!is.na(mk_post), .(n = .N, sd = mean(mk_post == SD), bd = mean(mk_post == BD)), by = scheme][order(-n)]
   mk_pre <- P[, mean(mk_pre == BD, na.rm = TRUE)]
   SECTION("cv-motion", "What Each Coverage Looks Like",
-          P("The four players of the screen from 3 s before to 2 s after the pick frame. Lines are averages. A chart about one defender splits by his own coverage, so the handler's defender shows over, under and switch and the screener's defender shows drop, show and switch. I left out ice and blitz. The dashed line is the pick frame, the same moment as the play viewer's Pick line."),
+          P("Each coverage has its own movement once the screen is set. Under takes the handler's defender below the screen, and show brings the screener's defender up to the ball. The charts follow the four players of the screen from 3 s before to 2 s after the pick frame. Lines are averages. A chart about one defender splits by his own coverage, so the handler's defender shows over, under and switch and the screener's defender shows drop, show and switch. I left out ice and blitz. The dashed line is the pick frame, the same moment as the play viewer's Pick line."),
           BUL(sprintf("**Time 0 is the pick frame** (picks.frame). The handler comes off the screener's shoulder a median %.1f s later (middle half %.1f to %.1f s)", median(closest$t), quantile(closest$t, .25), quantile(closest$t, .75)),
               "**Level vs the screen** is a player's distance from the hoop minus the screen spot's, in feet. Above the screen is positive and below is negative. Over keeps the handler's defender above the screen and under takes him below it. Show brings the screener's defender up to the ball and drop keeps him back",
               sprintf("**Who is who.** ballhandlerDefId and screenerDefId name the defenders before any switch. The matchups table agrees on %s of screens just before the screen", pct(mk_pre))),
@@ -649,9 +650,9 @@ sec_timing <- function(E) in_E(E, {
     data.table(t = tt, uo = b[[1]]$sep, uo_m = b[[1]]$lab, ss = b[[2]]$sep, ss_m = b[[2]]$lab, sw = b[[3]]$sep, sw_m = b[[3]]$lab)
   }))
   SECTION("cv-timing", "When It Shows",
-          P("If two coverages only look different after the screen, a model that sees those frames is recognising the coverage. Before the screen it has to predict it."),
+          P("Show or drop separates first, about 0.4 s before the pick frame. Under or over and switch only separate after the screen. A model given frames after the screen is classifying a coverage already visible in the tracking. Before the screen it has to predict it."),
           BUL("**Separation (AUC).** Take one screen of each kind at random. The AUC is how often a measure puts them the right way round. 0.5 is a coin flip and 1 is always right. Each point is one measure at one moment",
-              "The charts follow each measure from −3 s to +2 s for the three questions a model faces"),
+              "The charts follow each measure from −3 s to +2 s for three pairs of coverages"),
           GRID(sep_chart(1), sep_chart(2), sep_chart(3), cols = 1),
           TABLE("Best single measure at each moment", limit = 10, rows = best_tab, cols = list(col("t", "Seconds", "num1", title = "Seconds from the pick frame"),
                                                                                                col("uo", "AUC", "num2", group = "Under or over", title = "Best separation of any single measure at that moment"),
@@ -663,8 +664,8 @@ sec_timing <- function(E) in_E(E, {
           TAKE(sprintf("**Under or over shows late.** Best AUC %.2f 1 s before the pick frame and %.2f 0.4 s after it", best_at(1, -1)$sep, best_at(1, 0.4)$sep),
                sprintf("**Show or drop shows first.** The screener's defender's level separates %.2f at −0.4 s and %.2f at the pick frame", sep_at(2, "sd_lvl", -0.4), sep_at(2, "sd_lvl", 0)),
                sprintf("**Switch shows last.** Best %.2f at the pick frame, %.2f at +1 s and %.2f at +2 s", best_at(3, 0)$sep, best_at(3, 1)$sep, best_at(3, 2)$sep),
-               "**So a read before the screen leans on set-up and context.** A model allowed to look 0.5 to 1 s past the screen is mostly reading a coverage already visible in the tracking"),
-          CAVEAT("One measure at one moment is a floor. Combining measures and frames separates better, most of all before the screen",
+               "**A prediction before the screen depends on set-up and context.** A model given frames 0.5 to 1 s past the screen mostly classifies a coverage already visible in the tracking"),
+          CAVEAT("One measure at one moment is a lower bound on separation. Combining measures and frames separates better, most of all before the screen",
                  "SkillCorner's labels come from its own tracking model, so part of the after-screen separation is the labelling rule itself"))
 })
 
@@ -684,7 +685,7 @@ sec_context <- function(E) in_E(E, {
   }
   un_band <- function(b) mean(hl[band == b]$cov == "under")
   SECTION("cv-context", "Where and When",
-          P("The coverage mix by situation. Each share is of that row's screens. Blue cells are above the overall share and red cells below. The buttons above each table show the full coverage or one defender at a time."),
+          P("The shot clock and how high the handler starts move the coverage most, and location type barely matters. The tables give the coverage mix by situation. Each share is of that row's screens. Blue cells are above the overall share and red cells below. The buttons above each table show the full coverage or one defender at a time."),
           mix_tab(E, "spot_lab", "Location type", "By screen location type (picks.locationType)", c("middle", "step-up", "wing"), "SkillCorner's locationType: middle, step-up or wing"),
           mix_tab(E, "sc_band", "Shot clock", "By shot clock left at the screen", levels(P$sc_band), "Seconds left on the shot clock at the screen"),
           mix_tab(E, "k_lab", "Screen in chance", "First screen or re-screen", NULL, "Whether an earlier ball screen happened in the same chance"),
@@ -747,7 +748,8 @@ sec_people <- function(E) in_E(E, {
   def_cl <- dict[side == "defense" & clustering == "cluster"]
   n_mu <- def_cl[grepl("assigned|his man|guarding", definition), .N]
   SECTION("cv-people", "Who Is in the Screen",
-          P("Coverage by the size of the four players. I grouped each player's archetype into guard, wing or big, using the archetypes exactly as the Archetypes tab fits them."),
+          P(sprintf("The size of the screener's defender moves the switch rate more than any other player trait. Defenses switch %s of screens with a big on the screener and %s with a guard. The tables give coverage by the size of the four players. I grouped each player's archetype into guard, wing or big, using the archetypes exactly as the Archetypes tab fits them.",
+                    pct(s_sd[sd_pos == "big", k / n]), pct(s_sd[sd_pos == "guard", k / n]))),
           H("Guard, Wing or Big"),
           BUL("**Guard.** Primary Ball Handler, Secondary Ball Handler and Slasher",
               "**Wing.** Off Screen Shooter, Movement Shooter, Stationary Shooter and Athletic Finisher",
@@ -771,25 +773,25 @@ sec_people <- function(E) in_E(E, {
                RATES("Switch rate by the size gap between the defenders", rate_by(L5, "gap_lab", c("same size", "one step apart", "guard and big"), is_sw), ref = sw_all, unit = "of screens switched", label_width = 110),
                RATES("Show rate by the screener's defender's position", rate_by(L5, "sd_pos", POS_LV, function(x) x$scov == "show"), ref = mean(L5$scov == "show"), unit = "of screens shown", label_width = 70),
                RATES("Under rate by the handler's defender's position (over and under screens)", rate_by(OU5, "bd_pos", POS_LV, function(x) x$cov == "under"), ref = mean(OU5$cov == "under"), unit = "went under", label_width = 70)),
-          TAKE(sprintf("**Bigs rarely switch.** The screen switches on %s of screens when the screener's defender is a big, %s when he is a wing and %s when he is a guard",
+          TAKE(sprintf("**Bigs rarely switch.** The defense switches %s of screens when the screener's defender is a big, %s when he is a wing and %s when he is a guard",
                        pct(s_sd[sd_pos == "big", k / n]), pct(s_sd[sd_pos == "wing", k / n]), pct(s_sd[sd_pos == "guard", k / n])),
                sprintf("**Same-size defenders switch most.** %s of screens switch when the two defenders are the same size and %s when a guard and a big defend the screen",
                        pct(s_gap[gap_lab == "same size", k / n]), pct(s_gap[gap_lab == "guard and big", k / n])),
-               sprintf("**The most common screen switches least.** A guard on the ball and a big on the screener is %s of screens. It switches %s of the time", pct(nrow(gb) / n5), pct(mean(gb$joint7 == "switch"))),
+               sprintf("**The most common pairing switches least.** A guard on the handler and a big on the screener defend %s of screens and switch %s of them", pct(nrow(gb) / n5), pct(mean(gb$joint7 == "switch"))),
                sprintf("**Size moves switches far more than show or under.** The show rate only ranges from %s to %s across the screener's defender's position", pct(min(s_sd$show)), pct(max(s_sd$show)))),
-          H("Do the Archetypes Already Know Coverage?"),
+          H("Coverage Information in the Archetypes"),
           BUL(sprintf("**Screen volume goes in.** The defensive archetypes use %d features. Several count screens defended (as the handler's or the screener's defender) and where he meets the handler", nrow(def_cl)),
               sprintf("**Coverage habits stay out.** The %d coverage-share features (how often he drops, shows, goes under or switches) are left out of the clusters. Over ten games they are too noisy, with split-half correlations from %.2f to %.2f",
                       n_cov_out, min(cov_feats$split_half_r, na.rm = TRUE), max(cov_feats$split_half_r, na.rm = TRUE)),
-              "**So archetypes carry coverage through size and role.** Bigs who anchor the paint and guards who screen up the ball defend screens differently, as the tables above show"),
+              "**Archetypes relate to coverage through size and role.** Bigs who anchor the paint and guards who screen up the ball defend screens differently, as the tables above show"),
           TABLE("Screen features in the archetype files", limit = 20, rows = ft, cols = list(col("feature", "Feature", title = "Name in archetypes/03_outputs/feature_dictionary.csv"), col("side", "Side", title = "Offensive or defensive feature"),
                                                                                              col("definition", "Definition", title = "What the feature measures"),
                                                                                              col("used", "In the clusters", title = "Whether the feature is used to fit the archetypes"),
                                                                                              col("reliability", "Reliability", "num2", title = "Share of the spread between players that reflects real differences (the rest is noise)"),
                                                                                              col("split_half_r", "Split-half r", "num2", title = "Correlation between two halves of the tracked games"))),
-          H("Would Archetypes Leak Into the Model?"),
-          BUL("**No coverage label goes in.** No coverage share enters the clusters, so an archetype never holds the answer directly",
-              sprintf("**A small side door through matchups.** %d defensive clustering features use who he was assigned to guard (the matchups table). After a switch a big is assigned to a guard, so a big who switches a lot drifts toward guard-like values", n_mu),
+          H("Archetype Leakage Into the Model"),
+          BUL("**No coverage label goes in.** No coverage share enters the clusters, so no archetype is built from a coverage label",
+              sprintf("**Matchup features carry a little switch information.** %d defensive clustering features use who he was assigned to guard (the matchups table). After a switch a big is assigned to a guard, so a big who switches a lot drifts toward guard-like values", n_mu),
               "**The graded game is inside the fit.** The archetypes were fitted on all ten games and on season files that include them (and later games). A model graded on a held-out game would use groups shaped partly by that game",
               "**Safest form.** The guard, wing or big group from the offensive archetype. It rests on how a player scores and moves on offense, the furthest from coverage. For zero leakage, refit the archetypes without the graded game in each fold",
               "**Fair for a coach's question.** A scout knows who is a guard, a wing or a big before tip-off. Position is a fair input as long as it comes from data outside the graded game"),
@@ -817,7 +819,8 @@ sec_before <- function(E) in_E(E, {
   pb <- L5[, .(k = sum(joint7 == "switch"), n = .N), by = pass_band]
   pass_lv <- c("0", "1", "2", "3", "4 or more")
   SECTION("cv-before", "What Comes Before the Screen",
-          P("Actions earlier in the same possession, before the pick frame. Assignments come from the matchups table and stop 1 s before the pick frame, so the screen's own switch is never counted."),
+          P(sprintf("An earlier switch in the possession doubles the switch rate, from %s to %s. This section counts actions earlier in the same possession, before the pick frame. Assignments come from the matchups table and stop 1 s before the pick frame, so the screen's own switch is never counted.",
+                    pct(sr("sw_before", FALSE)), pct(sr("sw_before")))),
           BUL("**Earlier switch.** An off-ball screen, handoff or ball screen earlier in the possession was switched",
               "**Cross-matched coming in.** Earlier in the possession the handler or the screener was guarded by someone other than his defender at the screen",
               "**Assignment changes.** How many times the handler's or the screener's defender changed in the 5 s before (up to 1 s before the pick frame)",
@@ -847,7 +850,7 @@ sec_before <- function(E) in_E(E, {
                        pct(pb[pass_band %in% c("0", "1"), sum(k) / sum(n)]), pct(pb[pass_band == "4 or more", sum(k) / sum(n)])),
                sprintf("**Cuts and drives add nothing.** %s of screens switch after a cut in the last 3 s and %s after an earlier drive, close to the %s overall", pct(sr("cut3")), pct(sr("drive_before")), pct(sw_all))),
           CAVEAT(sprintf("These flags overlap. %s of screens after an earlier switch are also cross-matched", pct(ov)),
-                 "The matchups table is SkillCorner's assignment model, so a cross-match is its reading of who guards whom"))
+                 "The matchups table is SkillCorner's assignment model, so a cross-match is its estimate of who guards whom"))
 })
 
 sec_switch <- function(E) in_E(E, {
@@ -896,10 +899,10 @@ sec_switch <- function(E) in_E(E, {
                    xdomain = c(-1, 3), ydomain = c(0, ymax),
                    note = sprintf("Curves are smoothed histograms (kernel density, 0.12 s bandwidth). −1 s also holds hand-overs that began earlier. Still not visible by +3 s (matchups) %s, by +2 s (tracking) %s. Closest approach is the median moment the handler comes off the screener (+%.2f s)",
                                   pct(mean(is.na(SWI$t_hand))), pct(mean(is.na(SWI$t_swap))), closest_t))
-  blocks <- list(P("Why switches are hard to read, what the live model gets, and which inputs could help."),
+  blocks <- list(P("Switches are the hardest coverage to predict because the hand-over lands after the screen. This section shows when it happens, how the live model scores switches, and which inputs could help."),
                  H("When the Switch Happens"),
                  BUL("**No switch frame in the data.** SkillCorner's picks table labels a switch but gives no moment for it, so I used two stand-ins",
-                     "**Matchups table.** The first moment SkillCorner's assignment model has the handler guarded by the screener's defender (read from 1 s before the pick frame)",
+                     "**Matchups table.** The first moment SkillCorner's assignment model has the handler guarded by the screener's defender (from 1 s before the pick frame on)",
                      "**Tracking.** The first moment the screener's defender is nearer the handler than his own defender and stays nearer to the end of the window (+2 s)"),
                  KPIS(KPI("Switch hand-over", sprintf("+%.1f s", median(SWI$t_hand, na.rm = TRUE)), "median, after the pick frame (matchups table)"),
                       KPI("Tracking swap", sprintf("+%.1f s", median(SWI$t_swap, na.rm = TRUE)), "median, after the pick frame"),
@@ -930,19 +933,19 @@ sec_switch <- function(E) in_E(E, {
                 flag_row("Model + signals 20%+", SC$p_plus >= 0.2), flag_row("Model + signals 30%+", SC$p_plus >= 0.3))
     od <- SC$odds
     blocks <- c(blocks, list(
-      H("What the Model Reads"),
-      P(sprintf("The live model's held-out read on the %s scored screens, averaged over the main time-weight curve (−1.8 s to +0.5 s). The model sees the ten players' last 1.6 s and no names. Since 2026-11-19 its switch decision also reads whether each screen player is a guard, a wing or a big.", int(nrow(M)))),
-      TABLE("Switches and the model's switch read by group", limit = 12, rows = mr,
+      H("What the Model Predicts"),
+      P(sprintf("The live model's held-out predictions on the %s scored screens, averaged over the main time-weight curve (−1.8 s to +0.5 s). The model takes the ten players' last 1.6 s as input, with no names. Since 2026-11-19 its switch part also takes whether each screen player is a guard, a wing or a big.", int(nrow(M)))),
+      TABLE("Switches and the model's switch predictions by group", limit = 12, rows = mr,
             cols = list(col("grp", "Group", title = "Screens in the group"), col("n", "Screens", "int", title = "Scored screens in the group"),
                         col("sw", "Switched", "pct", ref = sw_all, scale = 0.15, title = "Share of the group's screens that were switched"),
                         col("p", "Model's switch %", "pct", ref = p_all, scale = 0.15, title = "The model's average switch probability on the group's screens"),
-                        col("rec", "Switches read", "pct", title = "Share of the group's switches read as switch (top coverage, frames weighted by the main curve)"),
-                        col("fa", "False switch reads", "pct", low = TRUE, title = "Share of the group's other screens read as switch"))),
-      TAKE(sprintf("**The model now tracks who is in the screen.** With a guard as the screener's defender %s of screens switch and the model averages %s. With a big %s switch and the model averages %s",
+                        col("rec", "Switches predicted", "pct", title = "Share of the group's switches predicted as switch (top coverage, frames weighted by the main curve)"),
+                        col("fa", "False switch predictions", "pct", low = TRUE, title = "Share of the group's other screens predicted as switch"))),
+      TAKE(sprintf("**The model's switch probability now follows the screener's defender's size.** With a guard as the screener's defender %s of screens switch and the model averages %s. With a big %s switch and the model averages %s",
                    pct(mr$sw[2]), pct(mr$p[2]), pct(mr$sw[4]), pct(mr$p[4])),
-           sprintf("**It still misses the possession's history.** After an earlier switch %s switch and the model averages %s. Its window only covers the last 1.6 s", pct(mr$sw[7]), pct(mr$p[7])),
-           sprintf("**Most switches still lose to over.** Only %s of switches are read as switch, and %s of other screens are wrongly read as switch", pct(mr$rec[1]), pct(mr$fa[1]))),
-      H("A Quick Check: Do These Signals Add to the Model?"),
+           sprintf("**The model has no input for the possession's history.** After an earlier switch %s switch and the model averages %s. Its window only covers the last 1.6 s", pct(mr$sw[7]), pct(mr$p[7])),
+           sprintf("**Over still gets the top probability on most switches.** Only %s of switches are predicted as switch, and %s of other screens are wrongly predicted as switch", pct(mr$rec[1]), pct(mr$fa[1]))),
+      H("An Additional Check With Five Pre-Screen Signals"),
       P("A small logistic on the model's switch probability plus five signals, fitted on nine games and scored on the tenth. The signals are a guard or wing as the screener's defender, same-size defenders, a cross-match, an earlier switch and an earlier ball screen. It scores switch or not."),
       TABLE("Switch or not, held out by game (lower log loss is better)", limit = 6, rows = tb,
             cols = list(col("check", "Inputs", title = "What the small logistic is given"),
@@ -951,26 +954,26 @@ sec_switch <- function(E) in_E(E, {
                         col("better", "Games better", "int", title = "Held-out games (of 10) where adding the signals lowered log loss")),
             note = sprintf("Always guessing the switch rate scores %.3f.", SC$base_ll)),
       TABLE("Flagging switches", limit = 6, rows = fl,
-            cols = list(col("rule", "Rule", title = "When a screen counts as read as switch"),
-                        col("flagged", "Screens flagged", "pct", title = "Share of screens read as switch"),
-                        col("rec", "Switches caught", "pct", title = "Share of switches read as switch (recall)"),
-                        col("prec", "Flags right", "pct", title = "Share of switch reads that were switches (precision)"))),
+            cols = list(col("rule", "Rule", title = "When a screen counts as predicted as switch"),
+                        col("flagged", "Screens flagged", "pct", title = "Share of screens predicted as switch"),
+                        col("rec", "Switches caught", "pct", title = "Share of switches predicted as switch (recall)"),
+                        col("prec", "Flags right", "pct", title = "Share of switch predictions that were switches (precision)"))),
       TAKE(sprintf("**They add almost nothing now.** Switch log loss moves from %.3f to %.3f and AUC from %.3f to %.3f. %d of 10 games improve", tb$ll[1], tb$ll[3], tb$auc[1], tb$auc[3], tb$better[3]),
-           sprintf("**More before the screen.** From %.3f to %.3f with the model's read before the pick frame (AUC %.3f to %.3f)", tb$ll[4], tb$ll[5], tb$auc[4], tb$auc[5]),
-           sprintf("**History now matters more than size.** At the same model read, a cross-match multiplies the odds of a switch by %.1f and an earlier ball screen by %.1f. A guard or wing on the screener adds only %.1f, because the model already reads size",
+           sprintf("**More before the screen.** From %.3f to %.3f with the model's prediction before the pick frame (AUC %.3f to %.3f)", tb$ll[4], tb$ll[5], tb$auc[4], tb$auc[5]),
+           sprintf("**History now matters more than size.** At the same model prediction, a cross-match multiplies the odds of a switch by %.1f and an earlier ball screen by %.1f. A guard or wing on the screener adds only %.1f, because the model already has a size input",
                    od[["crossTRUE"]], od[["re_pickTRUE"]], od[["sd_smallTRUE"]]),
-           sprintf("**A lower bar catches more.** Flagging every screen with P(Switch) > 20%% catches %s of switches with %s of flags right", pct(fl$rec[2]), pct(fl$prec[2])))))
+           sprintf("**A lower threshold flags more switches.** Flagging every screen with P(Switch) > 20%% catches %s of switches with %s of flags right", pct(fl$rec[2]), pct(fl$prec[2])))))
   }
   blocks <- c(blocks, list(
-    H("Ways to Read Switches Better"),
-    BUL("**Give it the possession's memory.** Cross-matched now, an earlier switch, an earlier ball screen. The 1.6 s window cannot see them, and they are now the largest signals left",
-        "**Keep the players' size.** Since 2026-11-19 the switch decision reads guard, wing or big for the four screen players, taken from data outside the graded game. It closed most of the size gap in the table above",
-        "**Give it who guards whom right now.** The current matchups assignment of the four players, read only up to the moment of prediction",
-        "**Lower the bar for switch.** Over · show and over · drop win most close frames. A switch threshold, or dividing each coverage's probability by its share, catches more switches at some cost in false alarms",
+    H("Ways to Predict Switches Better"),
+    BUL("**Add inputs for earlier actions in the possession.** Cross-matched now, an earlier switch, an earlier ball screen. They fall outside the 1.6 s window, and they are now the largest signals left",
+        "**Keep the position-group input.** Since 2026-11-19 the switch part takes guard, wing or big for the four screen players, taken from data outside the graded game. It closed most of the size gap in the table above",
+        "**Add the current matchup assignments.** The current matchups assignment of the four players, taken only up to the moment of prediction",
+        "**Lower the switch threshold.** Over · show and over · drop have the highest probability on most close frames. A switch threshold, or dividing each coverage's probability by its share, catches more switches at some cost in false alarms",
         sprintf("**Check switches with no hand-over in the play viewer.** %d labelled switches never hand the handler over in the matchups table by +3 s", sum(is.na(SWI$t_hand)))),
     CAVEAT("This page's positions come from archetypes fitted on all ten games (see Who Is in the Screen). The live model refits them without the graded game",
            sprintf("%d switches in ten games. The five signals were chosen after looking at this page, so the check's gain is an upper bound", nrow(SWI)))))
-  do.call(SECTION, c(list("cv-switch", "Reading Switches"), blocks))
+  do.call(SECTION, c(list("cv-switch", "Predicting Switches"), blocks))
 })
 
 
@@ -1035,7 +1038,7 @@ sec_rare_geo <- function(E) in_E(E, {
   ds_row <- ice_auc[feature == feats_lbl[["dist_sideline"]]]
 
   rare_sec <- SECTION("cv-rare", "Ice and Blitz",
-                      P("I left ice and blitz out of the model because there are only a handful. This section asks whether they come in recognisable spots. Screen position and angle are measured at the pick frame from the tracking (screen_coverage/zz_Archive/01_scripts/08_geometry_context.R)."),
+                      P("Ice screens share a location pattern and blitzes do not. I left ice and blitz out of the model because there are only a handful. This section tests whether they come in recognisable spots. Screen position and angle are measured at the pick frame from the tracking (screen_coverage/zz_Archive/01_scripts/08_geometry_context.R)."),
                       KPIS(KPI("Ice", sprintf("%d screens", n_ice), sprintf("%s of the ten games' screens", pct(ice_all, 1))),
                            KPI("Blitz", sprintf("%d screens", n_blz), sprintf("%s of the ten games' screens", pct(n_blz / n_g, 1))),
                            KPI("Season, direct ball screens", sprintf("%s ice · %s blitz", pct(sea_ice, 1), pct(sea_blz, 1)), sprintf("of %s direct ball screens in 293 games", int(sum(S$h_tot)))),
@@ -1065,21 +1068,21 @@ sec_rare_geo <- function(E) in_E(E, {
                                                                                                                                   col("other_med", "Other five coverages", "num1", title = "Median for over, under and switch screens"),
                                                                                                                                   col("blitz_med", "Blitz", "num1", title = "Median for the four blitzes"),
                                                                                                                                   col("sep", "Separation (AUC)", "num2", title = "How often the measure ranks a random ice and a random other screen the right way round, either direction. 0.5 is none and 1 is perfect"))),
-                      H("Season: Who Gets Iced or Blitzed?"),
+                      H("Handlers Iced or Blitzed Most Often (Season)"),
                       GRID(TABLE("Handlers most often iced (150+ direct ball screens, season)", limit = 8, rows = SH2[order(-ice)][1:8], cols = list(col("name", "Ball handler", title = "Season, all teams"), col("picks", "Direct ball screens", "int", title = "Season direct ball screens as ball handler"),
                                                                                                                                               col("ice", "Iced", "pct1", title = "Share of his direct ball screens defended with ice"), col("blitz", "Blitzed", "pct1", title = "Share blitzed"))),
                            TABLE("Handlers most often blitzed (150+ direct ball screens, season)", limit = 8, rows = SH2[order(-blitz)][1:8], cols = list(col("name", "Ball handler", title = "Season, all teams"), col("picks", "Direct ball screens", "int", title = "Season direct ball screens as ball handler"),
                                                                                                                                                    col("ice", "Iced", "pct1", title = "Share of his direct ball screens defended with ice"), col("blitz", "Blitzed", "pct1", title = "Share blitzed")))),
-                      TAKE(sprintf("**Ice has a clear shape.** The screener stands a median %.1f ft toward the middle of the handler's line to the hoop (other screens %.1f ft), and the screen sits nearer the sideline (%.1f ft against %.1f ft). The shoulder alone separates ice from the rest %.2f of the time",
+                      TAKE(sprintf("**Ice screens share a location pattern.** The screener stands a median %.1f ft toward the middle of the handler's line to the hoop (other screens %.1f ft), and the screen sits nearer the sideline (%.1f ft against %.1f ft). The shoulder alone separates ice from the rest %.2f of the time",
                                    lm_row$ice_med, lm_row$other_med, ds_row$ice_med, ds_row$other_med, lm_row$sep),
                            sprintf("**Ice is a team choice.** %d of %d ices came from %d defenses (%s). %d of the 18 defenses never iced. None came in transition",
                                    teams_ice[ice >= 2, sum(ice)], n_ice, teams_ice[ice >= 2, .N], paste(teams_ice[ice >= 2]$def_name, collapse = ", "), teams_ice[ice == 0, .N]),
-                           sprintf("**Ice leans to one side.** %d of %d ices were on the offense's left half, against %s of other screens. With 14 cases that may be chance or the icing teams' habit",
+                           sprintf("**Most ices came on the offense's left.** %d of %d ices were on the offense's left half, against %s of other screens. With 14 cases that may be chance or the icing teams' habit",
                                    G[call == "ice", sum(side_left)], n_ice, pct(left_all)),
                            sprintf("**A simple rule would mostly be wrong.** Screens on the middle shoulder (3+ ft) within 15 ft of a sideline number %d, and %d of them were iced (%s right, catching %d of %d). Limited to the icing defenses, %d screens and %d iced (%s)",
                                    nrow(flag), flag[call == "ice", .N], pct(flag[call == "ice", .N] / nrow(flag)), flag[call == "ice", .N], n_ice,
                                    nrow(flag_t), flag_t[call == "ice", .N], pct(flag_t[call == "ice", .N] / max(1, nrow(flag_t)))),
-                           sprintf("**Blitz has no clear shape.** The %d blitzes came from %d defenses with a median %.1f s to act (other screens %.1f s). No season handler with 150+ direct ball screens is blitzed on more than %s of them, so the attacker does not predict it either",
+                           sprintf("**Blitzes share no location pattern.** The %d blitzes came from %d defenses with a median %.1f s to act (other screens %.1f s). No season handler with 150+ direct ball screens is blitzed on more than %s of them, so the handler's identity does not predict it either",
                                    n_blz, uniqueN(G[call == "blitz"]$def_name), G[call == "blitz", median(time_to_act)], G[!call %in% c("ice", "blitz"), median(time_to_act)], pct(max(SH2$blitz), 1))),
                       CAVEAT("14 ices and 4 blitzes. Every rate here has a wide interval, and the season files cannot cross coverage with location",
                              "A separate ice detector (shoulder, sideline distance and the defense's scheme) is plausible. Blitz needs more games"))
@@ -1110,7 +1113,7 @@ sec_rare_geo <- function(E) in_E(E, {
   n_tta_diff <- G[abs(time_to_act - shot_clock) > 0.01, .N]
 
   geo_sec <- SECTION("cv-geometry", "Screen Geometry",
-                     P("Where and how a screen is set, and its place in the possession, measured from the tracking (positions then and 0.48 s before). The tables use the pick frame. The separation table and the model test also use 0.4 s before it."),
+                     P("Screen geometry adds nothing measurable to the five main coverages. This section measures where and how a screen is set, and its place in the possession, measured from the tracking (positions then and 0.48 s before). The tables use the pick frame. The separation table and the model test also use 0.4 s before it."),
                      BUL("**Shoulder.** Feet the screener stands toward the middle of the floor (+) or the sideline (−) of the ball handler's straight line to the hoop",
                          "**Distance to the sideline and baseline**, **angle around the hoop** (0° is straight out, 90° along the baseline) and **side of the floor** (from the offense's view)",
                          "**Approach angle.** Between the screener's and the handler's movement over the last 0.48 s. 0° is moving the same way and 180° is head-on",
@@ -1133,11 +1136,11 @@ sec_rare_geo <- function(E) in_E(E, {
                                                                                                   col("lo", "Low", "num2", title = "95% interval from resampling whole games"), col("hi", "High", "num2", title = "95% interval from resampling whole games"),
                                                                                                   col("games_better", "Games better", "int", title = "Held-out games (of 10) where the added inputs helped"))),
                      TAKE("**Geometry adds nothing measurable to the five main coverages.** From −1 s to +0.4 s the change in log loss stays between −0.003 and +0.010. Every interval clear of zero is a small loss (geometry at −1 s)",
-                          sprintf("**Single measures stay near a coin flip.** Separations sit near 0.5 to 0.6 and the best is %.2f. The defenders' own levels and distances already carry what the geometry implies",
+                          sprintf("**Single measures stay near a coin flip.** Separations sit near 0.5 to 0.6 and the best is %.2f. The defenders' own levels and distances already contain the information in the geometry",
                                   max(unlist(gsep_w[, -1]), na.rm = TRUE)),
                           "**Time to act and the shot clock score the same** (differences of 0.0002). They only differ in the last seconds of a period. I used time to act in the models because it is the clock the offense actually faces",
                           "**Geometry matters for ice**, the one coverage it describes well"),
-                     CAVEAT("These measures enter a linear model here. A transformer sees the same positions directly"))
+                     CAVEAT("These measures enter a linear model here. A transformer takes the same positions as raw inputs"))
   list(rare = rare_sec, geo = geo_sec)
 })
 
@@ -1179,7 +1182,7 @@ sec_who <- function(E) in_E(E, {
   LL[, s_tier := fifelse(is.na(s_pop), NA_character_, fifelse(s_pop >= 0.08, s_lv[3], fifelse(s_pop >= 0.02, s_lv[2], s_lv[1])))]
   OU <- LL[cov %in% c("over", "under")]
   SECTION("cv-who", "Team Plans and Attackers",
-          P("Coverage is a team plan adjusted for matchups. With ten games each defense is seen once (Zaragoza, Breogan and Gran Canaria twice), so the tracked games alone cannot teach a model a team's scheme."),
+          P("Coverage is a team plan adjusted for matchups. With ten games each defense is seen once (Zaragoza, Breogan and Gran Canaria twice), so the tracked games alone are too few to train a model on a team's scheme."),
           MIXTABLE("Each defense, game by game", team_g, list(col("def_name", "Defense", title = "The defending team"), col("game", "Game", title = "SkillCorner game id")),
                    base = base, b5 = b5, extra = list(col("top", "Main coverage", "pct", title = "Share of its screens that got its most common coverage")),
                    extra_in = list(full = "top"), n_title = "Screens it defended in that game"),
@@ -1192,8 +1195,8 @@ sec_who <- function(E) in_E(E, {
           MIXTABLE("Ball handler's defenders with 20+ screens", bd_mix[order(-n)], list(col("bd_name", "Handler's defender", title = "The defender of the ball handler (ballhandlerDefId)"), col("def_name", "Team", title = "His team")),
                    base = base, b5 = b5, limit = 15, extra = list(col("under_ou", "Under share", "pct", title = "Among his over and under screens, the share where he went under")),
                    extra_in = list(full = "under_ou", h = "under_ou"), n_title = "Screens in which he guarded the ball handler"),
-          H("Does the Attacker's Shooting Change the Coverage?"),
-          P("The season files give, for every ACB player, the coverages he faced as a handler and as a screener over 293 games. Coaching logic says defenders go under non-shooters and drop against rollers more than poppers."),
+          H("Coverage Against the Attacker's Season Shooting"),
+          P("The season files give, for every ACB player, the coverages he faced as a handler and as a screener over 293 games. Coaching logic says defenders go under against non-shooters and drop against rollers more than against poppers."),
           GRID(SCAT("Handlers: going under against off-the-dribble three volume", points = SH[, .(x = r2(od3_100, 1), y = r2(under, 3), g = as.integer(od3p < lg_od3p),
                                                                                                   tip = sprintf("%s\n%d screens with a coverage as handler\n%.1f off-dribble 3PA per 100 possessions\n%.0f%% under", name, h_called, od3_100, 100 * under))],
                     groups = c("off-dribble 3P% at or above league", "below league"), xlabel = "season off-dribble 3PA per 100 possessions",
@@ -1255,7 +1258,7 @@ sec_ready <- function(E) in_E(E, {
   ho_tab <- sort(table(ho$cov), decreasing = TRUE)
   cnt_col <- function(k, l, g) col(k, l, "int", group = g, title = sprintf("Screens with %s", l))
   SECTION("cv-ready", "Data and Baselines",
-          P("How much tracking there is around each screen, how the screens spread over the games, and the bar a model must beat."),
+          P(sprintf("The best simple baseline scores %.2f log loss, so the signal has to come from the tracking. This section shows how much tracking there is around each screen, how the screens spread over the games, and the baselines a model must beat.", min(BS$ll[1:6]))),
           H("Tracking Around the Screen"),
           TABLE("Tracking available at each moment", limit = 30, rows = WR[t %in% c(-3, -2, -1.6, -1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2, 1.6, 2)], cols = list(col("t", "Seconds", "num1", title = "Seconds from the pick frame"),
                                                                                                                                                        col("have4", "Four players", "pct", title = "Share of screens with the handler, screener and both defenders tracked, inside the same possession"),
@@ -1277,14 +1280,14 @@ sec_ready <- function(E) in_E(E, {
                              list(label = "Screener's defender", keys = c("game", "match", "n", "c_drop", "c_show", "c_switch")))),
           H("Simple Baselines"),
           BUL("**How they work.** Each baseline predicts a screen's coverage from the shares in a reference group, with one screen of each coverage added so nothing gets probability zero, and the league mix added with the weight of five screens",
-              "**No peeking.** Groups built from games leave out the screen's own game. 'Earlier coverages' and 'previous coverage' use only screens before this one in the same game",
-              "**Season baseline.** The handler's season share of over, under, switch, ice and blitz times the screener's season share of show and drop, each pulled toward the league with the weight of 20 screens",
+              "**Leave-one-game-out groups.** Groups built from games leave out the screen's own game. 'Earlier coverages' and 'previous coverage' use only screens before this one in the same game",
+              "**Season baseline.** The handler's season share of over, under, switch, ice and blitz times the screener's season share of show and drop, each shrunk toward the league mix with the weight of 20 screens",
               sprintf("**Scores.** Accuracy is how often the most likely coverage was right. Log loss is the average of minus the log of the probability given to the true coverage. Lower is better, and guessing all seven equally scores %.2f", ll_unif)),
           TABLE("Baselines on the seven-coverage label", limit = 8, rows = BS, cols = list(col("base", "Baseline", title = "Where the coverage shares come from"), col("n", "Screens", "int", title = "Screens scored"),
                                                                                             col("acc", "Accuracy", "pct", title = "Share of screens where the most likely coverage was the true one"),
                                                                                             col("ll", "Log loss", "num2", ref = BS$ll[1], scale = 0.15, low = TRUE, title = "Average of minus the log of the probability given to the true coverage. Lower is better"))),
-          TAKE(sprintf("**The bar from league shares alone is %.2f.** Its accuracy is only %s because over · drop and over · show are nearly tied, so which one it screens flips from game to game", BS$ll[1], pct(BS$acc[1])),
-               sprintf("**Context alone says little.** No honest look-up moves log loss by more than %.2f (best is '%s' at %.2f)", BS$ll[1] - min(BS$ll[1:6]), BS$base[which.min(BS$ll[1:6])], min(BS$ll[1:6])),
+          TAKE(sprintf("**League shares alone score %.2f log loss.** Its accuracy is only %s because over · drop and over · show are nearly tied, so which one it picks flips from game to game", BS$ll[1], pct(BS$acc[1])),
+               sprintf("**Context alone barely moves log loss.** No look-up that leaves out the screen's own game moves log loss by more than %.2f (best is '%s' at %.2f)", BS$ll[1] - min(BS$ll[1:6]), BS$base[which.min(BS$ll[1:6])], min(BS$ll[1:6])),
                sprintf("**A team's game plan is worth at most %.2f.** That is the score with the defense's whole-game mix, which includes the answer", BS$ll[7]),
                "**So the signal has to come from the tracking around the screen** (When It Shows)",
                sprintf("**Ice (%d) and blitz (%d) cannot be learned from %s screens.** I left them out of the model", cnt[["ice"]], cnt[["blitz"]], int(n7))))
@@ -1293,8 +1296,8 @@ sec_ready <- function(E) in_E(E, {
 sec_plan <- function(E) in_E(E, {
   SECTION("cv-plan", "What This Means for the Model",
           BUL(sprintf("**Label.** Five coverages. Ice (%d) and blitz (%d) are too rare to learn", cnt[["ice"]], cnt[["blitz"]]),
-              "**Timing.** Show or drop reads before the screen. Under or over and switch mostly show after it, so a read before the screen leans on set-up and context",
-              "**Switches are the gap.** The size of the screener's defender, a cross-match and an earlier switch all move the switch rate. The live model has read size since 2026-11-19 but still misses the possession's history (Reading Switches)",
+              "**Timing.** Show or drop is predictable before the screen. Under or over and switch mostly show after it, so a prediction before the screen depends on set-up and context",
+              "**Switches are the weakest coverage.** The size of the screener's defender, a cross-match and an earlier switch all move the switch rate. The live model has had a size input since 2026-11-19 but has no input for the possession's history (Predicting Switches)",
               "**Personnel needs care.** Guard, wing or big is fair for a coach's question, but it should come from data outside the graded game (Who Is in the Screen)",
               "**Never inputs.** bhrOutcomes, scrOutcomes, direct, and anything about the shot or points. All are recorded after the coverage",
               sprintf("**Size.** %s labelled screens, about %d per game, with most defenses seen in one game only. Split by game and report each held-out game", int(n7), round(n7 / 10))))
@@ -1314,8 +1317,13 @@ topic_coverage <- function(BL) {
   rg <- sec_rare_geo(E)
   sections <- list(sec_label(E), sec_motion(E), sec_timing(E), sec_context(E), sec_people(E), sec_before(E), sec_switch(E),
                    rg$rare, rg$geo, sec_who(E), sec_outcomes(E), sec_ready(E), sec_plan(E))
+  # The hook: the over share, and the share of switches the live model gets as its top coverage (when its caches load).
+  over_share <- pct((E$cnt[["over · drop"]] + E$cnt[["over · show"]]) / E$n7)
+  sw_rec <- if (!is.null(E$MR)) merge(E$L5, E$MR, by = "id")[joint7 == "switch", mean(read_sw)] else NA_real_
+  hook <- if (is.na(sw_rec)) sprintf("Over · drop and over · show make up %s of ball screens in the ten tracked games.", over_share) else
+    sprintf("Over · drop and over · show make up %s of ball screens in the ten tracked games, and only %s of switches get switch as the live model's top coverage.", over_share, pct(sw_rec))
   DOC("coverage", "Screen Coverage EDA",
-      "How defenses guard ball screens in the ten tracked games. What each coverage looks like, when it shows, who is in the screen, what comes before it, and why switches are hard to read.",
+      paste(hook, "This page tests which parts of the tracking and the game situation separate the coverages, and how early each one becomes visible."),
       Filter(Negate(is.null), sections),
-      meta = "Descriptive, plus the live screen coverage model's held-out reads and one small held-out check (Reading Switches).")
+      meta = "Descriptive, plus the live screen coverage model's held-out predictions and one small held-out check (Predicting Switches).")
 }

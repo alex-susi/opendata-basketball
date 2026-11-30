@@ -1,4 +1,4 @@
-// Live screen-coverage forecasts for the Screen Coverage Read card (CoveragePanel.svelte).
+// Live screen-coverage forecasts for the Screen Coverage Prediction card (CoveragePanel.svelte).
 //
 // coverage_frames.json is written by screen_coverage/01_scripts/06_export_live.R in export schema 2 (coverage product
 // plan Phase 7, 2026-11-28). For every five-coverage screen it keeps three things apart:

@@ -3,7 +3,7 @@
 # 2026-11-28).
 #   Rscript screen_coverage/01_scripts/06_export_live.R
 #
-# Writes web/public/data/coverage_frames.json, read by the viewer's Screen Coverage Read card
+# Writes web/public/data/coverage_frames.json, read by the viewer's Screen Coverage Prediction card
 # (web/src/components/CoveragePanel.svelte, web/src/lib/coverage.ts), and web/public/data/coverage_attention.json for
 # the Model Attention toggle.
 #

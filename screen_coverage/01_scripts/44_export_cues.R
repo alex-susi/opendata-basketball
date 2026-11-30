@@ -2,7 +2,7 @@
 # Screen coverage, step 44: the play viewer's observed cues (coverage product plan Phase 7, 2026-11-28).
 #   Rscript screen_coverage/01_scripts/44_export_cues.R
 #
-# Writes web/public/data/coverage_cues.json, read by the viewer's Screen Coverage Read card, which shows each defender's cues
+# Writes web/public/data/coverage_cues.json, read by the viewer's Screen Coverage Prediction card, which shows each defender's cues
 # beside his options (web/src/components/CoveragePanel.svelte, web/src/lib/cues.ts).
 #
 # The plan keeps three layers apart: the forecast (coverage_frames.json, 06_export_live.R), the observed cues (this

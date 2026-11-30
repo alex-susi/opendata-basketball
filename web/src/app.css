@@ -707,7 +707,7 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 @media (max-width: 760px) {
   .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "ctrl" "viewer" "side" "left"; padding: 8px; gap: 8px; }
   /* The page grows with its content and scrolls (2026-11-21): held to the window's height, the viewer row was squeezed
-     and the trace panel and Screen Coverage Read ran over the Display panel. */
+     and the trace panel and Screen Coverage Prediction ran over the Display panel. */
   .app { height: auto; grid-template-rows: auto; }
   .viewer { min-height: 0; }
   .side { flex-direction: column; }
@@ -1012,7 +1012,7 @@ h1, h2, p, ul { margin: 0; padding: 0; }
   font-size: 9.5px; font-style: normal; font-weight: 800; letter-spacing: .03em; line-height: 1.45; vertical-align: 1px;
 }
 
-/* Coverage Read card (Annotations.svelte, lib/coverage.ts): one bar per screen-coverage call, the leading call in
+/* Coverage Prediction card (Annotations.svelte, lib/coverage.ts): one bar per screen-coverage call, the leading call in
    full ink; the bar colours are the strips' call colours stepped for the dark card. */
 /* Fixed width, so the card keeps its size for a screen whatever the numbers; long names are cut with an ellipsis. */
 /* Wide enough for the table's longest names and joint calls ("#12 Steinbergs", "Under + Show") at 11px. */

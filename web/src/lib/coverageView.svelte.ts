@@ -1,4 +1,4 @@
-// Which screen the Screen Coverage Read follows, and when the recorded coverage may be seen (coverage product plan,
+// Which screen the Screen Coverage Prediction follows, and when the recorded coverage may be seen (coverage product plan,
 // Phase 3, 2026-11-21).
 //
 // Three things are kept apart on purpose:

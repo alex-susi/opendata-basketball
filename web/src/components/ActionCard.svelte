@@ -107,7 +107,7 @@
     const screen = ann.screens.find((r) => r.f === ev.f && r.kind === ev.kind);
     // Coverage shows here whether or not Defensive Context (the court drawing's toggle) is on, once the screen's recorded
     // coverage may be seen (Predict mode hides a pick's until it is revealed, lib/coverageView.svelte.ts). A pick ahead of
-    // playback reads "TBD", like the Coverage Read card, until its pick frame (leakage audit, 2026-11-28).
+    // playback reads "TBD", like the Coverage Prediction card, until its pick frame (leakage audit, 2026-11-28).
     return screen ? { lines: screenLines(play, screen, true, recordedPending(play, screen)) } : none;
   }
   // A tall card (more than three groups and at least TALL rows) puts its groups in two columns, so it is shorter and

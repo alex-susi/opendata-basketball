@@ -1,4 +1,4 @@
-// Screen selection, recorded-coverage hiding and the forecast helpers of the Screen Coverage Read
+// Screen selection, recorded-coverage hiding and the forecast helpers of the Screen Coverage Prediction
 // (lib/coverageView.svelte.ts, lib/coverage.ts; coverage product plan Phase 3).
 import { beforeEach, describe, expect, it } from "vitest";
 import { BALL_PARTS, BIG_PARTS, coverageSchemaOk, favorite, partSeries, readAt, stopFrames, stripPolygons, traceOf, type CoverageFile, type CoverageScreen } from "../src/lib/coverage";

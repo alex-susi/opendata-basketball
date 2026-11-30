@@ -5,7 +5,7 @@
   //   Possession Context  how the possession began, chances and offensive rebounds, passes, dribbles and touches so
   //                       far, who has had the ball, the game state, free throws.
   //   Data Quality        the chance's tracking quality index and how many players are extrapolated now.
-  //   Coverage Read       CoveragePanel.svelte, drawn here as a card while the court is at least 480 px wide (never
+  //   Coverage Prediction CoveragePanel.svelte, drawn here as a card while the court is at least 480 px wide (never
   //                       below the court, owner 2026-11-24): the selected screen, each defender's forecast, Expected
   //                       against Actual, the recorded coverage once the screen is set.
 //                       Each defender's section also holds his observed cues (depth, distances, closing speeds).

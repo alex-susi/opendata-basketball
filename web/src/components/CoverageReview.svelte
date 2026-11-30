@@ -4,7 +4,7 @@
   //   Open case      loads the possession, pins its screen and pauses 2 s before the pick marker
   //   Blind stage    the forecast and the recorded coverage stay hidden (coverageView.svelte.ts, blind). Stamp each
   //                  moment at the frame on the court, mark it unsure or "none", and pick what each player did
-  //   After reveal   the Screen Coverage Read shows the forecast trace and the recorded coverage. Judge the forecast
+  //   After reveal   the Screen Coverage Prediction shows the forecast trace and the recorded coverage. Judge the forecast
   //                  and the label
   // Answers are saved in this browser after every change; Export CSV writes review_cases.csv.
   import { covView, picksOf, rawCoverage, screenKey } from "../lib/coverageView.svelte";
