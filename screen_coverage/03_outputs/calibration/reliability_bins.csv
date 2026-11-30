@@ -107,110 +107,110 @@ logistic,joint,under + show,40-50%,0.445,0.488,589,430.2
 logistic,joint,under + show,50-60%,0.544,0.633,309,197.9
 logistic,joint,under + show,60-70%,0.64,0.745,161,98.5
 logistic,joint,under + show,70-80%,0.738,0.496,54,20
-transformer,big,drop,0-10%,0.04,0.037,12380,10245.2
-transformer,big,drop,10-20%,0.149,0.152,7950,6258.8
-transformer,big,drop,20-30%,0.25,0.282,8841,6380.7
-transformer,big,drop,30-40%,0.349,0.378,8830,6321.5
-transformer,big,drop,40-50%,0.45,0.449,7989,5661.5
-transformer,big,drop,50-60%,0.55,0.508,8097,5668
-transformer,big,drop,60-70%,0.651,0.607,8363,6141.6
-transformer,big,drop,70-80%,0.751,0.703,8937,6737.1
-transformer,big,drop,80-90%,0.849,0.844,8320,6658.5
-transformer,big,drop,90-100%,0.93,0.964,3684,2856.1
-transformer,big,show,0-10%,0.059,0.043,10270,8402.6
-transformer,big,show,10-20%,0.148,0.192,12377,9388
-transformer,big,show,20-30%,0.249,0.289,11380,8407.4
-transformer,big,show,30-40%,0.349,0.377,10296,7333.4
-transformer,big,show,40-50%,0.448,0.438,9496,6688.9
-transformer,big,show,50-60%,0.55,0.503,8497,6235.5
-transformer,big,show,60-70%,0.648,0.629,7342,5449.6
-transformer,big,show,70-80%,0.749,0.76,5985,4661.1
-transformer,big,show,80-90%,0.848,0.867,4652,3910.8
-transformer,big,show,90-100%,0.933,0.93,3096,2451.6
-transformer,big,switch,0-10%,0.052,0.064,43352,32239.4
-transformer,big,switch,10-20%,0.143,0.149,21749,16259
-transformer,big,switch,20-30%,0.243,0.242,8798,6830
-transformer,big,switch,30-40%,0.344,0.28,4229,3412.8
-transformer,big,switch,40-50%,0.447,0.359,2181,1742.7
-transformer,big,switch,50-60%,0.544,0.436,1369,1134.9
-transformer,big,switch,60-70%,0.644,0.596,818,656.7
-transformer,big,switch,70-80%,0.744,0.604,535,406.2
-transformer,big,switch,80-90%,0.847,0.835,282,208.4
+transformer,big,drop,0-10%,0.04,0.037,12341,10212.6
+transformer,big,drop,10-20%,0.149,0.151,7958,6271.7
+transformer,big,drop,20-30%,0.25,0.281,8850,6394.3
+transformer,big,drop,30-40%,0.349,0.379,8849,6327.5
+transformer,big,drop,40-50%,0.45,0.45,8005,5669.7
+transformer,big,drop,50-60%,0.55,0.506,8121,5691.1
+transformer,big,drop,60-70%,0.652,0.611,8347,6122.7
+transformer,big,drop,70-80%,0.751,0.703,8946,6752.1
+transformer,big,drop,80-90%,0.849,0.844,8296,6632.2
+transformer,big,drop,90-100%,0.93,0.964,3678,2855.1
+transformer,big,show,0-10%,0.059,0.043,10236,8371.5
+transformer,big,show,10-20%,0.148,0.19,12381,9401.5
+transformer,big,show,20-30%,0.249,0.288,11386,8404.4
+transformer,big,show,30-40%,0.349,0.377,10309,7337.5
+transformer,big,show,40-50%,0.448,0.442,9526,6714.1
+transformer,big,show,50-60%,0.55,0.5,8472,6206.5
+transformer,big,show,60-70%,0.649,0.63,7374,5481.9
+transformer,big,show,70-80%,0.749,0.762,6041,4714.6
+transformer,big,show,80-90%,0.848,0.87,4574,3849
+transformer,big,show,90-100%,0.933,0.929,3092,2447.9
+transformer,big,switch,0-10%,0.052,0.064,43327,32207
+transformer,big,switch,10-20%,0.143,0.149,21789,16291.9
+transformer,big,switch,20-30%,0.243,0.244,8815,6859.3
+transformer,big,switch,30-40%,0.344,0.276,4208,3393.5
+transformer,big,switch,40-50%,0.446,0.365,2177,1738.1
+transformer,big,switch,50-60%,0.544,0.434,1369,1133.9
+transformer,big,switch,60-70%,0.643,0.596,824,658.4
+transformer,big,switch,70-80%,0.744,0.607,525,400.3
+transformer,big,switch,80-90%,0.846,0.837,279,207.5
 transformer,big,switch,90-100%,0.928,1,78,39.1
-transformer,guard,over,0-10%,0.058,0.051,2438,1821.6
-transformer,guard,over,10-20%,0.15,0.144,2762,2172.6
-transformer,guard,over,20-30%,0.252,0.266,2852,2261.2
-transformer,guard,over,30-40%,0.352,0.368,4076,3272.1
-transformer,guard,over,40-50%,0.452,0.497,5820,4408.2
-transformer,guard,over,50-60%,0.553,0.529,7972,5853.8
-transformer,guard,over,60-70%,0.653,0.659,11606,8336.2
-transformer,guard,over,70-80%,0.752,0.748,15241,11110.6
-transformer,guard,over,80-90%,0.852,0.851,17609,13535.7
-transformer,guard,over,90-100%,0.936,0.918,13015,10157.1
-transformer,guard,switch,0-10%,0.052,0.064,43352,32239.4
-transformer,guard,switch,10-20%,0.143,0.149,21749,16259
-transformer,guard,switch,20-30%,0.243,0.242,8798,6830
-transformer,guard,switch,30-40%,0.344,0.28,4229,3412.8
-transformer,guard,switch,40-50%,0.447,0.359,2181,1742.7
-transformer,guard,switch,50-60%,0.544,0.436,1369,1134.9
-transformer,guard,switch,60-70%,0.644,0.596,818,656.7
-transformer,guard,switch,70-80%,0.744,0.604,535,406.2
-transformer,guard,switch,80-90%,0.847,0.835,282,208.4
+transformer,guard,over,0-10%,0.058,0.051,2405,1792.4
+transformer,guard,over,10-20%,0.149,0.141,2766,2179.2
+transformer,guard,over,20-30%,0.252,0.266,2854,2264.5
+transformer,guard,over,30-40%,0.352,0.365,4071,3268.2
+transformer,guard,over,40-50%,0.452,0.495,5849,4430.4
+transformer,guard,over,50-60%,0.553,0.531,7975,5843.1
+transformer,guard,over,60-70%,0.653,0.661,11611,8350.7
+transformer,guard,over,70-80%,0.752,0.747,15262,11123.5
+transformer,guard,over,80-90%,0.852,0.852,17595,13530
+transformer,guard,over,90-100%,0.936,0.918,13003,10147.1
+transformer,guard,switch,0-10%,0.052,0.064,43327,32207
+transformer,guard,switch,10-20%,0.143,0.149,21789,16291.9
+transformer,guard,switch,20-30%,0.243,0.244,8815,6859.3
+transformer,guard,switch,30-40%,0.344,0.276,4208,3393.5
+transformer,guard,switch,40-50%,0.446,0.365,2177,1738.1
+transformer,guard,switch,50-60%,0.544,0.434,1369,1133.9
+transformer,guard,switch,60-70%,0.643,0.596,824,658.4
+transformer,guard,switch,70-80%,0.744,0.607,525,400.3
+transformer,guard,switch,80-90%,0.846,0.837,279,207.5
 transformer,guard,switch,90-100%,0.928,1,78,39.1
-transformer,guard,under,0-10%,0.041,0.042,38301,29812.1
-transformer,guard,under,10-20%,0.145,0.168,16049,11876.9
-transformer,guard,under,20-30%,0.247,0.206,10613,7533
-transformer,guard,under,30-40%,0.346,0.358,6759,4849
-transformer,guard,under,40-50%,0.447,0.442,4364,3263.8
-transformer,guard,under,50-60%,0.55,0.565,3115,2400.8
-transformer,guard,under,60-70%,0.647,0.701,1996,1558.3
-transformer,guard,under,70-80%,0.747,0.757,1440,1109.6
-transformer,guard,under,80-90%,0.835,0.818,664,477.6
+transformer,guard,under,0-10%,0.042,0.042,38271,29790.2
+transformer,guard,under,10-20%,0.145,0.167,16022,11862.9
+transformer,guard,under,20-30%,0.247,0.209,10645,7562.3
+transformer,guard,under,30-40%,0.346,0.356,6821,4878
+transformer,guard,under,40-50%,0.447,0.442,4380,3274.2
+transformer,guard,under,50-60%,0.55,0.565,3093,2395.1
+transformer,guard,under,60-70%,0.647,0.709,1979,1542.6
+transformer,guard,under,70-80%,0.747,0.761,1427,1099.2
+transformer,guard,under,80-90%,0.835,0.816,663,476.4
 transformer,guard,under,90-100%,0.918,0.692,90,47.9
-transformer,joint,over + drop,0-10%,0.04,0.042,16818,13813.8
-transformer,joint,over + drop,10-20%,0.15,0.138,11785,8966.4
-transformer,joint,over + drop,20-30%,0.249,0.258,12441,8833.3
-transformer,joint,over + drop,30-40%,0.349,0.334,10806,7494.3
-transformer,joint,over + drop,40-50%,0.449,0.414,9702,6702.3
-transformer,joint,over + drop,50-60%,0.548,0.516,7298,5412.1
-transformer,joint,over + drop,60-70%,0.648,0.605,5283,4214.8
-transformer,joint,over + drop,70-80%,0.748,0.719,4166,3433.7
-transformer,joint,over + drop,80-90%,0.848,0.86,3670,3055.7
-transformer,joint,over + drop,90-100%,0.923,0.962,1422,1002.7
-transformer,joint,over + show,0-10%,0.053,0.057,18677,14814.7
-transformer,joint,over + show,10-20%,0.147,0.18,15167,11230.4
-transformer,joint,over + show,20-30%,0.248,0.279,11653,8421.1
-transformer,joint,over + show,30-40%,0.35,0.337,9439,6789.4
-transformer,joint,over + show,40-50%,0.447,0.44,7542,5469.8
-transformer,joint,over + show,50-60%,0.548,0.532,6467,4680.5
-transformer,joint,over + show,60-70%,0.649,0.656,4972,3811.4
-transformer,joint,over + show,70-80%,0.748,0.783,3919,3200.5
-transformer,joint,over + show,80-90%,0.849,0.855,3548,2971.5
-transformer,joint,over + show,90-100%,0.931,0.938,2007,1540
-transformer,joint,switch,0-10%,0.052,0.064,43352,32239.4
-transformer,joint,switch,10-20%,0.143,0.149,21749,16259
-transformer,joint,switch,20-30%,0.243,0.242,8798,6830
-transformer,joint,switch,30-40%,0.344,0.28,4229,3412.8
-transformer,joint,switch,40-50%,0.447,0.359,2181,1742.7
-transformer,joint,switch,50-60%,0.544,0.436,1369,1134.9
-transformer,joint,switch,60-70%,0.644,0.596,818,656.7
-transformer,joint,switch,70-80%,0.744,0.604,535,406.2
-transformer,joint,switch,80-90%,0.847,0.835,282,208.4
+transformer,joint,over + drop,0-10%,0.04,0.042,16777,13780.1
+transformer,joint,over + drop,10-20%,0.15,0.137,11785,8976.2
+transformer,joint,over + drop,20-30%,0.249,0.259,12481,8881
+transformer,joint,over + drop,30-40%,0.349,0.334,10812,7478.8
+transformer,joint,over + drop,40-50%,0.449,0.414,9683,6685.3
+transformer,joint,over + drop,50-60%,0.548,0.513,7309,5417.9
+transformer,joint,over + drop,60-70%,0.648,0.607,5302,4237.7
+transformer,joint,over + drop,70-80%,0.748,0.721,4172,3430
+transformer,joint,over + drop,80-90%,0.848,0.861,3650,3040.9
+transformer,joint,over + drop,90-100%,0.923,0.962,1420,1001
+transformer,joint,over + show,0-10%,0.053,0.056,18608,14761.6
+transformer,joint,over + show,10-20%,0.146,0.179,15176,11238.9
+transformer,joint,over + show,20-30%,0.248,0.278,11715,8445.6
+transformer,joint,over + show,30-40%,0.349,0.341,9415,6786.3
+transformer,joint,over + show,40-50%,0.447,0.435,7569,5485.7
+transformer,joint,over + show,50-60%,0.548,0.536,6492,4707.7
+transformer,joint,over + show,60-70%,0.649,0.655,4965,3807.8
+transformer,joint,over + show,70-80%,0.748,0.782,3933,3212.6
+transformer,joint,over + show,80-90%,0.849,0.857,3517,2946.9
+transformer,joint,over + show,90-100%,0.931,0.937,2001,1535.9
+transformer,joint,switch,0-10%,0.052,0.064,43327,32207
+transformer,joint,switch,10-20%,0.143,0.149,21789,16291.9
+transformer,joint,switch,20-30%,0.243,0.244,8815,6859.3
+transformer,joint,switch,30-40%,0.344,0.276,4208,3393.5
+transformer,joint,switch,40-50%,0.446,0.365,2177,1738.1
+transformer,joint,switch,50-60%,0.544,0.434,1369,1133.9
+transformer,joint,switch,60-70%,0.643,0.596,824,658.4
+transformer,joint,switch,70-80%,0.744,0.607,525,400.3
+transformer,joint,switch,80-90%,0.846,0.837,279,207.5
 transformer,joint,switch,90-100%,0.928,1,78,39.1
-transformer,joint,under + drop,0-10%,0.029,0.033,54440,41775.8
-transformer,joint,under + drop,10-20%,0.144,0.143,13502,9825.5
-transformer,joint,under + drop,20-30%,0.245,0.249,7225,5125.6
-transformer,joint,under + drop,30-40%,0.345,0.317,3910,2863.3
-transformer,joint,under + drop,40-50%,0.445,0.492,1803,1400.8
-transformer,joint,under + drop,50-60%,0.549,0.666,1261,1004.6
-transformer,joint,under + drop,60-70%,0.641,0.689,822,636.2
-transformer,joint,under + drop,70-80%,0.74,0.817,362,264.8
+transformer,joint,under + drop,0-10%,0.029,0.033,54398,41743.4
+transformer,joint,under + drop,10-20%,0.144,0.142,13530,9854.3
+transformer,joint,under + drop,20-30%,0.245,0.249,7296,5166.9
+transformer,joint,under + drop,30-40%,0.345,0.318,3860,2821.6
+transformer,joint,under + drop,40-50%,0.445,0.493,1799,1406.1
+transformer,joint,under + drop,50-60%,0.549,0.666,1260,1004.2
+transformer,joint,under + drop,60-70%,0.641,0.691,823,636.7
+transformer,joint,under + drop,70-80%,0.74,0.817,359,263.5
 transformer,joint,under + drop,80-90%,0.815,0.917,66,32.2
-transformer,joint,under + show,0-10%,0.034,0.034,62587,47438.1
-transformer,joint,under + show,10-20%,0.141,0.129,13241,9521.7
-transformer,joint,under + show,20-30%,0.243,0.208,4113,3215.7
-transformer,joint,under + show,30-40%,0.345,0.347,1705,1414.7
-transformer,joint,under + show,40-50%,0.443,0.438,909,713
-transformer,joint,under + show,50-60%,0.544,0.51,534,407.6
-transformer,joint,under + show,60-70%,0.642,0.682,230,172.7
-transformer,joint,under + show,70-80%,0.74,0.789,72,45.5
+transformer,joint,under + show,0-10%,0.034,0.034,62544,47412.1
+transformer,joint,under + show,10-20%,0.141,0.129,13309,9567.7
+transformer,joint,under + show,20-30%,0.243,0.208,4098,3206.4
+transformer,joint,under + show,30-40%,0.345,0.349,1727,1432.8
+transformer,joint,under + show,40-50%,0.443,0.441,892,695.2
+transformer,joint,under + show,50-60%,0.543,0.52,520,397.8
+transformer,joint,under + show,60-70%,0.642,0.681,230,172.2
+transformer,joint,under + show,70-80%,0.738,0.786,71,44.8

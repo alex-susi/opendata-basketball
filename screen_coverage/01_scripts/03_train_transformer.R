@@ -77,6 +77,16 @@
 # --drop=<input,input> (2026-11-29, with --data=episodes_v2 --pairs --motion=trailing): trailing B2 with the named
 # player inputs left out of every history moment (first run · accel,turn, after 51_input_importance.R found both
 # covered by the speed and velocity history). Rows, architecture and every other input are unchanged.
+#
+# --mirror=both (owner, 2026-11-29, with --data=episodes_v2 --pairs --motion=trailing): each history is still mirrored
+# so the screener is on y >= 0 at the prediction frame, but training flips half the rows to the other side at random,
+# and every prediction (stopping score, test and validation forecasts) averages the two sides. The read then no
+# longer jumps on the frame the screener crosses the middle of the floor. Default --mirror=now is the live rule.
+# --mirror=none (owner, 2026-11-29): no mirroring at all. Every history keeps the court as turned for the attack (hoop
+# at +x), so the side of the floor stays in the inputs and nothing flips when the screener crosses the middle.
+#
+# --level-memory (owner, 2026-11-29, with --data=episodes_v2 --pairs --motion=trailing): level hold replaced by the
+# fold's level memory from 54_level_memory.R. Rows, architecture and every other input are unchanged.
 ## ═════════════════════════════════════════════════════════════════════════════
 
 source_root <- function() {
@@ -193,6 +203,15 @@ if (MOTION == "trailing" && LOOKBACK > 40L) seq_path <- file.path(data_dir, "seq
 DROP_FEATS <- if (is.na(arg("drop", NA_character_))) character(0) else strsplit(arg("drop"), ",")[[1]]
 if (length(DROP_FEATS) && MOTION != "trailing") stop("--drop is built for trailing B2: add --data=episodes_v2 --pairs --motion=trailing")
 if (!all(DROP_FEATS %in% setdiff(SEQ_FEATS, c("x", "y", "present")))) stop("--drop takes player inputs other than x, y and present: ", paste(DROP_FEATS, collapse = ", "))
+# Mirror experiment (owner, 2026-11-29): --mirror=both trains on both sides of the floor and averages both at prediction.
+MIRROR <- arg("mirror", "now")
+if (!MIRROR %in% c("now", "both", "none")) stop("Unknown --mirror: ", MIRROR)
+if (MIRROR != "now" && MOTION != "trailing") stop("--mirror=both and none are built for trailing B2: add --data=episodes_v2 --pairs --motion=trailing")
+# Level-memory experiment (owner, 2026-11-29): --level-memory replaces the level-hold channel with this fold's level
+# memory from 54_level_memory.R (02_cache/episodes_v2/level_memory.rds): seconds on the current side of a line set from
+# the nine other games, changing side only after clearing a band, + above and - below.
+LEVEL_MEMORY <- "--level-memory" %in% commandArgs(TRUE)
+if (LEVEL_MEMORY && (MOTION != "trailing" || SPACING_TEST)) stop("--level-memory is built for trailing B2 with the cache's own history spacing")
 cat("Writing to", tf_dir, "\n")
 dir.create(tf_dir, recursive = TRUE, showWarnings = FALSE)
 out_path <- file.path(tf_dir, sprintf("seqheads_%d.rds", FOLD))
@@ -284,6 +303,16 @@ if (PERSONNEL && POS_FORM != "none" && POS_INTO == "players") {
   SQ$feats <- nm
   rm(add, pres)
 }
+# --level-memory: this fold's level memory takes the level-hold channel's place (same name, so the rest is unchanged).
+level_memory <- NULL
+if (LEVEL_MEMORY) {
+  LM <- readRDS(file.path(data_dir, "level_memory.rds"))
+  stopifnot(identical(LM$screen_ids, L$P$id), identical(LM$base_offs, SQ$base_offs), identical(LM$rules, SQ$rules),
+            identical(LM$episode_rules, SQ$episode_rules), "lvl_hold" %in% SQ$feats)
+  base[, , , "lvl_hold"] <- LM$channel[[as.character(FOLD)]]
+  level_memory <- list(version = LM$version, lines = LM$lines[fold == FOLD], settings = LM$settings)
+  rm(LM)
+}
 # --history=none: the level-hold channel leaves the players' rows and the contact memory leaves the context.
 if (HISTORY == "none") {
   keep <- !SQ$feats %in% NOHIST_FEATS
@@ -342,7 +371,8 @@ tr_by_screen <- split(tr, X$idx[tr])
 
 #' Raw history [n, 10, K_STEPS, NF] for prediction rows r: now and every SPACING frames back (live 9 steps, now to
 #' -1.6 s), mirrored per row (R/past_only.R, seq_history). SPACING is the cache's own step unless --spacing is given.
-history <- function(r) seq_history(flat, NS, X$idx[r], X$off[r], K_STEPS, SQ$base_offs, SPACING, SQ$feats, SQ$flip)
+history <- function(r) seq_history(flat, NS, X$idx[r], X$off[r], K_STEPS, SQ$base_offs, SPACING, SQ$feats,
+                                   if (MIRROR == "none") character(0) else SQ$flip)
 
 
 
@@ -404,6 +434,24 @@ Cva <- as_c(va)
 Sva <- as_s(va)
 Yva <- torch_tensor(y_all[va], dtype = torch_long())
 Wva <- torch_tensor(w_va / sum(w_va))
+# --mirror=both: the sign that sends a standardised history to the other side of the floor (-1 on the mirrored
+# channels, whose centre is 0, so the flip is exact; masked entries stay 0).
+FLIP_K <- which(SQ$feats %in% SQ$flip)
+SGN <- torch_tensor(ifelse(seq_len(NF) %in% FLIP_K, -1, 1))
+#' Training inputs: half the rows flipped at random under --mirror=both, unchanged otherwise.
+train_x <- function(r) {
+  xt <- as_x(r)
+  if (MIRROR != "both") return(xt)
+  fac <- matrix(1, length(r), NF)
+  fac[runif(length(r)) < 0.5, FLIP_K] <- -1
+  xt * torch_tensor(array(fac, c(length(r), 1, 1, NF)))
+}
+#' Joint log probabilities, the two sides averaged (in probability) under --mirror=both.
+both_logp <- function(net, xt, ct, st) {
+  lp <- joint_logp(net(xt, ct, st))
+  if (MIRROR != "both") return(lp)
+  torch_logsumexp(torch_stack(list(lp, joint_logp(net(xt * SGN, ct, st))), dim = 1), dim = 1) - log(2)
+}
 
 
 
@@ -416,7 +464,7 @@ Wva <- torch_tensor(w_va / sum(w_va))
 # Loss: mean negative log probability of the true joint call. Each random start's best network is saved here.
 nll <- function(logits, yy) -joint_logp(logits)$gather(2, yy$unsqueeze(2))$mean()
 # Validation loss: weighted by the time curve in the timing experiment (equal weights otherwise, the same as nll).
-nll_va <- function(logits) -(joint_logp(logits)$gather(2, Yva$unsqueeze(2))$squeeze(2) * Wva)$sum()
+nll_va <- function(lp) -(lp$gather(2, Yva$unsqueeze(2))$squeeze(2) * Wva)$sum()
 net_path <- function(seed) file.path(tf_dir, sprintf("seqheads_%d_seed%d.pt", FOLD, seed))
 
 t0 <- Sys.time()
@@ -445,7 +493,7 @@ fit_seed <- function(seed) {
     }
     tot <- 0
     for (b in batches) {
-      loss <- nll(net(as_x(b), as_c(b), as_s(b)), torch_tensor(y_all[b], dtype = torch_long()))
+      loss <- nll(net(train_x(b), as_c(b), as_s(b)), torch_tensor(y_all[b], dtype = torch_long()))
       opt$zero_grad()
       loss$backward()
       opt$step()
@@ -453,7 +501,7 @@ fit_seed <- function(seed) {
     }
     # Validation loss: keep the best epoch's weights and stop after PATIENCE epochs without improvement.
     net$eval()
-    vl <- with_no_grad(nll_va(net(Xva, Cva, Sva))$item())
+    vl <- with_no_grad(nll_va(both_logp(net, Xva, Cva, Sva))$item())
     curve[[ep]] <- data.table(seed = seed, epoch = ep, train = tot / length(draw), val = vl)
     if (vl < best - 1e-4) {
       best <- vl
@@ -466,17 +514,22 @@ fit_seed <- function(seed) {
   net$eval()
   torch_save(net, net_path(seed))
   chunks <- split(te, ceiling(seq_along(te) / 2000))
+  # --mirror=both: each output is the average of the two sides.
   parts <- lapply(chunks, function(r) {
-    o <- with_no_grad(net(as_x(r), as_c(r), as_s(r), return_attention = TRUE))
-    w <- as_array(o$attention[[length(o$attention)]])
-    list(prob = as_array(joint_logp(o$logits)$exp()), heads = as_array(torch_sigmoid(o$logits)),
-         att = apply(w[, , 1:4, , drop = FALSE], c(1, 4), mean))
+    xt <- as_x(r)
+    sides <- lapply(if (MIRROR == "both") list(xt, xt * SGN) else list(xt), function(x) {
+      o <- with_no_grad(net(x, as_c(r), as_s(r), return_attention = TRUE))
+      w <- as_array(o$attention[[length(o$attention)]])
+      list(prob = as_array(joint_logp(o$logits)$exp()), heads = as_array(torch_sigmoid(o$logits)),
+           att = apply(w[, , 1:4, , drop = FALSE], c(1, 4), mean))
+    })
+    lapply(setNames(nm = c("prob", "heads", "att")), function(k) Reduce(`+`, lapply(sides, `[[`, k)) / length(sides))
   })
   # Live and timing runs: the validation game's joint-call probabilities at every frame, for selection scores later.
   val_prob <- NULL
   if (WEIGHTED) {
     vchunks <- split(va_all, ceiling(seq_along(va_all) / 2000))
-    val_prob <- do.call(rbind, lapply(vchunks, function(r) as_array(with_no_grad(joint_logp(net(as_x(r), as_c(r), as_s(r)))$exp()))))
+    val_prob <- do.call(rbind, lapply(vchunks, function(r) as_array(with_no_grad(both_logp(net, as_x(r), as_c(r), as_s(r))$exp()))))
   }
   list(prob = do.call(rbind, lapply(parts, `[[`, "prob")), heads = do.call(rbind, lapply(parts, `[[`, "heads")),
        att = do.call(rbind, lapply(parts, `[[`, "att")), curve = rbindlist(curve), best_ep = best_ep, best_val = best,
@@ -530,7 +583,7 @@ if (!is.na(DATA)) saved$data <- list(name = DATA, episode_rules = L$episode_rule
                                        motion = MOTION, motion_version = SQ$motion_version, history = HISTORY,
                                        dropped_feats = c(if (HISTORY == "none") NOHIST_FEATS, DROP_FEATS),
                                        dropped_ctx = if (HISTORY == "none") NOHIST_CTX else character(0),
-                                       spacing = SPACING, moments = K_STEPS, lookback = (K_STEPS - 1L) * SPACING,
+                                       spacing = SPACING, moments = K_STEPS, lookback = (K_STEPS - 1L) * SPACING, mirror = MIRROR, level_memory = level_memory,
                                        cache = basename(seq_path), feats = SQ$feats, ctx_cols = colnames(ctx_all))
 if (PAIRS) {
   saved$norm$feats <- SQ$feats

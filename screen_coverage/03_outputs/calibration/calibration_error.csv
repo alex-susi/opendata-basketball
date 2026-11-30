@@ -1,21 +1,21 @@
 model,score,call,points,lo,hi
-transformer,joint,all calls (mean),1.29,,
-transformer,guard,all calls (mean),1.42,,
-transformer,big,all calls (mean),2.22,,
+transformer,joint,all calls (mean),1.27,,
+transformer,guard,all calls (mean),1.39,,
+transformer,big,all calls (mean),2.2,,
 logistic,joint,all calls (mean),1.22,,
 logistic,guard,all calls (mean),1.33,,
 logistic,big,all calls (mean),1.25,,
-transformer,joint,over + show,1.69,,
-transformer,joint,over + drop,1.75,,
+transformer,joint,over + show,1.6,,
+transformer,joint,over + drop,1.74,,
 transformer,joint,under + drop,0.82,,
 transformer,joint,under + show,0.44,,
-transformer,joint,switch,1.76,,
-transformer,guard,over,1.18,,
-transformer,guard,under,1.32,,
-transformer,guard,switch,1.76,,
-transformer,big,show,2.69,,
-transformer,big,drop,2.21,,
-transformer,big,switch,1.76,,
+transformer,joint,switch,1.73,,
+transformer,guard,over,1.16,,
+transformer,guard,under,1.27,,
+transformer,guard,switch,1.73,,
+transformer,big,show,2.67,,
+transformer,big,drop,2.2,,
+transformer,big,switch,1.73,,
 logistic,joint,over + show,1.89,,
 logistic,joint,over + drop,1.36,,
 logistic,joint,under + drop,1.21,,
@@ -27,9 +27,9 @@ logistic,guard,switch,1.21,,
 logistic,big,show,1.14,,
 logistic,big,drop,1.41,,
 logistic,big,switch,1.21,,
-transformer,joint,top call: stated minus right,1.8,0.19,3.46
-transformer,guard,top call: stated minus right,0.87,-0.85,2.44
-transformer,big,top call: stated minus right,2.41,0.75,4.11
+transformer,joint,top call: stated minus right,1.71,0.14,3.33
+transformer,guard,top call: stated minus right,0.78,-0.95,2.36
+transformer,big,top call: stated minus right,2.36,0.72,4.05
 logistic,joint,top call: stated minus right,-0.1,-1.5,0.94
 logistic,guard,top call: stated minus right,-0.53,-2.51,1.42
 logistic,big,top call: stated minus right,-0.1,-1.46,1.33

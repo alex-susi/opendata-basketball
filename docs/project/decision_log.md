@@ -3081,3 +3081,45 @@ The owner said "Yes, set up promotion" after the run without turn matched live i
 - **On the 1,463 graded screens** (−2 s to +1 s) · main curve 1.098 against 1.100, 0.002 better (−0.007 to +0.010), 7 of 10 games. Before the screen 1.275 (was 1.278), after 0.662 (was 0.664). Against the logistic baseline 0.094 better (0.070 to 0.117). Switch AUC 0.78. Top coverage right at the pick frame 68.9%, at −0.4 s 55.5%
 - **Reruns** · 04, 14, 15, 22, 23, 25, 26, 27 and the site's coverage EDA tab. Model page (and site copy) and reads page updated, Example Play and matrices re-embedded, the turn row removed from both replays. In the browser the Coverage Read card shows the new release (pick-114243-1-0 at −0.2 s · over 95%, show 63%, over + show 62%)
 - **Not changed** · the personnel bullet on the model page ("catches 46% of switches with a guard on the screener") still comes from `31_personnel_compare.R`, last run on the 2026-11-19 model
+
+## 2026-11-29 (evening) — Both sides of the floor, and no level hold · neither put forward, live unchanged
+
+The owner asked for a mirror fix and for level hold to be removed after two plays showed reads jumping with nothing new on the floor (pick-184439-4-161 at +1.00 s, Example Play at +0.64 s).
+
+- **Change** · `03_train_transformer.R --mirror=both` (new option · half the training rows flipped to the other side, every prediction averages both sides). Runs `b2_trailing_noturn_mirror_s1-4` (`--drop=turn`) and `b2_trailing_noturn_nohold_mirror_s1-4` (`--drop=turn,lvl_hold`). Scored by `53_mirror_hold_compare.R` (new) → `screen_coverage/03_outputs/experiments_mirror/`. `40_evaluate_horizons.R` now registers both and pairs against noturn. Judging rule written before training (coverage_experiments.md)
+- **Result, mirror** · crossing-frame read change 7.4 / 9.0 → 1.2 / 1.6 points (guard / big), jumps over 15 points 251 → 4. Main curve +0.008 (−0.001 to +0.018), after the screen +0.031 (+0.000 to +0.072)
+- **Result, mirror_nohold** · hold-reset change 4.0 / 3.8 → 1.9 / 1.8. Main +0.006, −2 s to −1 s +0.019 (+0.004 to +0.038), after +0.006
+- **Decision** · neither meets the rule. Live stays `live_2026-11-29_noturn`
+- **Reading** · coverage mix depends on the screener's side of the floor (chi-square p = 0.03), and mirror's loss sits on screens that never cross (+0.011, against +0.002 on the 461 that do). Level hold helps early (−2 s) and hurts after the screen. Next candidates · mirror plus the screener's unmirrored y as a side input (continuous through the middle), and a level memory that does not reset on small moves
+
+## 2026-11-29 (night) — No mirror, and a level memory · neither put forward, live unchanged
+
+The owner chose both after the both-sides and no-hold runs.
+
+- **Change** · `03_train_transformer.R --mirror=none` (no mirroring, court as turned for the attack) and `--level-memory` (level hold replaced by `54_level_memory.R`'s memory · per-fold line where the two coverages are even at the pick frame, −0.5 ft for the guard and −3.7 ft for the big, 0.5 ft band chosen by the pre-set reversal rule in every fold, signed seconds on the side, cap 1.6 s). Runs `b2_trailing_noturn_raw_s1-4` and `b2_trailing_noturn_lvlmem_s1-4`, scored by `53_mirror_hold_compare.R`
+- **raw** · crossing jumps gone (1.3 / 1.6 points). Main curve +0.016 (+0.005 to +0.027), after the screen +0.035
+- **lvlmem** · hold-reset jumps 4.0 / 3.8 → 1.7 / 1.7 points, Tavares's +1.00 s jump gone. Main +0.007, −2 to −1 s +0.009, after +0.007, each just over start noise (0.006), intervals include 0
+- **Decision** · neither meets the rule. Live stays `live_2026-11-29_noturn`
+- **Reading** · the mirrored single orientation helps learning more than the side-of-floor information does. A post-hoc blend of live's two orientations by the screener's distance from the middle would remove the crossing jump without retraining. Not yet tried
+- **Pick-frame flag question** · the owner's Pass 1 "screen engaged" stamps sit a median +0.20 s after the marker (middle half +0.08 to +0.32, 49 plays). The marker's position relative to the closest point does not differ by coverage (p = 0.11)
+
+## 2026-11-29 (late night) — Blending live's two orientations near the middle · passes, not yet live
+
+The owner said try the blend.
+
+- **Change** · none to the networks. `55_orientation_blend.R` reruns live's four networks per game on every eligible row with the court as turned and mirrored, and blends the two joint forecasts with weight 0.5 + y / (2τ) on the as-turned one (held between 0 and 1, y = the screener's own y at the prediction frame). Rule written before running · the smallest τ in 1, 2, 3, 4, 6 ft whose crossing-frame read change is at most twice other frames for both defenders, put forward if main, −2 to −1 s and after windows are each within start noise of live
+- **Rerun check** · reproduces live's saved forecasts to 9e-8 on all ten games
+- **Result** · every width is slightly better than live in every window. τ = 1 ft (chosen) · main −0.0009 (−0.0015 to −0.0004), crossing-frame change 7.4 / 9.0 → 1.6 / 2.1 points, crossing jumps over 15 points 251 → 3. τ = 2 ft · main −0.0012, crossing 1.3 / 1.8
+- **Decision** · passes the rule. Not put live, that is the owner's call. It would need the blend in the exports that rerun or read live's forecasts (06, 25, 44, 45), a frozen release and the model page's description of the mirror
+- **Reading** · the Example Play's guard still moves to over, across 0.4 s instead of one frame, so its late over read is the networks' read of that side, not only the mirror
+
+## 2026-11-29 (late night) — Orientation blend made live (owner's choice)
+
+The owner said put it live and update the site's Screen Coverage Model tab.
+
+- **`R/predictions.R`** · `LIVE_RELEASE` is `live_2026-11-29_blend`, `SEQ_MODEL` adds the blend, new `BLEND_TAU = 1` and `orientation_weight()`, new `SEQ_NOTURN_DIR` for the outgoing folds. `14_weighted_scores.R` now compares against `SEQ_NOTURN_DIR`
+- **`56_promote_blend.R`** (new) · same networks, blended forecasts written into the live folds (episode rows, site rows, validation rows, heads and attention, each the same weighted average of the two orientations), 06, 44 and 45 rerun, release `live_2026-11-29_blend` frozen (64 files, rerun from the copies matches exactly). Picking the mirror rule's side reproduced every saved forecast to 1e-6 first
+- **Past-only** · the networks passed 42 when they went live. The blend weight reads only the screener's y at the prediction frame, already an input
+- **On the 1,463 graded screens** · main curve 1.098, 0.0009 better (0.0004 to 0.0015), 9 of 10 games. Before 1.274, after 0.661. Baseline gap 0.095 (0.071 to 0.117). Accuracy at −0.4 s 55.6%, at the pick frame 68.8%. Switch AUC 0.78
+- **Reruns** · 04, 14, 15, 22, 23, 25, 26, 27 and the site's coverage EDA tab. Model page (and site copy, artifact v13) and reads page (artifact v52) updated, Example Play and matrices re-embedded. In the browser the Model tab shows the new numbers and the site data names the new release. The Example Play's guard now moves from under to over across 0.4 s
+- **Not changed** · the level-hold jump (Tavares at +1.00 s on pick-184439-4-161) stays. The personnel bullet on the model page still comes from `31_personnel_compare.R`

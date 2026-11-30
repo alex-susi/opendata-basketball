@@ -1,0 +1,21 @@
+model,defender,part,screens,changes_per_screen,screens_with_2_plus
+live,guard,to +0.48 s,1493,0.88,0.22
+live,guard,+0.52 to +1.5 s,1443,0.304,0.055
+live,big,to +0.48 s,1493,1.449,0.356
+live,big,+0.52 to +1.5 s,1443,0.344,0.06
+mirror,guard,to +0.48 s,1493,0.788,0.2
+mirror,guard,+0.52 to +1.5 s,1443,0.295,0.062
+mirror,big,to +0.48 s,1493,1.374,0.331
+mirror,big,+0.52 to +1.5 s,1443,0.326,0.059
+mirror_nohold,guard,to +0.48 s,1493,0.827,0.206
+mirror_nohold,guard,+0.52 to +1.5 s,1443,0.272,0.053
+mirror_nohold,big,to +0.48 s,1493,1.402,0.342
+mirror_nohold,big,+0.52 to +1.5 s,1443,0.28,0.049
+raw,guard,to +0.48 s,1493,0.843,0.22
+raw,guard,+0.52 to +1.5 s,1443,0.329,0.062
+raw,big,to +0.48 s,1493,1.373,0.339
+raw,big,+0.52 to +1.5 s,1443,0.336,0.058
+lvlmem,guard,to +0.48 s,1493,0.85,0.202
+lvlmem,guard,+0.52 to +1.5 s,1443,0.317,0.06
+lvlmem,big,to +0.48 s,1493,1.418,0.334
+lvlmem,big,+0.52 to +1.5 s,1443,0.337,0.063

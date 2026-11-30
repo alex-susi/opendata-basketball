@@ -627,3 +627,150 @@ The owner said try dropping turn alone after the run without acceleration and tu
 
 - The owner made it live on 2026-11-29 (`52_promote_noturn.R`, release `live_2026-11-29_noturn`). Past-only test 199 of 199
 - On the 1,463 graded screens · main curve 1.098 against 1.100, 0.002 better (−0.007 to +0.010)
+
+## Both sides of the floor, and no level hold
+
+The owner asked for this on 2026-11-29 after two plays showed reads jumping with nothing new on the floor (pick-184439-4-161 at +1.00 s and the Example Play at +0.64 s).
+
+- **The mirror jump** · every history is mirrored so the screener is on the y ≥ 0 side at the prediction frame. When the screener crosses the middle of the floor, every left/right input flips in one frame. On live, those 798 frames move a defender's read 7–9 points on average against 1.3–1.5 on other frames
+- **The level-hold jump** · level hold falls from up to 1.6 s to 0 when a defender's level against the screener enters the ±0.5 ft band. Those 2,214 frames move a read about 4 points on average, and after the screen the level is measured against the rolling screener
+- **mirror** · live (trailing B2 without turn) trained with half the rows flipped to the other side at random, and every prediction averaging both sides. `03_train_transformer.R ... --drop=turn --mirror=both`, run `b2_trailing_noturn_mirror_s1-4`
+- **mirror_nohold** · the same without the level-hold input. `--drop=turn,lvl_hold --mirror=both`, run `b2_trailing_noturn_nohold_mirror_s1-4`
+- Scored by `53_mirror_hold_compare.R` → `screen_coverage/03_outputs/experiments_mirror/`
+
+### How it will be judged
+
+Set before any result was seen.
+
+- **A run can replace live** if its main curve, −2 s to −1 s and after-screen windows are each no worse than live by more than start noise (0.006, trailing B2 starts 5–8 against 1–4), and its mean read change on screener-crossing frames is at most half of live's for both defenders
+- **mirror_nohold against mirror** · the same score rule, with hold-reset frames in place of crossing frames
+- **Also reported, not judged** · how often each defender's top coverage changes per screen, before and after +0.5 s, and the two plays frame by frame
+
+### Results
+
+10 folds × starts 1–4 for each run, 20 processes at once, 16:31 to about 17:30 on 2026-11-29 (about 7 GB each, so the machine paged). Run minus reference, joint log loss, interval from resampling whole games.
+
+| Window | mirror − live | mirror_nohold − live | mirror_nohold − mirror |
+|---|---|---|---|
+| Main curve | +0.008 (−0.001 to +0.018) | +0.006 (+0.000 to +0.013) | −0.002 (−0.012 to +0.009) |
+| −1 s to the marker | +0.007 | +0.004 | −0.004 |
+| −0.3 to +0.54 s | +0.020 | +0.007 | −0.013 |
+| −2 s to −1 s | −0.006 | **+0.019** (+0.004 to +0.038) | **+0.026** (+0.015 to +0.037) |
+| After the screen | **+0.031** (+0.000 to +0.072) | +0.006 | −0.024 (−0.061 to +0.007) |
+
+Mean one-frame change in a defender's read (points), consecutive eligible frames.
+
+| Frame kind | Frames | Live guard / big | mirror | mirror_nohold |
+|---|---|---|---|---|
+| Screener crosses the middle | 798 | 7.4 / 9.0 | **1.2 / 1.6** | 1.2 / 1.7 |
+| Level hold resets | 2,214 | 4.0 / 3.8 | 4.1 / 3.7 | **1.9 / 1.8** |
+| Every other frame | 120,156 | 1.3 / 1.5 | 1.2 / 1.5 | 1.3 / 1.6 |
+
+- **One-frame jumps over 15 points on crossing frames** · live 99 guard and 152 big, mirror 2 and 2
+- **Top-coverage changes per screen** · down slightly in both runs (big, to +0.48 s · live 1.45, mirror 1.37, mirror_nohold 1.40)
+- **Verdict by the rule set before training** · neither replaces live. mirror is steadier but worse on the main curve (+0.008 against noise 0.006) and after the screen (+0.031). mirror_nohold is steadier but worse from −2 s to −1 s (+0.019)
+
+### Reading the results
+
+- **The mirror jump is gone.** Crossing frames now move a read about as much as any other frame
+- **The side of the floor is real information, and averaging both sides throws it away.** The recorded coverages differ by the screener's side at the screen (over + drop 36% on one side, 30% on the other, chi-square p = 0.03). mirror loses 0.011 on screens where the screener never crosses from −1 s on, and only 0.002 on the 461 that do
+- **Level hold carries early information.** Without it the read is worse from −2 s to −1 s (+0.033 at −2 s against mirror), better after the screen (−0.024), and hold-reset jumps halve
+- **What a fix needs** · a side-of-floor input that changes smoothly through the middle (the screener's own unmirrored y is 0 there), and a level memory that does not reset on a 0.06 ft move
+
+## No mirror, and a level memory that needs a clear move
+
+The owner chose these on 2026-11-29 after the both-sides and no-hold runs.
+
+- **raw** · live (trailing B2 without turn) with no mirroring at all. The court stays turned for the attack (hoop at +x, by rotation, so y keeps the offense's left and right). Nothing flips when the screener crosses the middle, and the side of the floor stays in the inputs. `03_train_transformer.R ... --drop=turn --mirror=none`, run `b2_trailing_noturn_raw_s1-4`
+- **lvlmem** · live with level hold replaced by a level memory built by `54_level_memory.R`. One change against live, mirroring as live
+
+### How the level memory is set
+
+Written before any number was looked at. Everything is set separately for each fold from its nine other games, never the held-out game.
+
+- **The line** · for the screener's defender, the level at the pick frame where show and drop are equally likely (logistic fit of show against level, switches left out). For the handler's defender, the same for over against under. Every other player keeps the screener's level as the line
+- **The band** · a defender changes side only when his level clears the line by the band. Candidate bands 0.5, 1, 1.5, 2 and 3 ft. The chosen band is the narrowest where under 10% of side changes reverse within 0.4 s, counted on that defender's frames from −3.6 s to +2 s. Chosen separately for the two defenders. Other players use the handler's defender's band
+- **The input** · seconds on the current side (capped at 1.6 s, as now), + above the line and − below, 0 until the player first clears the band or while he is untracked
+- **Judged by the same rule** as the both-sides runs · main curve, −2 s to −1 s and after the screen each no worse than live by more than start noise (0.006), and the mean read change on hold-reset frames at most half of live's
+
+raw is judged the same way, with screener-crossing frames in place of hold-reset frames.
+
+### Results
+
+raw · 10 folds × starts 1–4, 17:55 to about 18:25 on 2026-11-29. lvlmem · 18:27 to about 19:00. `54_level_memory.R` chose a line of −0.40 to −0.57 ft for the handler's defender and −3.64 to −3.88 ft for the screener's defender across the folds, and the 0.5 ft band in every fold. Quick reversals were already rare at 0.5 ft (0.13% guard, 0.09% big), because a player now has to clear the band to change side, not just enter it.
+
+Run minus live, joint log loss.
+
+| Window | raw − live | lvlmem − live |
+|---|---|---|
+| Main curve | **+0.016** (+0.005 to +0.027) | +0.007 (−0.002 to +0.016) |
+| −1 s to the marker | +0.014 | +0.007 |
+| −0.3 to +0.54 s | +0.029 | +0.010 |
+| −2 s to −1 s | +0.004 | +0.009 (−0.003 to +0.023) |
+| After the screen | **+0.035** (+0.010 to +0.062) | +0.007 (−0.012 to +0.028) |
+
+Mean one-frame change in a defender's read (guard / big, points).
+
+| Frame kind | Live | raw | lvlmem |
+|---|---|---|---|
+| Screener crosses the middle | 7.4 / 9.0 | **1.3 / 1.6** | 7.0 / 8.3 |
+| Level hold resets | 4.0 / 3.8 | 4.1 / 3.8 | **1.7 / 1.7** |
+| Every other frame | 1.3 / 1.5 | 1.3 / 1.5 | 1.3 / 1.5 |
+
+- **One-frame jumps over 15 points on other frames, lvlmem** · 230 guard and 183 big, against live's 89 and 132. The new memory jumps when a defender really clears the band (from ±1.6 s to 0 and the sign flips), so some jumps moved rather than vanished
+- **The two plays** · raw holds the Example Play's guard at under through +0.64 s (under 62%) and keeps Tavares's show jump at +1.00 s (14% → 57%, the hold reset). lvlmem removes Tavares's jump (18% → 21%) but keeps the Example Play's flip to over at +0.64 s (21% → 55%, the mirror)
+- **Verdict by the rule set before training** · neither replaces live. raw is clearly worse. lvlmem is 0.007 to 0.009 worse in each window, just past start noise (0.006), with every interval including 0
+
+### Reading the results
+
+- **Every fix so far costs about the same small amount.** Both sides +0.008, both sides without hold +0.006, raw +0.016, level memory +0.007, all on the main curve
+- **The one mirrored orientation helps learning more than the side of the floor does.** raw keeps the side but has to learn both orientations from about 1,200 training screens, and loses twice what averaging both sides loses. So the both-sides loss is mostly the extra orientation to learn, not mainly the lost side information as first read
+- **Live has a small head start in every comparison.** It was picked as the best of several runs on these same scores, so a fresh run of the same quality would be expected to land a little behind it. This does not change any verdict but makes the 0.006–0.009 gaps less telling
+- **A fix that needs no retrain** · blend live's two orientations by how far the screener is from the middle (all of one side far from the middle, half and half at the middle). Live's reads stay as they are away from the middle, and nothing jumps at the crossing. Not yet tried
+
+## Blending live's two orientations near the middle
+
+The owner said try it on 2026-11-29 (night). No retraining. The live networks are rerun on every eligible row twice, once with the court as turned for the attack and once mirrored, and the two forecasts are blended by the screener's own y at the prediction frame.
+
+- **Weight on the as-turned forecast** · 0.5 + y / (2τ), held between 0 and 1. So beyond τ feet from the middle the read is exactly live's, and at the middle it is half and half. Nothing changes in one frame when the screener crosses
+- **Candidates** · τ = 1, 2, 3, 4 and 6 ft
+- `55_orientation_blend.R --game=<id>` (rerun, checked against live's saved forecasts), then `--summarise` → `screen_coverage/03_outputs/orientation_blend/`
+
+### How it will be judged
+
+Written before any result was seen.
+
+- **The chosen width** is the smallest τ whose mean read change on screener-crossing frames is at most twice that on other frames, for both defenders
+- **It can replace live** if its main curve, −2 s to −1 s and after-screen windows are each no worse than live by more than start noise (0.006)
+- All five widths are reported
+
+### Results
+
+Rerunning live's networks reproduces its saved forecasts on all ten games (largest difference 9e-8). The screener is within 1 ft of the middle on 8.5% of eligible frames, within 2 ft on 17%, within 6 ft on 51%.
+
+Blend minus live, joint log loss, interval from resampling whole games.
+
+| τ | Main curve | −2 s to −1 s | After the screen | Crossing-frame change, guard / big (points) |
+|---|---|---|---|---|
+| Live | — | — | — | 7.4 / 9.0 |
+| 1 ft | −0.0009 (−0.0015 to −0.0004) | −0.0009 | −0.0007 | 1.6 / 2.1 |
+| 2 ft | −0.0012 (−0.0022 to −0.0004) | −0.0015 | −0.0009 | 1.3 / 1.8 |
+| 3 ft | −0.0011 (−0.0026 to +0.0002) | −0.0019 | −0.0007 | 1.3 / 1.7 |
+| 4 ft | −0.0009 | −0.0024 | −0.0004 | 1.2 / 1.6 |
+| 6 ft | −0.0005 | −0.0031 | +0.0002 | 1.2 / 1.6 |
+
+- **Other frames move 1.3 / 1.6 points under every width**, the same as live
+- **Jumps over 15 points on crossing frames** · live 99 guard and 152 big, every blend 1–2 and 2
+- **Verdict by the rule set before running** · τ = 1 ft is the smallest steady width (crossing frames 1.6 / 2.1 points against 1.3 / 1.6 on other frames). Its windows are all slightly better than live, so it can replace live. 2 ft is a touch steadier and better again, but the rule picks 1 ft
+- **The two plays** · Tavares's screen has no crossing near +1 s, so it is unchanged (the level-hold jump stays). In the Example Play the guard's read moves to over across 0.4 s (under 59% at +0.44 s, over 52% at +0.60 s, 70% by +0.80 s) instead of in one frame. It ends where live ends
+
+### Reading the results
+
+- **The jump was the mirror rule, and the blend removes it at no cost.** The forecasts away from the middle are untouched, and near the middle the average of both orientations scores slightly better than either alone
+- **The late over read in the Example Play is not only the mirror.** Once Fall is clearly on the other side, live's networks read over in either case. The mirror made it arrive in one frame. The both-sides and no-mirror retrains read under there, so how the networks treat that side is the open question, not the jump
+- **Nothing to retrain** · putting it live means rerunning live's networks in both orientations in the exports (`06_export_live.R`, `44`, `45`, `25`), not new networks
+
+### Promotion
+
+- The owner put the 1 ft blend live on 2026-11-29 (late night). `56_promote_blend.R` keeps the outgoing folds in `02_cache/v2_noturn_2026-11-29/tf/` (`SEQ_NOTURN_DIR`), checks that picking the mirror rule's side reproduces every saved forecast (episode, validation, heads, attention), writes the blended forecasts into `02_cache/tf/`, reruns 06, 44 and 45, and freezes release `live_2026-11-29_blend` (64 files, the rerun from the release copies matches exactly). The networks are the same files
+- On the 1,463 graded screens · main curve 1.098, 0.0009 better (0.0004 to 0.0015), 9 of 10 games. Before the screen 1.274 (was 1.275), after 0.661 (was 0.662). 0.095 better than the logistic baseline. Top coverage right at −0.4 s 55.6%, at the pick frame 68.8%

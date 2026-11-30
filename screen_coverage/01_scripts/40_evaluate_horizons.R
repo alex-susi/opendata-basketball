@@ -81,7 +81,12 @@ GRID <- c(sp2_m21 = "b2_trailing_sp2_m21_s1-4", sp1_m41 = "b2_trailing_sp1_m41_s
 # noaccelturn (owner, 2026-11-29) is trailing B2 without acceleration and turn (03_train_transformer.R
 # --drop=accel,turn), noturn the same without turn alone (--drop=turn). Both pair against b2_trailing.
 RUNS <- c(RUNS, GRID, noaccelturn = "b2_trailing_noaccelturn_s1-4", noturn = "b2_trailing_noturn_s1-4")
-CANDIDATES <- c("b4", "b2", "b5", "b2_trailing", "b2_trailing_s5_8", "b2_trailing_nohist", names(GRID), "noaccelturn", "noturn")
+# mirror (owner, 2026-11-29) is noturn trained on both sides of the floor and averaged over both at prediction
+# (03_train_transformer.R --mirror=both), mirror_nohold the same without level hold (--drop=turn,lvl_hold). noturn is
+# live since 2026-11-29, so both pair against it.
+RUNS <- c(RUNS, mirror = "b2_trailing_noturn_mirror_s1-4", mirror_nohold = "b2_trailing_noturn_nohold_mirror_s1-4")
+CANDIDATES <- c("b4", "b2", "b5", "b2_trailing", "b2_trailing_s5_8", "b2_trailing_nohist", names(GRID), "noaccelturn", "noturn",
+                "mirror", "mirror_nohold")
 run_dir <- file.path(root, "screen_coverage", "02_cache", "experiments", "coverage_product")
 for (nm in names(RUNS)) {
   f <- file.path(run_dir, RUNS[[nm]], sprintf("seqheads_%d.rds", sort(unique(PR$rows$game_id))))
@@ -96,7 +101,7 @@ for (nm in names(RUNS)) {
   PR$prob[[nm]] <- Pm
 }
 MODELS <- names(PR$prob)
-REFS <- intersect(c("live", "matched", "matched_s5_8", "b2", "b2_trailing"), MODELS)
+REFS <- intersect(c("live", "matched", "matched_s5_8", "b2", "b2_trailing", "noturn"), MODELS)
 S <- RW$P
 D <- copy(PR$rows)
 D[, y := match(call, CALLS)]

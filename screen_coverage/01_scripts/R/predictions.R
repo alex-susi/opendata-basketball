@@ -8,9 +8,15 @@
 
 suppressPackageStartupMessages(library(data.table))
 
-SEQ_MODEL <- "time-aware transformer, two heads, position groups in the switch part, pair distances, trailing speeds, no turn input, trained on the episode rows (main-curve stopping, 4 starts)"
-# The live release (52_promote_noturn.R), named in the site files.
-LIVE_RELEASE <- "live_2026-11-29_noturn"
+SEQ_MODEL <- "time-aware transformer, two heads, position groups in the switch part, pair distances, trailing speeds, no turn input, trained on the episode rows (main-curve stopping, 4 starts), both court orientations blended within 1 ft of the middle"
+# The live release (56_promote_blend.R), named in the site files.
+LIVE_RELEASE <- "live_2026-11-29_blend"
+# Orientation blend (owner, 2026-11-29, 55_orientation_blend.R): the live networks read each history as turned for the
+# attack and mirrored, and the two forecasts are blended with weight orientation_weight(y) on the as-turned one, y
+# being the screener's own y at the prediction frame (an input the networks already read). Beyond BLEND_TAU ft from
+# the middle the weight is 0 or 1, which is the mirror rule of seq_history, so the read only changes near the middle.
+BLEND_TAU <- 1
+orientation_weight <- function(scr_y, tau = BLEND_TAU) pmin(1, pmax(0, .5 + scr_y / (2 * tau)))
 # The live model until 2026-11-15 (stopped on the flat score, 2 random starts), kept for the comparisons that
 # reported against it (16_screen_timing_check.R, 18_timing_compare.R, 20_hoop_speed_compare.R).
 SEQ_FLAT_DIR <- c("screen_coverage", "02_cache", "v2_flat_2026-11-12", "tf")
@@ -26,6 +32,9 @@ SEQ_PAIRS_DIR <- c("screen_coverage", "02_cache", "v2_pairs_2026-11-28", "tf")
 # The live model from 2026-11-28 (night) to 2026-11-29 (trailing B2, with turn), kept for comparisons against it.
 # Also frozen as release live_2026-11-28_trailing.
 SEQ_TRAIL_DIR <- c("screen_coverage", "02_cache", "v2_trailing_2026-11-28", "tf")
+# The live model on 2026-11-29 before the orientation blend (trailing B2 without turn, one orientation per frame), kept
+# for comparisons against it. Also frozen as release live_2026-11-29_noturn.
+SEQ_NOTURN_DIR <- c("screen_coverage", "02_cache", "v2_noturn_2026-11-29", "tf")
 
 #' The baseline step's screens, frame rows, logistic predictions and baselines (01_logistic_baseline.R).
 load_logistic <- function(root) readRDS(file.path(root, "screen_coverage", "02_cache", "logistic_per_frame.rds"))

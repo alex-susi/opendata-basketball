@@ -65,69 +65,69 @@ logistic,joint,under + show,"(-0.5,0]",13,1,0.662,1
 logistic,joint,under + show,"(0,0.25]",41,13,0.645,0.78
 logistic,joint,under + show,"(0.25,0.5]",98,23,0.665,0.806
 logistic,joint,under + show,"(0.5,1]",101,16,0.649,0.634
-transformer,big,drop,"[-2,-1]",11908,649,0.735,0.631
-transformer,big,drop,"(-1,-0.5]",5841,607,0.748,0.708
-transformer,big,drop,"(-0.5,0]",6993,662,0.789,0.795
-transformer,big,drop,"(0,0.25]",3542,642,0.82,0.834
-transformer,big,drop,"(0.25,0.5]",3633,645,0.831,0.854
-transformer,big,drop,"(0.5,1]",7712,667,0.834,0.872
-transformer,big,show,"[-2,-1]",7445,458,0.712,0.653
-transformer,big,show,"(-1,-0.5]",4324,462,0.742,0.708
-transformer,big,show,"(-0.5,0]",5479,555,0.778,0.796
-transformer,big,show,"(0,0.25]",2680,500,0.807,0.856
-transformer,big,show,"(0.25,0.5]",2770,514,0.826,0.872
-transformer,big,show,"(0.5,1]",6408,573,0.839,0.875
+transformer,big,drop,"[-2,-1]",11882,645,0.735,0.631
+transformer,big,drop,"(-1,-0.5]",5843,606,0.748,0.709
+transformer,big,drop,"(-0.5,0]",6984,661,0.789,0.795
+transformer,big,drop,"(0,0.25]",3538,643,0.82,0.835
+transformer,big,drop,"(0.25,0.5]",3623,643,0.832,0.855
+transformer,big,drop,"(0.5,1]",7710,667,0.834,0.872
+transformer,big,show,"[-2,-1]",7438,456,0.712,0.653
+transformer,big,show,"(-1,-0.5]",4325,461,0.741,0.709
+transformer,big,show,"(-0.5,0]",5488,554,0.778,0.796
+transformer,big,show,"(0,0.25]",2687,501,0.806,0.856
+transformer,big,show,"(0.25,0.5]",2770,512,0.825,0.873
+transformer,big,show,"(0.5,1]",6417,572,0.839,0.874
 transformer,big,switch,"[-2,-1]",116,12,0.648,0.457
-transformer,big,switch,"(-1,-0.5]",171,24,0.69,0.579
-transformer,big,switch,"(-0.5,0]",376,63,0.696,0.598
-transformer,big,switch,"(0,0.25]",424,95,0.729,0.698
-transformer,big,switch,"(0.25,0.5]",644,132,0.751,0.727
-transformer,big,switch,"(0.5,1]",1658,171,0.79,0.835
-transformer,guard,over,"[-2,-1]",26853,1210,0.768,0.717
-transformer,guard,over,"(-1,-0.5]",12270,1163,0.78,0.755
-transformer,guard,over,"(-0.5,0]",12642,1132,0.824,0.843
-transformer,guard,over,"(0,0.25]",5851,1027,0.862,0.9
-transformer,guard,over,"(0.25,0.5]",5861,1026,0.882,0.92
-transformer,guard,over,"(0.5,1]",12742,1052,0.899,0.925
+transformer,big,switch,"(-1,-0.5]",169,24,0.691,0.574
+transformer,big,switch,"(-0.5,0]",374,62,0.696,0.599
+transformer,big,switch,"(0,0.25]",424,94,0.728,0.7
+transformer,big,switch,"(0.25,0.5]",641,131,0.75,0.732
+transformer,big,switch,"(0.5,1]",1656,168,0.791,0.835
+transformer,guard,over,"[-2,-1]",26837,1208,0.768,0.718
+transformer,guard,over,"(-1,-0.5]",12277,1162,0.779,0.755
+transformer,guard,over,"(-0.5,0]",12659,1135,0.823,0.843
+transformer,guard,over,"(0,0.25]",5844,1028,0.862,0.9
+transformer,guard,over,"(0.25,0.5]",5862,1025,0.882,0.919
+transformer,guard,over,"(0.5,1]",12728,1052,0.899,0.926
 transformer,guard,switch,"[-2,-1]",116,12,0.648,0.457
-transformer,guard,switch,"(-1,-0.5]",171,24,0.69,0.579
-transformer,guard,switch,"(-0.5,0]",376,63,0.696,0.598
-transformer,guard,switch,"(0,0.25]",424,95,0.729,0.698
-transformer,guard,switch,"(0.25,0.5]",644,132,0.751,0.727
-transformer,guard,switch,"(0.5,1]",1658,171,0.79,0.835
-transformer,guard,under,"[-2,-1]",1036,81,0.691,0.268
-transformer,guard,under,"(-1,-0.5]",404,54,0.687,0.47
-transformer,guard,under,"(-0.5,0]",1055,155,0.699,0.805
-transformer,guard,under,"(0,0.25]",929,193,0.729,0.878
+transformer,guard,switch,"(-1,-0.5]",169,24,0.691,0.574
+transformer,guard,switch,"(-0.5,0]",374,62,0.696,0.599
+transformer,guard,switch,"(0,0.25]",424,94,0.728,0.7
+transformer,guard,switch,"(0.25,0.5]",641,131,0.75,0.732
+transformer,guard,switch,"(0.5,1]",1656,168,0.791,0.835
+transformer,guard,under,"[-2,-1]",1027,79,0.691,0.272
+transformer,guard,under,"(-1,-0.5]",394,54,0.687,0.477
+transformer,guard,under,"(-0.5,0]",1045,154,0.699,0.811
+transformer,guard,under,"(0,0.25]",929,191,0.729,0.878
 transformer,guard,under,"(0.25,0.5]",1013,195,0.757,0.888
-transformer,guard,under,"(0.5,1]",2112,207,0.76,0.923
-transformer,joint,over + drop,"[-2,-1]",3525,262,0.693,0.487
-transformer,joint,over + drop,"(-1,-0.5]",2452,314,0.701,0.626
-transformer,joint,over + drop,"(-0.5,0]",4258,459,0.754,0.771
-transformer,joint,over + drop,"(0,0.25]",2469,459,0.806,0.836
-transformer,joint,over + drop,"(0.25,0.5]",2562,473,0.825,0.86
-transformer,joint,over + drop,"(0.5,1]",5553,494,0.831,0.866
-transformer,joint,over + show,"[-2,-1]",4091,271,0.707,0.677
-transformer,joint,over + show,"(-1,-0.5]",2833,322,0.73,0.706
-transformer,joint,over + show,"(-0.5,0]",3904,418,0.778,0.802
-transformer,joint,over + show,"(0,0.25]",2185,415,0.803,0.859
-transformer,joint,over + show,"(0.25,0.5]",2293,425,0.826,0.882
-transformer,joint,over + show,"(0.5,1]",5283,476,0.834,0.871
+transformer,guard,under,"(0.5,1]",2110,205,0.759,0.922
+transformer,joint,over + drop,"[-2,-1]",3516,259,0.693,0.489
+transformer,joint,over + drop,"(-1,-0.5]",2451,312,0.701,0.629
+transformer,joint,over + drop,"(-0.5,0]",4262,459,0.754,0.772
+transformer,joint,over + drop,"(0,0.25]",2468,459,0.806,0.837
+transformer,joint,over + drop,"(0.25,0.5]",2565,471,0.825,0.858
+transformer,joint,over + drop,"(0.5,1]",5541,495,0.831,0.867
+transformer,joint,over + show,"[-2,-1]",4066,266,0.707,0.677
+transformer,joint,over + show,"(-1,-0.5]",2823,320,0.73,0.706
+transformer,joint,over + show,"(-0.5,0]",3916,419,0.777,0.803
+transformer,joint,over + show,"(0,0.25]",2172,414,0.803,0.858
+transformer,joint,over + show,"(0.25,0.5]",2292,424,0.826,0.881
+transformer,joint,over + show,"(0.5,1]",5278,474,0.834,0.87
 transformer,joint,switch,"[-2,-1]",116,12,0.648,0.457
-transformer,joint,switch,"(-1,-0.5]",171,24,0.69,0.579
-transformer,joint,switch,"(-0.5,0]",376,63,0.696,0.598
-transformer,joint,switch,"(0,0.25]",424,95,0.729,0.698
-transformer,joint,switch,"(0.25,0.5]",644,132,0.751,0.727
-transformer,joint,switch,"(0.5,1]",1658,171,0.79,0.835
-transformer,joint,under + drop,"[-2,-1]",171,19,0.674,0.14
-transformer,joint,under + drop,"(-1,-0.5]",74,15,0.642,0.392
-transformer,joint,under + drop,"(-0.5,0]",244,50,0.662,0.738
-transformer,joint,under + drop,"(0,0.25]",349,77,0.679,0.84
-transformer,joint,under + drop,"(0.25,0.5]",452,91,0.696,0.836
-transformer,joint,under + drop,"(0.5,1]",772,92,0.699,0.863
+transformer,joint,switch,"(-1,-0.5]",169,24,0.691,0.574
+transformer,joint,switch,"(-0.5,0]",374,62,0.696,0.599
+transformer,joint,switch,"(0,0.25]",424,94,0.728,0.7
+transformer,joint,switch,"(0.25,0.5]",641,131,0.75,0.732
+transformer,joint,switch,"(0.5,1]",1656,168,0.791,0.835
+transformer,joint,under + drop,"[-2,-1]",168,18,0.675,0.143
+transformer,joint,under + drop,"(-1,-0.5]",73,15,0.642,0.397
+transformer,joint,under + drop,"(-0.5,0]",245,50,0.66,0.739
+transformer,joint,under + drop,"(0,0.25]",348,77,0.679,0.839
+transformer,joint,under + drop,"(0.25,0.5]",454,92,0.695,0.835
+transformer,joint,under + drop,"(0.5,1]",773,92,0.698,0.862
 transformer,joint,under + show,"[-2,-1]",50,5,0.676,0
-transformer,joint,under + show,"(-1,-0.5]",10,3,0.66,0
-transformer,joint,under + show,"(-0.5,0]",46,13,0.648,0.804
+transformer,joint,under + show,"(-1,-0.5]",10,3,0.657,0
+transformer,joint,under + show,"(-0.5,0]",44,11,0.65,0.795
 transformer,joint,under + show,"(0,0.25]",87,20,0.661,0.839
-transformer,joint,under + show,"(0.25,0.5]",115,28,0.677,0.843
-transformer,joint,under + show,"(0.5,1]",244,32,0.687,0.906
+transformer,joint,under + show,"(0.25,0.5]",116,28,0.675,0.845
+transformer,joint,under + show,"(0.5,1]",241,31,0.687,0.905
