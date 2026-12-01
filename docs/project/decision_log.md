@@ -3177,3 +3177,31 @@ The owner asked to rerun the six-setting history grid on the live model, since i
 - **Run commands** · follow the script headers (01, 02, 28, 29, 39, 41, 46, 57, training with the live flags, 42, 58, then 04, 14, 15, 22, 25, 27). Not yet run from a clean checkout, and `58_promote_spot.R` expects the previous live folds to exist
 - **Length** · prose (no code, badges or images) went from about 970 to about 1,310 words, then the owner approved a trim to about 966 words, under the 1,000-word limit (target 900–950)
 - **Model page** (site copy and artifact v17) · three numbers still from the 2026-11-29 model fixed · calibration (7 points high at −2 s, 5 at −1 s, within about 4 points from −0.6 s), log loss after the screen (0.60 at +0.4 s, 0.51 at +1 s), and the guard-on-the-screener switch bullet (28% switch, model averages 27%, catches 43% against 17% with a big)
+
+## 2026-12-01 — Spacing grid on the screen-spot model · live 9 × 0.2 s stays
+
+- **Result** · live retrained with starts 5–8 scores −0.008 (−0.015 to −0.001) against live's starts 1–4. Against both start sets no setting is better, every interval crosses 0. Closest `sp5_m5` (0.8 s) −0.006 (−0.014 to +0.001)
+- **Rule as written** · `sp5_m5`, `sp2_m11` and `sp1_m41` pass against starts 1–4 alone, but so would live's own starts 5–8. Not treated as a pass. Future rules compare against both start sets
+- **What changed since the first grid** · longer, finer and very short histories no longer cost after the screen (−0.010 to +0.001, was up to +0.038). The screen-spot inputs carry the after-screen memory. Short histories still lose a little at −2 s
+- **Live unchanged.** Outputs in `screen_coverage/03_outputs/experiments_spacing/spot/`, write-up in `coverage_experiments.md`
+
+## 2026-12-01 — 5 × 0.2 s with 8 starts · passes the pre-set rule narrowly, owner to decide
+
+- **Run** · `b2_trailing_noturn_spot_sp5_m5_s5-8` (owner said retrain it). `59_eight_starts_compare.R` (new) pairs the average over both start sets of each model
+- **Result** · main curve −0.006 (−0.012 to −0.001), 7 of 10 games better. −2 to −1 s −0.000, after the screen −0.004. Best at the pick frame (−0.014), worse at −2 s (+0.009) and +1.52 s (+0.012). Starts 5–8 alone −0.002 (−0.008 to +0.005)
+- **Verdict** · by the rule written before training, 0.8 s replaces 1.6 s, by a margin about the size of start noise. Live unchanged until the owner decides
+
+## 2026-12-01 — 0.8 s history does not move more on the pick frame
+
+- **Check** · `60_pick_frame_move.R` (new), owner's request. Pick-frame move 0.8 s minus live (8 starts each) · guard −0.03 points (−0.58 to +0.53), big +0.01 (−0.39 to +0.38). Large moves and nearby-frame moves the same
+- **Where the gain comes from** · equal log loss on the frame before the pick frame (−0.001), better on it (−0.014, −0.022 to −0.005). Same-size move, better aimed at the joint coverage
+- **Result** · the steadiness concern about promoting 0.8 s is cleared. Live unchanged until the owner decides
+
+## 2026-12-01 — 0.8 s history made live (owner's choice)
+
+- **Promotion** · `61_promote_short.R` (new), release `live_2026-12-01_short`. Outgoing 1.6 s folds kept in `02_cache/v2_spot_2026-11-30/` (`SEQ_SPOT_DIR`, release `live_2026-11-30_spot`). Past-only test 199 of 199
+- **Code** · `R/predictions.R` (`LIVE_RELEASE`, `SEQ_MODEL`, new `SEQ_SPOT_DIR`), `14_weighted_scores.R` compares against the outgoing model, `04_evaluate.R` label names the 0.8 s history
+- **On the 1,463 graded screens** · main curve 1.065 (was 1.075), 0.010 better (0.001 to 0.020), 8 of 10 games. Before 1.247, after 0.586. Baseline gap 0.128. Accuracy at −0.4 s 56.5%, at the pick frame 70.3%. Switch recall at the pick frame 36% (was 34%)
+- **Reruns** · 04, 14, 15, 22, 23, 25, 26, 27, 40 and the site's coverage EDA tab
+- **Pages** · model page (site copy and artifact v18) · history now 0.8 s everywhere (lede, clock, feature headings, math, trails), parameter count 46,115, results, accuracy chart, per-coverage table, diagnostics and Example Play text. Reads page (artifact v59) · status, release, change log, live-model history. Checked in the browser
+- **Not rechecked** · the model page's line on a guard guarding the screener (28% switch, model catches 43%) could not be reproduced by a quick recount and was left as it was

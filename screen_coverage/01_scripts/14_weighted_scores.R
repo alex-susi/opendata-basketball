@@ -62,9 +62,9 @@ for (g in unique(X$game_id)) {
   mix[rows, ] <- matrix(share, length(rows), length(calls), byrow = TRUE)
 }
 models <- list(transformer = TF$prob, logistic = L$prob[[LOGISTIC]], league_mix = mix)
-# The live model it replaced (the no-turn networks with the orientation blend, live 2026-11-29 to 2026-11-30), once
-# its snapshot exists (58_promote_spot.R).
-prev_dir <- do.call(file.path, c(list(root), SEQ_BLEND_DIR))
+# The live model it replaced (the screen-spot model with a 1.6 s history, live 2026-11-30 to 2026-12-01), once its
+# snapshot exists (61_promote_short.R).
+prev_dir <- do.call(file.path, c(list(root), SEQ_SPOT_DIR))
 if (dir.exists(prev_dir)) models$previous_live <- load_seqheads(root, prev_dir)$prob
 
 

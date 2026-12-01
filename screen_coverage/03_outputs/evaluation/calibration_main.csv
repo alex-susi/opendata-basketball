@@ -18,3 +18,5 @@ sp1_m5,0.0234
 sp5_m13,0.0207
 noaccelturn,0.0182
 noturn,0.0211
+mirror,0.0195
+mirror_nohold,0.0203

@@ -850,3 +850,90 @@ Written before training, the same rule as the first grid.
 - A setting replaces live only if it beats live on the main curve by more than the new start noise with an interval below 0, and is not worse on the after window (+0.52 s to +1.5 s)
 - The five conditions against matched are not rechecked, since live already clears them by a wide margin
 - A setting put forward would also need the past-only test and the orientation blend
+
+### Results
+
+All 70 folds finished 2026-12-01 about 00:40. Lower log loss is better, difference is run minus live (both unblended), intervals resample whole games. Live is 1.073 on the main curve.
+
+**Start noise is larger than assumed.** Live retrained with starts 5–8 scores −0.008 (−0.015 to −0.001) against live's own starts 1–4, better in 7 of 10 games. Starts 1–4 were an unlucky draw. Judged against starts 1–4 alone, any retrain looks better, so each setting is also paired against the average of both start sets (8 starts).
+
+| Run | Spacing | History | Main vs live 1–4 (interval) | Main vs live 5–8 | Main vs both live start sets (interval) | −2 to −1 s vs both | After vs both |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| live 5–8 | 0.2 s | 1.6 s | −0.008 (−0.015 to −0.001) | | | | |
+| `sp1_m41` | 0.04 s | 1.6 s | −0.009 (−0.016 to −0.002) | −0.001 | −0.005 (−0.011 to +0.002) | −0.006 | −0.007 |
+| `sp2_m21` | 0.08 s | 1.6 s | −0.003 (−0.013 to +0.007) | +0.005 | +0.001 (−0.008 to +0.011) | −0.002 | −0.010 |
+| `sp5_m13` | 0.2 s | 2.4 s | −0.005 (−0.013 to +0.003) | +0.003 | −0.001 (−0.006 to +0.004) | −0.004 | +0.001 |
+| `sp5_m5` | 0.2 s | 0.8 s | −0.010 (−0.019 to −0.001) | −0.002 | −0.006 (−0.014 to +0.001) | +0.001 | −0.010 |
+| `sp2_m11` | 0.08 s | 0.8 s | −0.008 (−0.017 to −0.001) | −0.000 | −0.004 (−0.011 to +0.002) | −0.004 | −0.009 |
+| `sp1_m5` | 0.04 s | 0.16 s | −0.007 (−0.015 to +0.002) | +0.001 | −0.003 (−0.009 to +0.004) | +0.002 | −0.005 |
+
+By time against live 1–4 (−2 s, pick frame, +1.2 s) · `sp5_m5` +0.014, −0.020, −0.021 · `sp1_m5` +0.015, −0.023, −0.014 · `sp5_m13` +0.001, −0.003, +0.001 · live 5–8 +0.004, −0.018, −0.012. Full tables in `screen_coverage/03_outputs/experiments_spacing/spot/` (`windows.csv`, `by_time.csv`, `verdict.csv`, `vs_both_live_starts.csv`).
+
+- **By the rule as written, three settings replace live** · `sp5_m5`, `sp2_m11` and `sp1_m41` beat live 1–4 by more than start noise (0.008) with intervals below 0 and are not worse after the screen
+- **That pass comes from live's unlucky starts.** Live retrained with starts 5–8 would pass the same rule. Against starts 5–8, or both start sets together, no setting is better and every interval crosses 0
+- **Closest again · `sp5_m5`** (5 moments 0.2 s apart, 0.8 s), −0.006 (−0.014 to +0.001) against both start sets, the same size and direction as in the first grid (−0.006)
+
+### Reading the results
+
+- **Live stays live.** No spacing or length beats 9 × 0.2 s by more than a new set of random starts does
+- **The screen-spot inputs took over the history's job after the screen.** In the first grid, longer or finer histories cost +0.005 to +0.038 after the screen and very short ones +0.021. Now every setting is level or better there (−0.010 to +0.001 against both start sets). The highest and lowest level since the screen and the spot-relative position carry the memory the history used to
+- **Short histories still cost at −2 s** (`sp5_m5` and `sp1_m5` about +0.014 against live 1–4 there, live 5–8 +0.004), where 0.8 s or less can't see the play forming. Smaller than in the first grid (+0.030)
+- **The rule needs a reference with more starts.** One set of four starts moved live by 0.008, the size of the threshold. A future rule should compare against both start sets of live
+- **If tested further** · `sp5_m5` with starts 5–8 would settle whether 0.8 s matches 1.6 s with 8 starts each. It trains a little faster, but nothing here says it predicts better
+
+### 5 × 0.2 s with starts 5–8
+
+The owner said retrain it (2026-12-01), to settle with 8 starts on each side whether 0.8 s of history matches live's 1.6 s.
+
+- **Run** · `b2_trailing_noturn_spot_sp5_m5_s5-8`, the same flags as `sp5_m5` with `--seeds=5,6,7,8`
+- **Compared** · the average of each screen's loss over the two start sets of `sp5_m5` against the same for live (both unblended). Also starts 5–8 against starts 5–8 on their own
+
+### How it will be judged
+
+Written before training.
+
+- **0.8 s replaces 1.6 s** if it is better on the main curve with the interval below 0, and not worse by more than 0.006 on the −2 s to −1 s or after-screen windows
+- **0.8 s ties 1.6 s** if the main-curve interval crosses 0. Live stays then, since it is already frozen and tested
+
+### Results with 8 starts
+
+All 10 folds finished 2026-12-01 about 09:30 (`59_eight_starts_compare.R`, outputs `eight_starts.csv` and `eight_starts_by_time.csv` in `screen_coverage/03_outputs/experiments_spacing/spot/`). Run minus live, both unblended, lower is better.
+
+| Comparison | Main curve (interval) | Games worse | −2 to −1 s | After the screen |
+| --- | --- | --- | --- | --- |
+| 0.8 s against live, 8 starts each | **−0.006** (−0.012 to −0.001) | 3 of 10 | −0.000 | −0.004 |
+| Starts 5–8 only | −0.002 (−0.008 to +0.005) | 4 | −0.003 | +0.008 |
+| Starts 1–4 only | −0.010 (−0.020 to −0.001) | 2 | +0.002 | −0.015 |
+| Live, starts 5–8 minus 1–4 | −0.008 (−0.015 to −0.001) | 3 | +0.003 | −0.009 |
+| 0.8 s, starts 5–8 minus 1–4 | +0.001 (−0.008 to +0.009) | 6 | −0.002 | +0.013 |
+
+By time, 8 starts each · −2 s +0.009 (+0.002 to +0.015, 7 of 10 games worse) · −1.2 s −0.003 · −0.4 s −0.007 · pick frame −0.014 (−0.022 to −0.005, 2 worse) · +0.4 s −0.008 · +1.2 s −0.005 · +1.52 s +0.012.
+
+- **By the rule written before training, 0.8 s replaces 1.6 s.** The main curve is better with the interval below 0 (−0.006, −0.012 to −0.001), and neither the −2 to −1 s nor the after window is worse
+- **The pass is narrow.** The interval's upper end is −0.001, and starts 5–8 alone give −0.002 with an interval across 0. The gain is about the size of one set of four starts moving live (0.008)
+- **Where it gains and loses** · best at the pick frame (−0.014) and the 0.8 s before it. Worse at −2 s (+0.009) and at the last frame (+0.012), the two ends where a shorter history sees less of the play
+- **Not live.** Putting it live would need the orientation blend, the past-only test on the 0.8 s history, a new release and the model page. The owner decides
+
+### Does 0.8 s move more on the pick frame
+
+The owner asked to check whether the 0.8 s history's gain at the pick frame is a bigger reaction to the screen-set flag rather than a better prediction (`60_pick_frame_move.R`, outputs `pick_frame_move.csv` and `pick_frame_move_paired.csv`). Move is each defender's prediction change from the frame before the pick frame to the pick frame, in points, as in `53_mirror_hold_compare.R`.
+
+| Model and starts | Guard median / mean move | Big median / mean move | Moves over 15 pts (guard / big) |
+| --- | --- | --- | --- |
+| live 1–4 | 9.6 / 13.0 | 11.0 / 12.4 | 428 / 479 |
+| live 5–8 | 9.6 / 13.0 | 11.3 / 12.8 | 424 / 484 |
+| 0.8 s 1–4 | 9.9 / 13.1 | 11.1 / 12.4 | 443 / 477 |
+| 0.8 s 5–8 | 9.5 / 12.8 | 11.6 / 12.8 | 414 / 483 |
+
+- **Same size move.** 0.8 s minus live, each averaged over both start sets · guard −0.03 points (−0.58 to +0.53), big +0.01 (−0.39 to +0.38). Large moves are as common. Nearby frames (−0.4 s to +0.48 s) move the same too (guard 1.71 against 1.72 points, big 2.07 against 2.07)
+- **Same start, better finish.** On the frame before the pick frame the two score the same (log loss 0.865 against 0.866, −0.001, −0.011 to +0.010). On the pick frame 0.8 s scores 0.783 against 0.797, −0.014 (−0.022 to −0.005). The move is the same size but lands closer to the recorded coverage
+- **The move toward each defender's recorded coverage is the same** (guard +7.8 against +7.6 points, big +6.8 against +6.8). The gain is in the joint coverage, how the two defenders' predictions pair up
+- **Reading** · the concern does not hold. The 0.8 s history does not jump harder when the screen is set. It aims the same move a little better, plausibly because less pre-screen history competes with the screen-set inputs once the screen comes
+
+### Promotion
+
+- The owner put the 0.8 s history live on 2026-12-01. Starts 1–4 ship (4 networks per game, as always)
+- **Past-only test** · `42_test_past_only_episodes.R --run=b2_trailing_noturn_spot_sp5_m5_s1-4` passes 199 of 199 rows
+- `61_promote_short.R` keeps the outgoing 1.6 s folds in `02_cache/v2_spot_2026-11-30/tf/` (`SEQ_SPOT_DIR`), checks the mirror rule's side reproduces the run's saved forecasts, blends over both orientations, reruns 06, 44 and 45 and freezes release `live_2026-12-01_short` (65 files, rerun from the copies matches exactly)
+- On the 1,463 graded screens · main curve 1.065 against 1.075, 0.010 better (0.001 to 0.020), 8 of 10 games. Every frame weighted evenly 0.008 better (−0.001 to 0.017). Before the screen 1.247, after 0.586. 0.128 better than the logistic baseline (0.106 to 0.149). Top coverage right at −0.4 s 56.5%, at the pick frame 70.3%. Switch AUC 0.79
+- 46,115 numbers per start (step vectors 5 × 32 in place of 9 × 32)

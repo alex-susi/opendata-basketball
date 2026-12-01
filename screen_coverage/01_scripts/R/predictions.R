@@ -8,9 +8,9 @@
 
 suppressPackageStartupMessages(library(data.table))
 
-SEQ_MODEL <- "time-aware transformer, two heads, position groups in the switch part, pair distances, trailing speeds, no turn input, screen-set inputs from the screen spot, trained on the episode rows (main-curve stopping, 4 starts), both court orientations blended within 1 ft of the middle"
-# The live release (58_promote_spot.R), named in the site files.
-LIVE_RELEASE <- "live_2026-11-30_spot"
+SEQ_MODEL <- "time-aware transformer, two heads, position groups in the switch part, pair distances, trailing speeds, no turn input, screen-set inputs from the screen spot, 0.8 s history (5 moments 0.2 s apart), trained on the episode rows (main-curve stopping, 4 starts), both court orientations blended within 1 ft of the middle"
+# The live release (61_promote_short.R), named in the site files.
+LIVE_RELEASE <- "live_2026-12-01_short"
 # Orientation blend (owner, 2026-11-29, 55_orientation_blend.R): the live networks read each history as turned for the
 # attack and mirrored, and the two forecasts are blended with weight orientation_weight(y) on the as-turned one, y
 # being the screener's own y at the prediction frame (an input the networks already read). Beyond BLEND_TAU ft from
@@ -38,6 +38,9 @@ SEQ_NOTURN_DIR <- c("screen_coverage", "02_cache", "v2_noturn_2026-11-29", "tf")
 # The live model from 2026-11-29 (late night) to 2026-11-30 (no-turn networks with the orientation blend), kept for
 # comparisons against it. Also frozen as release live_2026-11-29_blend.
 SEQ_BLEND_DIR <- c("screen_coverage", "02_cache", "v2_blend_2026-11-29", "tf")
+# The live model from 2026-11-30 to 2026-12-01 (screen-set inputs, 1.6 s history of 9 moments 0.2 s apart, blended),
+# kept for comparisons against it. Also frozen as release live_2026-11-30_spot.
+SEQ_SPOT_DIR <- c("screen_coverage", "02_cache", "v2_spot_2026-11-30", "tf")
 
 #' The baseline step's screens, frame rows, logistic predictions and baselines (01_logistic_baseline.R).
 load_logistic <- function(root) readRDS(file.path(root, "screen_coverage", "02_cache", "logistic_per_frame.rds"))
