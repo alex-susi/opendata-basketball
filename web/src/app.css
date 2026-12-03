@@ -821,7 +821,15 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 /* ---- Annotations (Display panel's Annotations toggles) ---- */
 .display .sub-head { margin: 10px 0 6px; color: var(--muted); font-size: 11.5px; font-weight: 600; }
 /* The annotation toggles, a little apart from the display toggles above them (no subheader since 2026-12-03). */
-.display .ann-grid { margin-top: 10px; }
+/* The Display toggles in two columns of small boxes (SidePanel.svelte, 2026-12-03). A loose toggle is inset by the
+   box's border and padding, so every label starts at the same x. */
+.disp-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+.disp-col { display: flex; flex-direction: column; gap: 6px; }
+.disp-box { display: grid; gap: 5px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; }
+.disp-col .toggle { margin: 0; }
+.disp-col .toggle.loose { padding: 0 8px; }
+/* The first loose toggle level with the first boxed one beside it. */
+.disp-col > .toggle.loose:first-child { margin-top: 6px; }
 /* Cards over the court's box (Annotations.svelte), on the backcourt side: the shot card in the top corner, possession
    and tracking quality in the bottom corner. When they would overlap, the bottom stack moves toward center court by
    the shot card's width (--shift). The court never grows to hold them. Cards are as wide as their longest line. */
@@ -1026,8 +1034,9 @@ h1, h2, p, ul { margin: 0; padding: 0; }
    full ink; the bar colours are the strips' call colours stepped for the dark card. */
 /* Fixed width, so the card keeps its size for a screen whatever the numbers; long names are cut with an ellipsis. */
 /* Wide enough for the table's longest names and joint calls ("#12 Steinbergs", "Under + Show") at 11px. */
-/* 384 px since 2026-11-28: each defender's observed cues sit beside his bars (CoveragePanel.svelte). */
-.cov-card { width: 384px; min-width: 0; box-sizing: border-box; }
+/* 384 px since 2026-11-28: each defender's observed cues sit beside his bars (CoveragePanel.svelte). 358 px since
+   2026-12-03, with the cue columns packed tighter. */
+.cov-card { width: 358px; min-width: 0; box-sizing: border-box; }
 .cov-card .cov-row { grid-template-columns: 54px 1fr 34px; }
 .cov-card .card-head { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* The title with the countdown to the screen (blue once it is set) in the card's top-right corner. */
@@ -1046,9 +1055,10 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .cov-pct { text-align: right; }
 .cov-card .card-head { margin-top: 5px; }
 /* The card's table: per defender and combined, the model's expected call and its probability, the tagged (actual)
-   call, then a mark (green tick: the expected call was the tagged one; red cross: it was not). */
+   call, then a mark (green tick: the expected call was the tagged one; red cross: it was not). The names take a
+   fixed column and the slack goes to the end, so Expected and Actual sit close to the names (2026-12-03). */
 .cov-table {
-  display: grid; grid-template-columns: minmax(0, 1fr) 10px 66px 32px 14px 66px 14px; column-gap: 0; row-gap: 1px;
+  display: grid; grid-template-columns: 100px 4px 66px 32px 10px 66px 14px; column-gap: 0; row-gap: 1px;
   align-items: baseline; margin-top: 5px; padding-top: 3px; border-top: 1px solid var(--line); white-space: nowrap;
   font-size: 11px; font-variant-numeric: tabular-nums;
 }

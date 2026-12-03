@@ -22,8 +22,8 @@
   const area = (role: Role) => (role === "off" ? live.areaOff : live.areaDef);
   const following = (id: number) => viewer.showTrace && viewer.trace === "player" && viewer.focusPid === id;
 
-  // The annotation toggles, after the display toggles (Player Groups sits under Player archetypes there). Possession
-  // Context and Data Quality have no toggle since 2026-12-03 (owner), so they stay off.
+  // The annotation toggles, each placed in its box by key (ann below). Possession Context and Data Quality have no
+  // toggle since 2026-12-03 (owner), so they stay off.
   const SECTIONS: { key: keyof typeof viewer.ann; label: string; title: string }[] = [
     { key: "events", label: "Event Markers", title: "Where each action happened: shots (filled made, ringed missed, coloured by contest), passes, dribbles, drives, screens, closeouts, fouls, rebounds and turnovers" },
     { key: "defense", label: "Defensive Context", title: "Screen coverages, matchups and switches (SW), the shooter's closest defender and help defenders" },
@@ -65,24 +65,38 @@
         <span class:on={viewer.atEnd === "next"}>Next play</span>
       </label>
     </div>
-    <!-- Left column: what is drawn on the court. Right column: dead-ball time and court control. (The trace panel opens
-         and folds from its own +/− button; its action captions are always on.) -->
-    <div class="toggle-grid by-column four">
-      <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.off.fill} bind:checked={viewer.showOff} />Offensive hull</label>
-      <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.def.fill} bind:checked={viewer.showDef} />Defensive hull</label>
-      <label class="toggle" title="Each player's archetype on his circle">
-        <input type="checkbox" bind:checked={viewer.showArch} />Player archetypes
-      </label>
-      <label class="toggle" title="G, F or C on each player, from his offensive archetype">
-        <input type="checkbox" bind:checked={viewer.ann.groups} />Player groups
-      </label>
-      <label class="toggle" title="Where each player and the ball were over the last 0.6 s. Longer trail, faster player">
-        <input type="checkbox" bind:checked={viewer.showTrails} />Player trails
-      </label>
-      <label class="toggle"><input type="checkbox" checked={viewer.skipDead} onchange={(ev) => onskip(ev.currentTarget.checked)} />Skip dead ball</label>
-      <label class="toggle" title="Which team would reach a pass to each spot first. Pale is a toss-up">
-        <input type="checkbox" bind:checked={viewer.showControl} />Court control
-      </label>
+    <!-- Two columns of toggles, related ones boxed together (owner, 2026-12-03). Left: the hulls, the player labels,
+         then the play's actions. Right: court control, dead ball, the motion boxes, then the screen model's three. The
+         Court Control readout opens under both columns. -->
+    <div class="disp-cols">
+      <div class="disp-col">
+        <div class="disp-box">
+          <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.off.fill} bind:checked={viewer.showOff} />Offensive hull</label>
+          <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.def.fill} bind:checked={viewer.showDef} />Defensive hull</label>
+        </div>
+        <div class="disp-box">
+          <label class="toggle" title="Each player's archetype on his circle">
+            <input type="checkbox" bind:checked={viewer.showArch} />Player archetypes
+          </label>
+          <label class="toggle" title="G, F or C on each player, from his offensive archetype">
+            <input type="checkbox" bind:checked={viewer.ann.groups} />Player groups
+          </label>
+        </div>
+        <div class="disp-box">{@render ann("events")}{@render ann("defense")}{@render ann("glass")}</div>
+      </div>
+      <div class="disp-col">
+        <label class="toggle loose" title="Which team would reach a pass to each spot first. Pale is a toss-up">
+          <input type="checkbox" bind:checked={viewer.showControl} />Court control
+        </label>
+        <label class="toggle loose"><input type="checkbox" checked={viewer.skipDead} onchange={(ev) => onskip(ev.currentTarget.checked)} />Skip dead ball</label>
+        <div class="disp-box">
+          <label class="toggle" title="Where each player and the ball were over the last 0.6 s. Longer trail, faster player">
+            <input type="checkbox" bind:checked={viewer.showTrails} />Player trails
+          </label>
+          {@render ann("tracking")}
+        </div>
+        <div class="disp-box">{@render ann("coverage")}{@render ann("attention")}{@render ann("lanes")}</div>
+      </div>
     </div>
     {#if viewer.showControl && play}
       <!-- Each team's share of the court: who would reach the ball first if it went to each spot. -->
@@ -107,11 +121,6 @@
         </div>
       </div>
     {/if}
-    <div class="toggle-grid by-column four ann-grid">
-      {#each SECTIONS as sec}
-        <label class="toggle" title={sec.title}><input type="checkbox" bind:checked={viewer.ann[sec.key]} />{sec.label}</label>
-      {/each}
-    </div>
   </div>
 
   {#each sides as side}
@@ -145,4 +154,9 @@
     {/if}
   {/each}
 </aside>
+
+{#snippet ann(key: keyof typeof viewer.ann)}
+  {@const sec = SECTIONS.find((x) => x.key === key)}
+  {#if sec}<label class="toggle" title={sec.title}><input type="checkbox" bind:checked={viewer.ann[sec.key]} />{sec.label}</label>{/if}
+{/snippet}
 
