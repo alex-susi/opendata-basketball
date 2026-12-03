@@ -9,7 +9,8 @@
 //   bounce         the ball comes within BOUNCE_Z ft of the floor in mid-flight
 //   lob            the ball goes above LOB_Z ft (higher than the rim)
 //   cross-court    passer and receiver on opposite sides of the court at the release, at least CROSS_Y ft apart
-//   next action    the receiver's first shot, pass, drive, handoff, turnover or foul in the touch that starts at the catch
+//   next action    the receiver's first shot, pass, drive, handoff, turnover or foul in the touch that starts at the catch,
+//                  named alone ("Pass", "Handoff", not who it went to) so the card stays narrow (owner, 2026-12-03)
 //   potential ast  the receiver shoots within 3 s of the catch in that touch (SkillCorner's assist opportunity)
 //   assist         that shot made, marked assisted, with this passer as the shot's passer
 // Pure, so the tests can run it.
@@ -75,9 +76,9 @@ function nextAction(play: Play, p: AnnPass): { what: string; f: number; shot?: A
   const inTouch = (f: number) => f >= lo && f <= hi;
   const found: { what: string; f: number; shot?: AnnShot }[] = [];
   for (const s of ann.shots) if (s.pid === to && inTouch(s.f)) found.push({ what: `Shot · ${shotName(s)}`, f: s.f, shot: s });
-  for (const q of ann.passes) if (q.pid === to && q.f > p.f && inTouch(q.f)) found.push({ what: q.lost ? "Pass · Intercepted" : `Pass to ${nameOf(play, q.to)}`, f: q.f });
+  for (const q of ann.passes) if (q.pid === to && q.f > p.f && inTouch(q.f)) found.push({ what: "Pass", f: q.f });
   for (const d of ann.drives) if (d.pid === to && inTouch(d.f)) found.push({ what: "Drive", f: d.f });
-  for (const s of ann.screens) if (s.kind === "handoff" && s.scr === to && inTouch(s.f)) found.push({ what: `Handoff to ${nameOf(play, s.use)}`, f: s.f });
+  for (const s of ann.screens) if (s.kind === "handoff" && s.scr === to && inTouch(s.f)) found.push({ what: "Handoff", f: s.f });
   for (const x of ann.turnovers) if (x.pid === to && inTouch(x.f)) found.push({ what: "Turnover", f: x.f });
   for (const x of ann.fouls) if (x.on === to && inTouch(x.f)) found.push({ what: x.shooting ? "Fouled on the Shot" : "Fouled", f: x.f });
   found.sort((a, b) => a.f - b.f);
