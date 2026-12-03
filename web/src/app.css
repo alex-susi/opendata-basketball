@@ -820,6 +820,8 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 
 /* ---- Annotations (Display panel's Annotations toggles) ---- */
 .display .sub-head { margin: 10px 0 6px; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+/* The annotation toggles, a little apart from the display toggles above them (no subheader since 2026-12-03). */
+.display .ann-grid { margin-top: 10px; }
 /* Cards over the court's box (Annotations.svelte), on the backcourt side: the shot card in the top corner, possession
    and tracking quality in the bottom corner. When they would overlap, the bottom stack moves toward center court by
    the shot card's width (--shift). The court never grows to hold them. Cards are as wide as their longest line. */

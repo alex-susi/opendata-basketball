@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.5 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Floor Control</title>
+<title>Court Control</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Floor control: how the time-to-ball model in web/src/lib/control.ts scores the floor. Shown in the site's Court
+/* Court control: how the time-to-ball model in web/src/lib/control.ts scores the floor. Shown in the site's Court
    Control tab. Update it when control.ts or its fit (web/scripts/fit_control.R) changes.
    Writing rules: bullets over paragraphs, no semicolons, colons only right before a list. */
 :root {
@@ -216,7 +216,7 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
 <main class="page">
   <header>
     <span class="eyebrow">Spacing and passing lanes · ACB 2025-26 · tracking model, refitted 2026-11-08</span>
-    <h1>Floor Control</h1>
+    <h1>Court Control</h1>
     <p class="lede">If the ball were passed to any spot on the floor right now, which team would get there first?</p>
     <ul class="tight">
       <li>I scored every 2 ft spot of the court, every frame of live play</li>
@@ -417,7 +417,7 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
       <p class="sub">Computed live in the browser for the frame on screen</p>
     </div>
     <ul class="tight">
-      <li>Display › <b>Floor control</b> shades every cell in the two teams' colours</li>
+      <li>Display › <b>Court control</b> shades every cell in the two teams' colours</li>
       <li>The readout gives the offense's share of the whole court or of the half it attacks</li>
       <li>The layer needs five players a side and the ball in view, and stays off for any frame without them</li>
     </ul>

@@ -22,17 +22,16 @@
   const area = (role: Role) => (role === "off" ? live.areaOff : live.areaDef);
   const following = (id: number) => viewer.showTrace && viewer.trace === "player" && viewer.focusPid === id;
 
+  // The annotation toggles, after the display toggles (Player Groups sits under Player archetypes there). Possession
+  // Context and Data Quality have no toggle since 2026-12-03 (owner), so they stay off.
   const SECTIONS: { key: keyof typeof viewer.ann; label: string; title: string }[] = [
     { key: "events", label: "Event Markers", title: "Where each action happened: shots (filled made, ringed missed, coloured by contest), passes, dribbles, drives, screens, closeouts, fouls, rebounds and turnovers" },
     { key: "defense", label: "Defensive Context", title: "Screen coverages, matchups and switches (SW), the shooter's closest defender and help defenders" },
-    { key: "groups", label: "Player Groups", title: "G, F or C on each player, from his offensive archetype" },
-    { key: "tracking", label: "Tracking Readouts", title: "Each attacker's gap to his nearest defender, the followed player's speed and the ball's path" },
-    { key: "possession", label: "Possession Context", title: "How the possession started, plus chances, touches, passes and dribbles so far" },
+    { key: "tracking", label: "Player Speeds", title: "How fast each player is moving, in ft/s, at the lower left of his circle" },
     { key: "glass", label: "Rebounding Roles", title: "While the shot is in the air: who crashes, gets back, stays as the safety or holds, and who boxes out (? = mostly off camera)" },
     { key: "coverage", label: "Screen Coverage", title: "On each ball screen: the model's live prediction of each defender's coverage beside what he is doing, then its prediction against the recorded coverage (TBD until the screen is set)" },
     { key: "attention", label: "Model Attention", title: "On each ball screen: how much the coverage model weighs each player (purple %). Weight, not cause" },
     { key: "lanes", label: "Roll Lanes", title: "On each ball screen: the screener's straight lane to the rim (gold), each help defender's gap to it and how fast he is closing. Experimental" },
-    { key: "quality", label: "Data Quality", title: "Off-camera players drawn faint, each player's tracking error and the chance's quality index" },
   ];
 
   // The player whose card is open (clicked).
@@ -68,18 +67,21 @@
     </div>
     <!-- Left column: what is drawn on the court. Right column: dead-ball time and court control. (The trace panel opens
          and folds from its own +/− button; its action captions are always on.) -->
-    <div class="toggle-grid by-column">
+    <div class="toggle-grid by-column four">
       <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.off.fill} bind:checked={viewer.showOff} />Offensive hull</label>
       <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.def.fill} bind:checked={viewer.showDef} />Defensive hull</label>
       <label class="toggle" title="Each player's archetype on his circle">
         <input type="checkbox" bind:checked={viewer.showArch} />Player archetypes
       </label>
-      <label class="toggle" title="Where each player was over the last 0.6 s. Longer trail, faster player">
+      <label class="toggle" title="G, F or C on each player, from his offensive archetype">
+        <input type="checkbox" bind:checked={viewer.ann.groups} />Player groups
+      </label>
+      <label class="toggle" title="Where each player and the ball were over the last 0.6 s. Longer trail, faster player">
         <input type="checkbox" bind:checked={viewer.showTrails} />Player trails
       </label>
       <label class="toggle"><input type="checkbox" checked={viewer.skipDead} onchange={(ev) => onskip(ev.currentTarget.checked)} />Skip dead ball</label>
       <label class="toggle" title="Which team would reach a pass to each spot first. Pale is a toss-up">
-        <input type="checkbox" bind:checked={viewer.showControl} />Floor control
+        <input type="checkbox" bind:checked={viewer.showControl} />Court control
       </label>
     </div>
     {#if viewer.showControl && play}
@@ -95,9 +97,9 @@
             {/each}
           </div>
         {:else}
-          <span class="control-note">Floor control needs five players a side and the ball in view.</span>
+          <span class="control-note">Court control needs five players a side and the ball in view.</span>
         {/if}
-        <div class="seg control-scope" role="radiogroup" aria-label="Floor control over">
+        <div class="seg control-scope" role="radiogroup" aria-label="Court control over">
           <button type="button" role="radio" aria-checked={viewer.controlScope === "court"} class:on={viewer.controlScope === "court"}
                   title="Shares of the whole court" onclick={() => (viewer.controlScope = "court")}>Full</button>
           <button type="button" role="radio" aria-checked={viewer.controlScope === "half"} class:on={viewer.controlScope === "half"}
@@ -105,8 +107,7 @@
         </div>
       </div>
     {/if}
-    <h3 class="sub-head">Annotations</h3>
-    <div class="toggle-grid by-column five">
+    <div class="toggle-grid by-column four ann-grid">
       {#each SECTIONS as sec}
         <label class="toggle" title={sec.title}><input type="checkbox" bind:checked={viewer.ann[sec.key]} />{sec.label}</label>
       {/each}

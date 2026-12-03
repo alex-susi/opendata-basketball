@@ -1,6 +1,6 @@
 <script lang="ts">
   // The tab bar: Play viewer, a Screen Coverage menu (EDA: the "coverage" exploration tab; Model: the live model's readme),
-  // then an EDA menu (hover to open) holding Archetypes and Floor Control at the top, then Rebounding and the other seven
+  // then an EDA menu (hover to open) holding Archetypes and Court Control at the top, then Rebounding and the other seven
   // exploration tabs (one per candidate topic, components/explore/). The play viewer: filters and play list on the left (drag its edge to widen or narrow it), the
   // play's header over the court and the trace panel (the play's timeline) in the middle; on the right, the playback
   // controls beside the header, then display options and the rosters level with the court. The Screen Coverage Model
@@ -52,8 +52,8 @@
   const PICK_TOPIC = "x-coverage";
   // The Screen Coverage menu: the EDA tab, the model's readme and the Scout tab (CoverageScout.svelte).
   const SCREEN = [{ id: PICK_TOPIC, label: "EDA" }, { id: "coverage-model", label: "Model" }, { id: "coverage-scout", label: "Scout" }];
-  // The EDA menu: Archetypes and Floor Control, Rebounding, then the exploration tabs other than pick coverage.
-  const EDA = [{ id: "archetypes", label: "Archetypes" }, { id: "court-control", label: "Floor Control" }, { id: "rebounding", label: "Rebounding" },
+  // The EDA menu: Archetypes and Court Control, Rebounding, then the exploration tabs other than pick coverage.
+  const EDA = [{ id: "archetypes", label: "Archetypes" }, { id: "court-control", label: "Court Control" }, { id: "rebounding", label: "Rebounding" },
                ...TOPICS.filter((t) => `x-${t.id}` !== PICK_TOPIC).map((t) => ({ id: `x-${t.id}`, label: t.label }))];
   type Tab = string;   // "viewer", "coverage-model", "archetypes", "court-control", "rebounding" or "x-<topic>"
   const tabOfHash = (h: string): Tab => {
@@ -383,7 +383,7 @@
 </main>
 
 <main class="doc doc-framed" hidden={tab !== "court-control"}>
-  {#if opened["court-control"]}<DocFrame src="docs/court_control.html" title="Floor Control" />{/if}
+  {#if opened["court-control"]}<DocFrame src="docs/court_control.html" title="Court Control" />{/if}
 </main>
 
 <main class="doc" hidden={tab !== "rebounding"}>

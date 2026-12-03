@@ -195,7 +195,7 @@ topic_crash <- function(BL) {
                                "Teams crash more on certain shots (short misses, two bigs on the floor) and against certain opponents. Sending one more player would likely move the numbers less than the raw gaps suggest"),
                            H("Next Steps"),
                            BUL("An interactive version would let a coach move players after the release and see P(Offensive Rebound) and the transition risk. It needs a rebound-location model and a who-gets-there-first model",
-                               "I built both and archived them on 2026-11-06 (zz_Archive/src/rebounding, and floor control in web/src/lib/control.ts)",
+                               "I built both and archived them on 2026-11-06 (zz_Archive/src/rebounding, and court control in web/src/lib/control.ts)",
                                "The tables on this tab are the ground truth either model would have to reproduce")))
   DOC("crash", "Crashing the Glass", "How many attackers crash after a shot, what that buys in offensive rebounds, and what it costs in the opponent's next chance.", sections)
 }

@@ -478,9 +478,10 @@ function activeMatchups(k: Ctx) {
 function drawDefenseUnder(k: Ctx): void {
   const { ctx } = k, def = kitOf(k.play, "def");
   ctx.save();
-  ctx.setLineDash([4, 4]);
-  ctx.lineWidth = 1.4;
-  ctx.strokeStyle = withAlpha(def.mark, 0.6);
+  // Thicker since 2026-12-03 (owner); the gap itself is labelled at the midpoint over the dots (drawDefenseOver).
+  ctx.setLineDash([6, 4]);
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = withAlpha(def.mark, 0.7);
   for (const m of activeMatchups(k)) {
     const a = k.spots.get(m.def), b = k.spots.get(m.off);
     if (!a || !b) continue;
@@ -512,7 +513,8 @@ function drawQualityUnder(k: Ctx): void {
   ctx.restore();
 }
 
-function drawBallTrail(k: Ctx): void {
+/** The ball's path over the last HOLD.ball frames: drawn with Player trails (draw.ts) since 2026-12-03. */
+export function drawBallTrail(k: Ctx): void {
   const { ctx, play, c } = k;
   ctx.save();
   for (let back = HOLD.ball; back >= 1; back--) {
@@ -539,17 +541,16 @@ export function drawAnnotationsUnder(k: Ctx, o: AnnSections): void {
   if (o.quality) drawQualityUnder(k);
   if (o.defense) drawDefenseUnder(k);
   if (o.events) drawEventsUnder(k);
-  if (o.tracking) drawBallTrail(k);
 }
 
 // ---- over the players ----------------------------------------------------------------------------
 
 /** A small pill beside a dot, like an exponent: openness, help, switch. */
-function script(k: Ctx, s: Spot, text: string, ink: string, left = false): void {
+function script(k: Ctx, s: Spot, text: string, ink: string, left = false, below = false): void {
   const { ctx, r } = k, size = 9;
   ctx.font = `700 ${size}px ${font()}`;
   const w = ctx.measureText(text).width + 7, h = size + 4;
-  const cx = X(k, s.x), cy = Y(k, s.y) - 0.82 * r;
+  const cx = X(k, s.x), cy = Y(k, s.y) + (below ? 0.82 : -0.82) * r;
   const x0 = left ? cx - 0.62 * r - w : cx + 0.62 * r;
   ctx.beginPath();
   ctx.roundRect(x0, cy - h / 2, w, h, h / 2);
@@ -605,7 +606,8 @@ function drawEventsOver(k: Ctx, glassOn: boolean): void {
     const a = life(frame, c.f, c.f1, HOLD.closeout);
     if (!a) continue;
     ctx.globalAlpha = a;
-    tag(ctx, X(k, c.x1), Y(k, c.y1) + r + 9, `Closeout ${c.d0.toFixed(0)}→${c.d1.toFixed(0)} ft${c.act ? ` · ${c.act}` : ""}`, def.text, 10);
+    // Just "Closeout" (owner, 2026-12-03): the distances and what followed are on the action card.
+    tag(ctx, X(k, c.x1), Y(k, c.y1) + r + 9, "Closeout", def.text, 10);
   }
   ctx.globalAlpha = 1;
 }
@@ -645,26 +647,46 @@ function drawDefenseOver(k: Ctx, handler: number | null): void {
       ctx.strokeStyle = def.edge;
       ctx.stroke();
       ctx.restore();
-      if (shot.defDist != null) tag(ctx, cx, cy + r + 22, `Closest ${shot.defDist.toFixed(1)} ft`, def.text, 10);
+      if (shot.defDist != null) tag(ctx, cx, cy + r + 22, `${shot.defDist.toFixed(1)} ft`, def.text, 10);
     }
   }
 }
 
-function drawTrackingOver(k: Ctx, focus: number | null): void {
-  const { ctx, play, c, r } = k;
-  // Openness: each offensive player's distance to his nearest defender.
-  const defenders = [...k.spots.values()].filter((s) => s.p.role === "def");
-  for (const s of k.spots.values()) {
-    if (s.p.role !== "off" || !defenders.length) continue;
-    const near = Math.min(...defenders.map((d) => Math.hypot(d.x - s.x, d.y - s.y)));
-    const ink = near >= 6 ? "#2FAE5A" : near >= 3 ? "#EEC23A" : "#E04848";
-    script(k, s, near.toFixed(0), ink);
+// Each matchup line's gap, in a small square box at its midpoint (owner, 2026-12-03). Drawn last, after the speeds,
+// so a speed pill never hides a gap.
+function drawGapsOver(k: Ctx): void {
+  const def = kitOf(k.play, "def");
+  for (const m of activeMatchups(k)) {
+    const a = k.spots.get(m.def), b = k.spots.get(m.off);
+    if (!a || !b) continue;
+    gapBox(k, (X(k, a.x) + X(k, b.x)) / 2, (Y(k, a.y) + Y(k, b.y)) / 2, `${Math.hypot(a.x - b.x, a.y - b.y).toFixed(1)} ft`, def.mark);
   }
-  // Speed of the followed or hovered player.
-  if (focus != null) {
-    const s = k.spots.get(focus), at = play.players.findIndex((p) => p.id === focus);
-    const v = at >= 0 ? motion(play).speed[at][c.i0] : NaN;
-    if (s && !Number.isNaN(v)) tag(ctx, X(k, s.x), Y(k, s.y) + r + 24, `${v.toFixed(1)} ft/s`, COLORS.ink, 10);
+}
+
+/** A gap in a small square-cornered box, centred on (x, y) px, edged in `edge`. */
+function gapBox(k: Ctx, x: number, y: number, text: string, edge: string): void {
+  const { ctx } = k, size = 9;
+  ctx.font = `700 ${size}px ${font()}`;
+  const w = ctx.measureText(text).width + 6, h = size + 5;
+  ctx.fillStyle = withAlpha(COLORS.panel, 0.92);
+  ctx.fillRect(x - w / 2, y - h / 2, w, h);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = edge;
+  ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+  ctx.fillStyle = COLORS.ink;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x, y + 0.5);
+}
+
+// Player Speeds (owner, 2026-12-03, in place of each attacker's gap to his nearest defender): every player's speed in
+// ft/s, lightly smoothed (motion.ts), in a pill touching the lower left of his dot.
+function drawSpeedsOver(k: Ctx): void {
+  const { play, c } = k, m = motion(play);
+  for (const s of k.spots.values()) {
+    const at = play.players.indexOf(s.p);
+    const v = at >= 0 ? m.speed[at][c.i0] : NaN;
+    if (!Number.isNaN(v)) script(k, s, `${v.toFixed(1)} ft/s`, COLORS.ink, true, true);
   }
 }
 
@@ -709,14 +731,15 @@ function drawGlassOver(k: Ctx): void {
 }
 
 /** Everything drawn over the player dots. */
-export function drawAnnotationsOver(k: Ctx, o: AnnSections, handler: number | null, focus: number | null): void {
+export function drawAnnotationsOver(k: Ctx, o: AnnSections, handler: number | null): void {
   if (k.play.ann) {
     if (o.events || o.defense) drawScreenTags(k, o.events, o.defense);
     if (o.events) drawEventsOver(k, o.glass);
     if (o.glass) drawGlassOver(k);
     if (o.defense) drawDefenseOver(k, handler);
   }
-  if (o.tracking) drawTrackingOver(k, focus);
+  if (o.tracking) drawSpeedsOver(k);
+  if (k.play.ann && o.defense) drawGapsOver(k);
 }
 
 export function annContext(ctx: CanvasRenderingContext2D, L: Layout, play: Play, c: Cursor, r: number, spots: Spot[]): Ctx {

@@ -3205,3 +3205,16 @@ The owner asked to rerun the six-setting history grid on the live model, since i
 - **Reruns** · 04, 14, 15, 22, 23, 25, 26, 27, 40 and the site's coverage EDA tab
 - **Pages** · model page (site copy and artifact v18) · history now 0.8 s everywhere (lede, clock, feature headings, math, trails), parameter count 46,115, results, accuracy chart, per-coverage table, diagnostics and Example Play text. Reads page (artifact v59) · status, release, change log, live-model history. Checked in the browser
 - **Not rechecked** · the model page's line on a guard guarding the screener (28% switch, model catches 43%) could not be reproduced by a quick recount and was left as it was
+
+## 2026-12-03 — Play viewer display changes (owner's request)
+
+- **Trace** · Icons toggle is a checkbox level with the three tabs. Screen icons turned to the playbook screen symbol, on-ball screens on an orange ball. Icons within a few frames stack at their midpoint with leader lines. Drive is a race car, cut scissors, rebound a backboard and hoop
+- **Possessions** · full And-1 tag only with Show Details, Made 2 and Made 3 underlined in orange. Result filter splits Foul into Shooting Foul and Non-Shooting Foul
+- **Court** · screen mark turned along the screener's path just before the screen. Cut and Drive tags name the action only, Closeout tag reads "Closeout" only. Basketball drawn with black seams
+- **Defensive Context** · thicker matchup dashes with each gap in a square box at the midpoint, drawn over the speed labels. The shot tag shows the distance alone
+- **Player Speeds** · replaces Tracking Readouts. Each player's speed in ft/s at the lower left of his circle. The ball's trail moved into Player trails
+- **Model Attention** · the % now sits at the upper left of each circle, touching it
+- **Caption** · time and frame centred on the bar between them, still midway between the court and the panel's bottom
+- **Display panel** · Possession Context and Data Quality toggles and the Annotations subheader removed. Player groups sits under Player archetypes. "Floor Control" renamed Court Control everywhere on the site
+- **Screen Coverage card** · the probability trace is the only display (bars and its switch removed). Ballhandler row above Screener, names just after the labels. Depth reads + higher or − deeper in ft, each gap's rate + opening or − closing in ft/s
+- **Font** · Anthropic Serif added to both font lists. Not a web font, so it shows only where installed, Georgia elsewhere

@@ -3,7 +3,7 @@
 // from draw(), drawPlayer(), drawHeader() and drawCaption() in the Shiny app's www/player.js.
 
 import { canvasType } from "./appearance.svelte";
-import { annContext, drawAnnotationsOver, drawAnnotationsUnder, type AnnSections } from "./annotate";
+import { annContext, drawAnnotationsOver, drawBallTrail, drawAnnotationsUnder, type AnnSections } from "./annotate";
 import { controlAt, drawControl, motionLimits } from "./control";
 import { logoImage } from "./logos.svelte";
 import { COLORS, HALF_L, HALF_W, HEADER_TOP, HOOP_X, MARGIN, PAD, REACH, courtLayout, drawCourt, px, py, type CourtView, type Layout } from "./court";
@@ -136,12 +136,39 @@ function drawLanesOver(ctx: CanvasRenderingContext2D, L: Layout, dots: Dot[], r:
 }
 
 const ATT_COLOR = "#9b5de5";
-// The coverage model's attention: the share of the four screen players' attention each player gets, labelled above
-// every player on the court (0% when he gets none).
+// The coverage model's attention: the share of the four screen players' attention each player gets, in a pill touching
+// the upper left of every player on the court (0% when he gets none; owner, 2026-12-03).
 function drawAttention(ctx: CanvasRenderingContext2D, L: Layout, dots: Dot[], r: number, att: Map<number, number>): void {
   for (const d of dots) {
-    drawTag(ctx, px(L, d.x), py(L, d.y) - r - 14, `${Math.round(100 * (att.get(d.p.id) ?? 0))}%`, ATT_COLOR, 10);
+    drawScript(ctx, L, d, r, true, `${Math.round(100 * (att.get(d.p.id) ?? 0))}%`, COLORS.panel, ATT_COLOR, ATT_COLOR, true);
   }
+}
+
+/** The ball, drawn as a basketball (owner, 2026-12-03): orange with black seams, a straight one across and one up the
+ * middle and a curved one on each side, inside a dark outline. */
+function drawBasketball(ctx: CanvasRenderingContext2D, x: number, y: number, rad: number): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, rad, 0, 2 * Math.PI);
+  ctx.fillStyle = COLORS.ball;
+  ctx.fill();
+  ctx.clip();
+  ctx.beginPath();
+  ctx.moveTo(x - rad, y); ctx.lineTo(x + rad, y);
+  ctx.moveTo(x, y - rad); ctx.lineTo(x, y + rad);
+  for (const side of [-1, 1]) {
+    ctx.moveTo(x + side * 0.72 * rad, y - rad);
+    ctx.quadraticCurveTo(x + side * 0.22 * rad, y, x + side * 0.72 * rad, y + rad);
+  }
+  ctx.lineWidth = Math.max(0.8, rad / 7);
+  ctx.strokeStyle = "#141414";
+  ctx.stroke();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(x, y, rad, 0, 2 * Math.PI);
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = "#141414";
+  ctx.stroke();
 }
 
 /** What the page shows beside the canvas about the frame just drawn: rosters and clocks. */
@@ -304,11 +331,11 @@ function drawTag(ctx: CanvasRenderingContext2D, x: number, cy: number, text: str
 // A small pill attached to the right of a dot, like an exponent (above) or a subscript (below). Used for the
 // archetype, in an outlined pill of its colour, below the dot.
 function drawScript(ctx: CanvasRenderingContext2D, L: Layout, d: Dot, r: number, above: boolean, text: string,
-                    fill: string, stroke: string, ink: string): void {
+                    fill: string, stroke: string, ink: string, leftSide = false): void {
   const size = Math.round(clamp((0.62 * r) / DOT_GROWTH, 8.5, 11)), h = size + 4;   // sized as before the dots grew
   ctx.font = `700 ${size}px ${font()}`;
   const w = ctx.measureText(text).width + 8;
-  const left = px(L, d.x) + 0.62 * r, cy = py(L, d.y) + (above ? -0.82 : 0.82) * r;
+  const left = leftSide ? px(L, d.x) - 0.62 * r - w : px(L, d.x) + 0.62 * r, cy = py(L, d.y) + (above ? -0.82 : 0.82) * r;
   ctx.beginPath();
   ctx.roundRect(left, cy - h / 2, w, h, h / 2);
   ctx.fillStyle = fill;
@@ -458,8 +485,16 @@ export const DATA_CREDIT = "Data: Liga Endesa ACB 2025/2026 via SkillCorner";
 function drawCaption(ctx: CanvasRenderingContext2D, L: Layout, labels: string[], secs: number, frame: number, credit: boolean): void {
   const xa = px(L, -HALF_L), xb = px(L, HALF_L), floorBottom = Math.max(py(L, -HALF_W), py(L, HALF_W));
   const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), y = (floorBottom + L.H) / 2;
-  ctx.textBaseline = "middle";
+  // Everything is centred on y, halfway between the floor's bottom edge and the canvas's: text by the height of its
+  // digits (sat on a baseline half that height below y, so the numbers do not ride high), the separator as a drawn bar
+  // of even length above and below y (owner, 2026-12-03).
+  const baseline = (size: number) => {
+    ctx.font = `700 ${size}px ${font()}`;
+    return y + ctx.measureText("0").actualBoundingBoxAscent / 2;
+  };
+  ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
+  const base = baseline(credit ? 11 : 12);
   // Each number sits in a slot as wide as its widest value ("00.00 s", a six-digit frame), so the line never shifts as
   // the clock runs (9.56 s to 10.36 s, say): the seconds end at their slot's right edge, the frame starts at its left.
   const left: [string, string, number, number][] = credit
@@ -470,13 +505,22 @@ function drawCaption(ctx: CanvasRenderingContext2D, L: Layout, labels: string[],
     ctx.font = `${weight} ${credit ? 11 : 12}px ${font()}`;
     ctx.fillStyle = color;
     const w = slotWidth(ctx, text, Math.abs(digits));
-    ctx.textAlign = digits > 0 ? "right" : "left";
-    ctx.fillText(text, digits > 0 ? x + w : x, y);
+    if (text.trim() === "|") {
+      ctx.beginPath();
+      ctx.moveTo(Math.round(x + w / 2) + 0.5, y - 7);
+      ctx.lineTo(Math.round(x + w / 2) + 0.5, y + 7);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    } else {
+      ctx.textAlign = digits > 0 ? "right" : "left";
+      ctx.fillText(text, digits > 0 ? x + w : x, base);
+    }
     x += w;
   }
   ctx.textAlign = "left";
   if (!labels.length) return;
-  ctx.font = `700 13px ${font()}`;
+  const labelBase = baseline(13);
   ctx.fillStyle = COLORS.paperInk;
   ctx.textAlign = "right";
   const room = x1 - x - 24;
@@ -486,7 +530,7 @@ function drawCaption(ctx: CanvasRenderingContext2D, L: Layout, labels: string[],
     while (text.length > 1 && ctx.measureText(`${text}…`).width > room) text = text.slice(0, -1);
     text = `${text.trimEnd()}…`;
   }
-  ctx.fillText(text, x1, y);
+  ctx.fillText(text, x1, labelBase);
 }
 
 /**
@@ -525,6 +569,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, d
   if (o.showTrails) for (const d of all) drawTrail(ctx, L, play, d, c, r, play.colors[d.p.role]);
   const k = annContext(ctx, L, play, c, r, all);
   drawAnnotationsUnder(k, o.ann);
+  // The ball's recent path goes with the players' trails (owner, 2026-12-03).
+  if (o.showTrails) drawBallTrail(k);
   if (o.lanes) drawLanesUnder(ctx, L, play, all, c, o.lanes);
   // The followed player and, for a paired measure, the other player (nearest opponent, matchup, nearest teammate):
   // joined by a line under the dots, each ringed in his team's secondary colour over the dots (the followed player's
@@ -561,15 +607,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, d
   if (bx != null && by != null) {
     // The ball grows linearly with its height: floor size at z = 0, twice that at BALL_Z_DOUBLE feet.
     const height = clamp(bz, 0, BALL_Z_MAX);
-    ctx.beginPath();
-    ctx.arc(px(L, bx), py(L, by), clamp(0.55 * L.s, 4.5, 10) * (1 + height / BALL_Z_DOUBLE), 0, 2 * Math.PI);
-    ctx.fillStyle = COLORS.ball;
-    ctx.fill();
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = COLORS.ballEdge;
-    ctx.stroke();
+    drawBasketball(ctx, px(L, bx), py(L, by), clamp(0.55 * L.s, 4.5, 10) * (1 + height / BALL_Z_DOUBLE));
   }
-  drawAnnotationsOver(k, o.ann, handler, o.focusPid ?? o.hoverPid);
+  drawAnnotationsOver(k, o.ann, handler);
   if (pair?.b && pair.dist != null) {
     const mx = (px(L, pair.a.x) + px(L, pair.b.x)) / 2, my = (py(L, pair.a.y) + py(L, pair.b.y)) / 2;
     drawTag(ctx, mx, my, `${pair.dist.toFixed(1)} ft`, COLORS.ink, 11);

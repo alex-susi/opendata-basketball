@@ -25,6 +25,9 @@ export const FONTS: FontOption[] = [
   { id: "lato", label: "Lato", family: '"Lato", ' + SYSTEM, google: "Lato:wght@400;700;900" },
   { id: "franklin", label: "Libre Franklin", family: '"Libre Franklin", ' + SYSTEM, google: "Libre+Franklin:wght@400;500;600;700;800" },
   { id: "serif", label: "Source Serif 4", family: '"Source Serif 4", Georgia, serif', google: "Source+Serif+4:wght@400;600;700" },
+  // Not on Google Fonts and not shipped with the site: it shows only on a computer that has it installed, Georgia
+  // elsewhere (owner, 2026-12-03).
+  { id: "anthropic-serif", label: "Anthropic Serif", family: '"Anthropic Serif", Georgia, serif' },
 ];
 export const fontOf = (id: string): FontOption => FONTS.find((f) => f.id === id) ?? FONTS[0];
 
