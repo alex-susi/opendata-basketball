@@ -135,7 +135,8 @@ function drawLanesOver(ctx: CanvasRenderingContext2D, L: Layout, dots: Dot[], r:
   }
 }
 
-const ATT_COLOR = "#9b5de5";
+// A light lavender (was #9b5de5), so the % stands out on the pill's near-black fill (owner, 2026-12-03).
+const ATT_COLOR = "#C9A3FF";
 // The coverage model's attention: the share of the four screen players' attention each player gets, in a pill touching
 // the upper left of every player on the court (0% when he gets none; owner, 2026-12-03).
 function drawAttention(ctx: CanvasRenderingContext2D, L: Layout, dots: Dot[], r: number, att: Map<number, number>): void {
