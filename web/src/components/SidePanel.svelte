@@ -65,38 +65,37 @@
         <span class:on={viewer.atEnd === "next"}>Next play</span>
       </label>
     </div>
-    <!-- Two columns of toggles, related ones boxed together (owner, 2026-12-03). Left: the hulls, the player labels,
-         then the play's actions. Right: court control, dead ball, the motion boxes, then the screen model's three. The
-         Court Control readout opens under both columns. -->
-    <div class="disp-cols">
-      <div class="disp-col">
-        <div class="disp-box">
-          <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.off.fill} bind:checked={viewer.showOff} />Offensive hull</label>
-          <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.def.fill} bind:checked={viewer.showDef} />Defensive hull</label>
-        </div>
-        <div class="disp-box">
-          <label class="toggle" title="Each player's archetype on his circle">
-            <input type="checkbox" bind:checked={viewer.showArch} />Player archetypes
-          </label>
-          <label class="toggle" title="G, F or C on each player, from his offensive archetype">
-            <input type="checkbox" bind:checked={viewer.ann.groups} />Player groups
-          </label>
-        </div>
-        <div class="disp-box">{@render ann("events")}{@render ann("defense")}{@render ann("glass")}</div>
+    <!-- Two columns of toggles, related ones boxed together (owner, 2026-12-03), laid out as three rows so the boxes
+         side by side start level. Left: the hulls, the player labels, then the play's actions. Right: court control
+         and dead ball (unboxed, padded like a box so they line up with the hulls), the motion box, then the screen
+         model's three. The Court Control readout opens under both columns. -->
+    <div class="disp-grid">
+      <div class="disp-box">
+        <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.off.fill} bind:checked={viewer.showOff} />Offensive hull</label>
+        <label class="toggle"><input type="checkbox" style:accent-color={play?.colors.def.fill} bind:checked={viewer.showDef} />Defensive hull</label>
       </div>
-      <div class="disp-col">
-        <label class="toggle loose" title="Which team would reach a pass to each spot first. Pale is a toss-up">
+      <div class="disp-box plain">
+        <label class="toggle" title="Which team would reach a pass to each spot first. Pale is a toss-up">
           <input type="checkbox" bind:checked={viewer.showControl} />Court control
         </label>
-        <label class="toggle loose"><input type="checkbox" checked={viewer.skipDead} onchange={(ev) => onskip(ev.currentTarget.checked)} />Skip dead ball</label>
-        <div class="disp-box">
-          <label class="toggle" title="Where each player and the ball were over the last 0.6 s. Longer trail, faster player">
-            <input type="checkbox" bind:checked={viewer.showTrails} />Player trails
-          </label>
-          {@render ann("tracking")}
-        </div>
-        <div class="disp-box">{@render ann("coverage")}{@render ann("attention")}{@render ann("lanes")}</div>
+        <label class="toggle"><input type="checkbox" checked={viewer.skipDead} onchange={(ev) => onskip(ev.currentTarget.checked)} />Skip dead ball</label>
       </div>
+      <div class="disp-box">
+        <label class="toggle" title="Each player's archetype on his circle">
+          <input type="checkbox" bind:checked={viewer.showArch} />Player archetypes
+        </label>
+        <label class="toggle" title="G, F or C on each player, from his offensive archetype">
+          <input type="checkbox" bind:checked={viewer.ann.groups} />Player groups
+        </label>
+      </div>
+      <div class="disp-box">
+        <label class="toggle" title="Where each player and the ball were over the last 0.6 s. Longer trail, faster player">
+          <input type="checkbox" bind:checked={viewer.showTrails} />Player trails
+        </label>
+        {@render ann("tracking")}
+      </div>
+      <div class="disp-box">{@render ann("events")}{@render ann("defense")}{@render ann("glass")}</div>
+      <div class="disp-box">{@render ann("coverage")}{@render ann("attention")}{@render ann("lanes")}</div>
     </div>
     {#if viewer.showControl && play}
       <!-- Each team's share of the court: who would reach the ball first if it went to each spot. -->

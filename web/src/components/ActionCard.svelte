@@ -13,6 +13,7 @@
   import { closeoutLines, cutLines, driveLines, nameOf, reboundLines, screenLines, shotCard, titleCase, type Line } from "../lib/context";
   import { clamp } from "../lib/geometry";
   import { foulLines, turnoverLines } from "../lib/whistles";
+  import { passAt, passCardLines, passRoles } from "../lib/passes";
   import { recordedPending } from "../lib/coverageView.svelte";
   import { FPS, type Tick } from "../lib/sequence";
   import type { Play } from "../lib/types";
@@ -58,6 +59,10 @@
       const c = ann.closeouts.find((r) => r.f === ev.f);
       return c ? [...role("Defender", c.def), ...role("Ballhandler", c.pid)] : fallback();
     }
+    if (ev.kind === "pass") {
+      const p = passAt(play, ev.f);
+      return p ? passRoles(play, p) : fallback();
+    }
     if (ev.kind === "post" || ev.kind === "isolation") return fallback();
     if (ev.kind === "rebound") {
       const r = ann.rebounds.find((x) => x.f === ev.f);
@@ -84,6 +89,10 @@
     if (ev.kind === "closeout") {
       const c = ann.closeouts.find((r) => r.f === ev.f);
       return c ? { lines: closeoutLines(play, c) } : none;
+    }
+    if (ev.kind === "pass") {
+      const p = passAt(play, ev.f);
+      return p ? { lines: passCardLines(play, p) } : none;
     }
     if (ev.kind === "foul") {
       const fo = ann.fouls.find((r) => r.f === ev.f);

@@ -234,11 +234,13 @@
   .cp-status small { color: var(--muted); white-space: normal; }
   .cp-plus { color: var(--muted); }
   /* Colour square, option, %, trace, then the cue's label, value and motion. Fixed columns, so nothing moves in
-     playback. The cue columns are sized for the widest values in coverage_cues.json ("+39.1 ft", "58.8 ft",
-     "−23.2 ft/s") and right-aligned, so each "ft" lines up and the numbers sit close to their labels (2026-12-03). */
+     playback. The option column fits a bold "Switch", the % column "100%". The value column fits the widest gap in
+     coverage_cues.json ("58.8 ft"); a signed depth ("+39.1 ft" at most) is right-aligned past its left edge into the
+     room beside the short "Depth" label. So each "ft" lines up and the numbers sit close to their labels. The motion
+     column fits "−23.2 ft/s" (owner, 2026-12-03). */
   .cp-sec {
-    display: grid; grid-template-columns: 8px 40px 28px minmax(0, 1fr) 52px 42px 52px; grid-auto-rows: 16px;
-    column-gap: 5px; row-gap: 1px; align-items: center; color: var(--muted); font-variant-numeric: tabular-nums;
+    display: grid; grid-template-columns: 8px 35px 27px minmax(0, 1fr) 50px 32px 49px; grid-auto-rows: 16px;
+    column-gap: 4px; row-gap: 1px; align-items: center; color: var(--muted); font-variant-numeric: tabular-nums;
   }
   .cp-sec > :global(.cov-label) { grid-column: 2; }
   .cp-sec > :global(.cov-pct) { grid-column: 3; }
@@ -246,8 +248,8 @@
   /* The colour key beside each option. The option and its % sit close together. */
   .cp-sq { grid-column: 1; width: 8px; height: 8px; border-radius: 2px; }
   .cp-band { stroke: #2B303B; stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .cp-sec > .cp-cue-k { grid-column: 5; padding-left: 6px; border-left: 1px solid var(--line); }
-  .cp-sec > .cp-cue-v { grid-column: 6; }
+  .cp-sec > .cp-cue-k { grid-column: 5; padding-left: 5px; border-left: 1px solid var(--line); }
+  .cp-sec > .cp-cue-v { grid-column: 6; justify-self: unsafe end; }
   .cp-sec > .cp-cue-m { grid-column: 7; }
   .cp-cue-k, .cp-cue-v, .cp-cue-m { font-weight: 400; color: var(--muted); white-space: nowrap; }
   .cp-cue-v { color: var(--ink); text-align: right; }

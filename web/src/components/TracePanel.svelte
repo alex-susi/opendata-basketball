@@ -56,7 +56,8 @@
   let hoverK = $state<number | null>(null);
   // Every action whose line is within a few pixels of the pointer, in time order: actions that happen at almost the
   // same moment (a pick and the drive off it) share one card, a section each.
-  let hoverTicks = $state<Tick[]>([]);
+  // Raw, so includes() compares the ticks themselves rather than proxies of them.
+  let hoverTicks = $state.raw<Tick[]>([]);
 
   // Players who appear on the tracked court at some point in this play, offense first.
   const tracked = $derived((play?.players ?? []).filter((p) => p.x.some((v) => !Number.isNaN(v)))

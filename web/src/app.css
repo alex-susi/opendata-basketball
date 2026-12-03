@@ -346,6 +346,8 @@ h1, h2, p, ul { margin: 0; padding: 0; }
   background: rgba(0, 0, 0, .2); box-shadow: inset -1px 0 0 rgba(255, 255, 255, .18);
 }
 .bug-team.away .bug-logo { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .18); }
+/* By day the boxes are pale: a lighter logo panel, so it does not muddy them. */
+:root[data-theme="light"] .bug-logo { background: rgba(0, 0, 0, .07); }
 .bug-logo img { width: 74px; height: 74px; flex: none; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
 /* The roster headings' logos (SidePanel.svelte). */
 .roster-logo { width: 20px; height: 20px; margin-right: 7px; object-fit: contain; vertical-align: -4px; }
@@ -440,6 +442,8 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .trace-chart .mark.missed, .trace-chart .mark.turnover { stroke: var(--missed); opacity: .8; }
 .trace-chart .mark.foul, .trace-chart .mark.rebound { stroke: #6C7A96; opacity: .8; }
 .trace-chart .mark.cut { stroke: #8FB3E8; }
+/* Passes are the most frequent action: their lines stay faint so the rest read first (2026-12-03). */
+.trace-chart .mark.pass, .strip-mark.pass { opacity: .4; }
 .trace-chart .mark.on { stroke-dasharray: none; stroke-width: 2; opacity: 1; }
 .trace-chart .cut { stroke: var(--panel); stroke-width: 3; }
 .trace-chart .hover { stroke: var(--muted); stroke-width: 1; }
@@ -821,15 +825,12 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 /* ---- Annotations (Display panel's Annotations toggles) ---- */
 .display .sub-head { margin: 10px 0 6px; color: var(--muted); font-size: 11.5px; font-weight: 600; }
 /* The annotation toggles, a little apart from the display toggles above them (no subheader since 2026-12-03). */
-/* The Display toggles in two columns of small boxes (SidePanel.svelte, 2026-12-03). A loose toggle is inset by the
-   box's border and padding, so every label starts at the same x. */
-.disp-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
-.disp-col { display: flex; flex-direction: column; gap: 6px; }
+/* The Display toggles in two columns of small boxes, three rows so the boxes side by side start level (SidePanel.svelte,
+   2026-12-03). A plain box has the border and padding of the others without showing them, so its labels line up. */
+.disp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; align-items: start; }
 .disp-box { display: grid; gap: 5px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; }
-.disp-col .toggle { margin: 0; }
-.disp-col .toggle.loose { padding: 0 8px; }
-/* The first loose toggle level with the first boxed one beside it. */
-.disp-col > .toggle.loose:first-child { margin-top: 6px; }
+.disp-box.plain { border-color: transparent; }
+.disp-grid .toggle { margin: 0; }
 /* Cards over the court's box (Annotations.svelte), on the backcourt side: the shot card in the top corner, possession
    and tracking quality in the bottom corner. When they would overlap, the bottom stack moves toward center court by
    the shot card's width (--shift). The court never grows to hold them. Cards are as wide as their longest line. */
@@ -1000,7 +1001,11 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 
 /* The narrow timeline under the court while the trace panel is off (TimelineStrip.svelte). */
 .strip { flex: none; display: flex; align-items: center; gap: 4px; padding: 2px 0 2px 8px; }
-.strip-plot { flex: 1; min-width: 0; }
+.strip-plot { position: relative; flex: 1; min-width: 0; }
+/* The folded timeline's icons over its rail (TimelineStrip.svelte); the svg under them takes the pointer. */
+.strip-icons { position: absolute; top: 0; pointer-events: none; }
+.strip-leader { stroke: #6C7A96; stroke-width: 1; }
+:root[data-theme="light"] .strip-leader { stroke: #A0AABB; }
 /* The trace panel's fold button: − at the left of its header, + at the left of the slim timeline. */
 .fold-btn {
   flex: none; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--line);
@@ -1034,9 +1039,9 @@ h1, h2, p, ul { margin: 0; padding: 0; }
    full ink; the bar colours are the strips' call colours stepped for the dark card. */
 /* Fixed width, so the card keeps its size for a screen whatever the numbers; long names are cut with an ellipsis. */
 /* Wide enough for the table's longest names and joint calls ("#12 Steinbergs", "Under + Show") at 11px. */
-/* 384 px since 2026-11-28: each defender's observed cues sit beside his bars (CoveragePanel.svelte). 358 px since
-   2026-12-03, with the cue columns packed tighter. */
-.cov-card { width: 358px; min-width: 0; box-sizing: border-box; }
+/* 384 px since 2026-11-28: each defender's observed cues sit beside his bars (CoveragePanel.svelte). 332 px since
+   2026-12-03, with the option, % and cue columns packed tighter. */
+.cov-card { width: 332px; min-width: 0; box-sizing: border-box; }
 .cov-card .cov-row { grid-template-columns: 54px 1fr 34px; }
 .cov-card .card-head { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* The title with the countdown to the screen (blue once it is set) in the card's top-right corner. */

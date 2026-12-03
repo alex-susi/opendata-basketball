@@ -616,7 +616,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, d
   }
   ctx.restore();
 
-  const labels = play.events.filter((e) => frame >= e.f && frame - e.f <= CAPTION_FRAMES).slice(-2).map((e) => e.label);
+  // Passes stay off the caption (they have their own hover card on the timeline).
+  const labels = play.events.filter((e) => e.kind !== "pass" && frame >= e.f && frame - e.f <= CAPTION_FRAMES).slice(-2).map((e) => e.label);
   if (header) drawHeader(ctx, L, play, c);
   drawCaption(ctx, L, labels, pos / FPS, frame, header);
   return { onCourt: dots.off.concat(dots.def).map((d) => d.p.id), handler, areaOff, areaDef,

@@ -2,6 +2,7 @@
 // Layout is documented at the top of web/scripts/export_data.R.
 
 import { addCutEvents } from "./cuts";
+import { addPassEvents } from "./passes";
 import { fillShots } from "./shotfill";
 import { addWhistleDetails } from "./whistles";
 import { dotInk } from "./teamColors";
@@ -66,6 +67,7 @@ export function decodePlay(buffer: ArrayBuffer, h: PlayHeader): Play {
   };
   fillShots(play);
   addCutEvents(play);
+  addPassEvents(play);
   addWhistleDetails(play);
   return play;
 }

@@ -29,6 +29,8 @@
   import { loadMeta, loadPlay, loadPlays, loadPlaystyle, loadSample, loadSeason } from "./lib/data";
   import { loadLogos, logoUrl } from "./lib/logos.svelte";
   import { teamAbbr } from "./lib/teams";
+  import { bugColors } from "./lib/teamColors";
+  import { page } from "./lib/theme.svelte";
   import { emptyFilters, filterPlays } from "./lib/filters";
   import { clamp } from "./lib/geometry";
   import { buildSeq, cursorAt, seqIndexOfFrame } from "./lib/sequence";
@@ -320,7 +322,9 @@
         <div class="bug" style:--team-w={bugTeamW != null ? `${bugTeamW}px` : null} title={`${play.game} · score at the start of the possession · ${play.off} have the ball`}>
           {#each [{ side: "home", kit: home, name: play.home, logo: homeLogo, score: play.homeScore, ball: homeIsOff },
                   { side: "away", kit: away, name: play.away, logo: awayLogo, score: play.awayScore, ball: !homeIsOff }] as t (t.side)}
-            <span class="bug-team {t.side}" style:background-color={t.kit.fill} style:color={t.kit.ink} title={t.name}>
+            <!-- The club colour, pale with black text by day, deep with white text at night (lib/teamColors.ts, bugColors). -->
+            {@const bc = bugColors(t.kit.fill, page.light)}
+            <span class="bug-team {t.side}" style:background-color={bc.fill} style:color={bc.ink} title={t.name}>
               <span class="bug-logo">{#if t.logo}<img src={t.logo} alt="" />{/if}</span>
               <span class="bug-abbr">{teamAbbr(t.name)}</span>
               {@render ball(t.ball)}

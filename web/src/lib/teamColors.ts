@@ -39,6 +39,25 @@ export function readableOn(hex: string, bg: string, min: number): string {
   return DARK;
 }
 
+/** A colour mixed toward `to` by share `t` (0 to 1), as hex. */
+function mixHex(hex: string, to: [number, number, number], t: number): string {
+  return `#${rgb(hex).map((c, i) => Math.round(c + (to[i] - c) * t).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** A scorebug team box's fill and text for the theme (owner, 2026-12-03). By day the club colour is mixed toward white
+ * (at least 60%) with black text, so the box reads pale; at night toward black (at least 30%) with white text. Either
+ * way it keeps mixing in steps until the text has at least BUG_CONTRAST against it. */
+const BUG_MIX = { day: 0.6, night: 0.3 }, BUG_CONTRAST = 6;
+export function bugColors(fill: string, light: boolean): { fill: string; ink: string } {
+  const ink = light ? DARK : WHITE;
+  const to: [number, number, number] = light ? [255, 255, 255] : [0, 0, 0];
+  for (let t = light ? BUG_MIX.day : BUG_MIX.night; t < 1; t += 0.05) {
+    const out = mixHex(fill, to, t);
+    if (contrast(out, ink) >= BUG_CONTRAST) return { fill: out, ink };
+  }
+  return { fill: mixHex(fill, to, 0.95), ink };
+}
+
 /** A hex colour with an opacity, as rgba(). */
 export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${rgb(hex).join(",")},${alpha})`;

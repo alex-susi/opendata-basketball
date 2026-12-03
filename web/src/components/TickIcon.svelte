@@ -1,7 +1,7 @@
 <script lang="ts" module>
   // Small icons for the trace panel's action captions, its Icons box ticked (owner, 2026-11-28). A screen is the
   // playbook's line ending in a bar (an on-ball screen with a basketball at the handler's end), a handoff a line
-  // crossed by two bars, a drive a race car, a cut a pair of scissors (owner, 2026-11-30). Shots are a ball with a
+  // crossed by two bars, a drive a race car, a cut a pair of scissors (owner, 2026-11-30), a pass a dashed arrow (2026-12-03). Shots are a ball with a
   // tick or a cross, a rebound a backboard and hoop, a crash an arrow up into the rim. Isolations and post-ups, which have no
   // playbook mark, are short words in a box. Every icon is drawn in the caption's colour (currentColor) on a 16 × 16
   // grid. Captions take no pointer events, so hovering near the line opens the action's card, which names it.
@@ -24,7 +24,7 @@
   // Words for the kinds drawn as a boxed word (and anything without an icon).
   const WORDS: Record<string, string> = { isolation: "1v1", post: "POST" };
   const word = $derived(WORDS[icon] ?? caption.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase());
-  const DRAWN = new Set(["made", "missed", "pick", "off_ball_screen", "handoff", "drive", "cut", "crash", "pop", "closeout", "rebound", "foul", "turnover"]);
+  const DRAWN = new Set(["made", "missed", "pass", "pick", "off_ball_screen", "handoff", "drive", "cut", "crash", "pop", "closeout", "rebound", "foul", "turnover"]);
 </script>
 
 <svg class="tick-icon" viewBox="0 0 16 16" width="16" height="16" aria-label={caption} role="img">
@@ -40,6 +40,9 @@
         <circle cx="4.2" cy="8" r="3.6" fill="#E8772E" />
         <path d="M0.6 8h7.2M4.2 4.4v7.2M1.7 5.4c1.3 1.4 1.3 3.8 0 5.2M6.7 5.4c-1.3 1.4-1.3 3.8 0 5.2" />
       </g>
+    {:else if icon === "pass"}
+      <!-- The playbook's pass: a dashed line ending in an arrowhead. -->
+      <path d="M1.2 8h2.4M5.2 8h2.4M9.2 8h4.6M10.8 4.8L14 8l-3.2 3.2" />
     {:else if icon === "off_ball_screen"}
       <path d="M4 8h9.6M13.6 3.5v9" />
     {:else if icon === "handoff"}
