@@ -92,14 +92,15 @@ export function lastShot(play: Play, f: number): AnnShot | null {
   return out;
 }
 
-/** The highest the ball went between a shot's release and its end (tracking; noisy), or null. */
-export function shotPeak(play: Play, shot: AnnShot): number | null {
-  let peak = -Infinity;
-  for (let i = frameIndex(play, shot.f); i < play.frames.length && play.frames[i] <= shot.f1; i++) {
-    const z = play.ball.z[i];
-    if (!Number.isNaN(z)) peak = Math.max(peak, z);
-  }
-  return Number.isFinite(peak) && peak < 30 ? peak : null;
+/** A region without its two or three: "left corner three" → "Left Corner", "middle three" → "Top", "middle two" →
+ * "Middle", "ra" → "Restricted Area". */
+export const placeName = (r: string): string => regionName(r).replace(/ (Two|Three)$/, "").replace(/^ATB$/, "Top");
+
+/** The shooter's angle to the basket, in whole degrees from the line through the basket at right angles to the
+ * baseline: 0° straight on, 90° level with the basket along the baseline (either side; the region names it). */
+export function shotAngle(shot: AnnShot): string {
+  if (Number.isNaN(shot.x) || Number.isNaN(shot.y)) return "–";
+  return `${Math.round((Math.atan2(Math.abs(shot.y), HOOP_X - shot.x) * 180) / Math.PI)}°`;
 }
 
 // ---- season figures ------------------------------------------------------------------------------
@@ -260,7 +261,7 @@ export function xPointsPercentile(xp: number, sorted: readonly number[]): number
 /**
  * The shot card. opts.xpts: every FGA's xPoints in the tracked games, sorted (sample.json), for the percentile.
  */
-export function shotCard(play: Play, shot: AnnShot, opts: { peak: boolean; season: Season | null; xpts?: readonly number[] | null }): Card {
+export function shotCard(play: Play, shot: AnnShot, opts: { season: Season | null; xpts?: readonly number[] | null }): Card {
   const lines: Line[] = [];
   const tone = shot.cl ? CONTEST_COLORS[shot.cl] : undefined;
   // Every shot card has the same rows (owner, 2026-11-28): a field SkillCorner left blank reads "Not Provided" on a
@@ -274,6 +275,8 @@ export function shotCard(play: Play, shot: AnnShot, opts: { peak: boolean; seaso
   const pctile = xp != null && opts.xpts?.length ? ordinal(Math.min(100, Math.max(1, Math.round(xPointsPercentile(xp, opts.xpts))))) : null;
   group("Shot Quality", [
     shot.sq != null ? { k: "xFG%", v: `${Math.round(shot.sq)}%` } : { k: "xFG%", ...blank },
+    // What a make is worth, between the make rate and the points it is expected to bring (owner, 2026-12-03).
+    { k: "Shot Value", v: shot.three ? "3" : "2" },
     xp != null ? { k: "xPoints", v: xp.toFixed(2) } : { k: "xPoints", ...blank },
     pctile ? { k: "xPoints Percentile", v: pctile } : { k: "xPoints Percentile", ...blank },
   ]);
@@ -282,7 +285,9 @@ export function shotCard(play: Play, shot: AnnShot, opts: { peak: boolean; seaso
   const seasonLine = opts.season && !shot.conflict ? shotSeasonLine(seasonOf(opts.season, playerOf(play, shot.pid)), shot) : null;
   const where: Line[] = [
     shot.dist != null ? { k: "Distance (ft)", v: shot.dist.toFixed(1) } : { k: "Distance (ft)", ...blank },
-    shot.region ? { k: "Region", v: regionName(shot.region) } : { k: "Region", ...blank },
+    { k: "Angle", v: shotAngle(shot) },
+    // The region without two or three, which Shot Value gives (owner, 2026-12-03): "Left Corner", "Top", "Key".
+    shot.region ? { k: "Region", v: placeName(shot.region) } : { k: "Region", ...blank },
     seasonLine ?? { k: "Season", v: "–", tone: MUTED },
   ];
 
@@ -308,8 +313,6 @@ export function shotCard(play: Play, shot: AnnShot, opts: { peak: boolean; seaso
     shot.type ? { k: "Type", v: titleCase(words(shot.type)) } : { k: "Type", ...blank },
     ...passLines(play, shot),
   ];
-  // The ball's flight, with Tracking Readouts on.
-  if (opts.peak) creation.push({ k: "Max Ball Height (ft)", v: fmtNum(shotPeak(play, shot), 1) });
   // Creation sits under Shot Quality, then Location and Defense, so the two-column card reads Shot Quality and
   // Creation on the left, Location, Defense and Rebounding on the right (owner, 2026-11-24).
   group("Creation", creation);
@@ -441,7 +444,7 @@ const SCREEN_PARTS: Record<AnnScreen["kind"], [string, string]> = {
  * "Middle", "Key", "Restricted Area" (owner, 2026-11-28). */
 export function screenRegion(x: number, y: number): string {
   if (Number.isNaN(x) || Number.isNaN(y)) return "–";
-  return regionName(courtRegion(x, y)).replace(/ (Two|Three)$/, "").replace(/^ATB$/, "Top");
+  return placeName(courtRegion(x, y));
 }
 
 /** A pick, handoff or off-ball screen. First, under the title: its type, the two attackers and its region. Coverage:

@@ -66,18 +66,18 @@ function catchTouch(play: Play, p: AnnPass) {
   return play.touches.find((t) => t.pid === p.to && t.f0 >= p.f1 - CATCH_EARLY && t.f0 <= p.f1 + CATCH_LATE);
 }
 
-const shotName = (s: AnnShot) => `${s.made ? "Made" : "Missed"} ${s.three ? 3 : 2}`;
 
 export interface NextAction { what: string; f: number; shot?: AnnShot; pass?: AnnPass }
 
 /** A player's first shot, pass, drive, handoff, turnover or foul from frame lo to hi, and when (frame). Each is named
- * alone ("Pass", not who it went to). `drives` false leaves drives out (a paint touch is often one already). */
+ * alone ("Pass", not who it went to; "Shot", not its result). `drives` false leaves drives out (a paint touch is often one already). */
 export function firstAction(play: Play, pid: number, lo: number, hi: number, drives = true): NextAction | null {
   const ann = play.ann;
   if (!ann) return null;
   const inside = (f: number) => f >= lo && f <= hi;
   const found: NextAction[] = [];
-  for (const s of ann.shots) if (s.pid === pid && inside(s.f)) found.push({ what: `Shot · ${shotName(s)}`, f: s.f, shot: s });
+  // A shot reads just "Shot" (owner, 2026-12-03): the shot's own card has the result.
+  for (const s of ann.shots) if (s.pid === pid && inside(s.f)) found.push({ what: "Shot", f: s.f, shot: s });
   for (const q of ann.passes) if (q.pid === pid && inside(q.f)) found.push({ what: "Pass", f: q.f, pass: q });
   if (drives) for (const d of ann.drives) if (d.pid === pid && inside(d.f)) found.push({ what: "Drive", f: d.f });
   for (const s of ann.screens) if (s.kind === "handoff" && s.scr === pid && inside(s.f)) found.push({ what: "Handoff", f: s.f });

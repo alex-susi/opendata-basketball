@@ -14,6 +14,7 @@ import { CONTEST_COLORS, SCREEN_NAMES, coverageText, frameIndex, lastShot, playe
 import { clamp } from "./geometry";
 import { cutTag } from "./cuts";
 import { inPaint, motion, PATH_HALF } from "./motion";
+import { contestOf } from "./regions";
 import type { Cursor } from "./sequence";
 import { withAlpha } from "./teamColors";
 import type { AnnCut, AnnShot, Play, PlayerTrack, Role, TeamColors } from "./types";
@@ -84,8 +85,9 @@ function posAt(k: Ctx, pid: number | undefined, f: number): [number, number] | n
   return Number.isNaN(p.x[i]) ? null : [p.x[i], p.y[i]];
 }
 
-/** @param trim Pixels to stop short of the end point (the edge of a player dot drawn there). */
-function arrow(k: Ctx, x0: number, y0: number, x1: number, y1: number, color: string, width: number, dashed: boolean, trim = 0): void {
+/** @param dashed true for dashes, "dots" for a dotted line (a pass, owner 2026-12-03).
+ * @param trim Pixels to stop short of the end point (the edge of a player dot drawn there). */
+function arrow(k: Ctx, x0: number, y0: number, x1: number, y1: number, color: string, width: number, dashed: boolean | "dots", trim = 0): void {
   const { ctx } = k;
   const ax = X(k, x0), ay = Y(k, y0);
   const full = Math.hypot(X(k, x1) - ax, Y(k, y1) - ay);
@@ -97,7 +99,9 @@ function arrow(k: Ctx, x0: number, y0: number, x1: number, y1: number, color: st
   ctx.fillStyle = color;
   ctx.lineWidth = width;
   ctx.lineCap = "round";
-  if (dashed) ctx.setLineDash([6, 5]);
+  // Round caps on zero-length dashes draw a row of dots.
+  if (dashed === "dots") ctx.setLineDash([0, width + 3.5]);
+  else if (dashed) ctx.setLineDash([6, 5]);
   ctx.beginPath();
   ctx.moveTo(ax, ay);
   ctx.lineTo(bx - ux * head * 0.6, by - uy * head * 0.6);
@@ -356,7 +360,7 @@ function drawEventsUnder(k: Ctx): void {
       : p.x1 != null && p.y1 != null ? [p.x1, p.y1] : posAt(k, p.to, p.f1);
     if (!from || !to) continue;
     ctx.globalAlpha = a;
-    if (frame <= p.f1) arrow(k, from[0], from[1], to[0], to[1], p.lost ? LOST : "rgba(20,24,34,.8)", 2, true, now ? k.r + 2 : 0);
+    if (frame <= p.f1) arrow(k, from[0], from[1], to[0], to[1], p.lost ? LOST : "rgba(20,24,34,.8)", 2.6, "dots", now ? k.r + 2 : 0);
     else cross(k, to[0], to[1], 6, LOST);
   }
   ctx.globalAlpha = 1;
@@ -378,9 +382,10 @@ function drawEventsUnder(k: Ctx): void {
     const a = life(frame, c.f, c.f1, HOLD.closeout);
     if (!a) continue;
     ctx.globalAlpha = 0.9 * a;
-    // The defender's tracked run, coloured as far as he has got (his start and end spots if he is untracked).
-    if (pathOf(k, c.def, c.f, c.f1).length >= 2) routeArrow(k, c.def, c.f, c.f1, def.mark, 2.5, true);
-    else arrow(k, c.x0, c.y0, c.x1, c.y1, def.mark, 2.5, true);
+    // The defender's tracked run, coloured as far as he has got (his start and end spots if he is untracked). Solid
+    // since 2026-12-03 (owner).
+    if (pathOf(k, c.def, c.f, c.f1).length >= 2) routeArrow(k, c.def, c.f, c.f1, def.mark, 2.5);
+    else arrow(k, c.x0, c.y0, c.x1, c.y1, def.mark, 2.5, false);
   }
   for (const s of ann.screens) {
     const a = life(frame, s.f - HOLD.screenBefore, s.f, HOLD.screenAfter);
@@ -606,8 +611,10 @@ function drawEventsOver(k: Ctx, glassOn: boolean): void {
     const a = life(frame, c.f, c.f1, HOLD.closeout);
     if (!a) continue;
     ctx.globalAlpha = a;
-    // Just "Closeout" (owner, 2026-12-03): the distances and what followed are on the action card.
-    tag(ctx, X(k, c.x1), Y(k, c.y1) + r + 9, "Closeout", def.text, 10);
+    // Just "Closeout" (owner, 2026-12-03): the distances and what followed are on the action card. It rides under
+    // the defender's dot from the start of the closeout to its end, then stays at his end spot while it fades.
+    const at = routeNow(k, c.def, c.f, c.f1, [c.x1, c.y1]);
+    tag(ctx, X(k, at[0]), Y(k, at[1]) + r + 9, "Closeout", def.text, 10);
   }
   ctx.globalAlpha = 1;
 }
@@ -633,47 +640,49 @@ function drawDefenseOver(k: Ctx, handler: number | null): void {
     const nearBall = ball ? Math.hypot(d.x - ball.x, d.y - ball.y) < 9 : false;
     if (away > 10 && (nearBall || inPaint(d.x, d.y))) script(k, d, "Help", def.text, true);
   }
-  // The shot's closest defender, ringed with his distance for two seconds after release.
-  const shot = lastShot(play, frame);
-  if (shot && shot.defId != null && frame - shot.f <= HOLD.closest) {
-    const s = k.spots.get(shot.defId);
-    if (s) {
-      const cx = X(k, s.x), cy = Y(k, s.y);
-      ctx.save();
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r + 5, 0, 2 * Math.PI);
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = def.edge;
-      ctx.stroke();
-      ctx.restore();
-      if (shot.defDist != null) tag(ctx, cx, cy + r + 22, `${shot.defDist.toFixed(1)} ft`, def.text, 10);
-    }
-  }
+  // The shot's closest defender is marked on his gap box instead (drawGapsOver; no ring or distance tag since
+  // 2026-12-03, owner).
 }
 
 // Each matchup line's gap, in a small square box at its midpoint (owner, 2026-12-03). Drawn last, after the speeds,
 // so a speed pill never hides a gap.
+// From a shot's release until HOLD.closest frames after, the shot's closest defender (SkillCorner's closestDefId) has
+// his box edged and his number coloured in the shot's contest colour (owner, 2026-12-03, in place of a ring and a
+// distance tag): the box on his matchup line when he is guarding the shooter, else a box of its own on the
+// line from him to the shooter (a help defender's contest). The number stays the live tracked gap.
 function drawGapsOver(k: Ctx): void {
   const def = kitOf(k.play, "def");
+  const shot = lastShot(k.play, k.frame);
+  const live = shot && shot.defId != null && k.frame - shot.f <= HOLD.closest ? shot : null;
+  const tone = live ? CONTEST_COLORS[live.cl ?? ""] ?? CONTEST_COLORS[contestOf(live.defDist ?? Infinity)] : undefined;
+  const box = (a: Spot, b: Spot, edge: string, ink?: string) =>
+    gapBox(k, (X(k, a.x) + X(k, b.x)) / 2, (Y(k, a.y) + Y(k, b.y)) / 2, `${Math.hypot(a.x - b.x, a.y - b.y).toFixed(1)} ft`, edge, ink);
+  let marked = false;
   for (const m of activeMatchups(k)) {
     const a = k.spots.get(m.def), b = k.spots.get(m.off);
     if (!a || !b) continue;
-    gapBox(k, (X(k, a.x) + X(k, b.x)) / 2, (Y(k, a.y) + Y(k, b.y)) / 2, `${Math.hypot(a.x - b.x, a.y - b.y).toFixed(1)} ft`, def.mark);
+    const hot = !!live && m.def === live.defId && m.off === live.pid;
+    marked ||= hot;
+    box(a, b, hot ? tone! : def.mark, hot ? tone : undefined);
+  }
+  if (live && !marked) {
+    const a = k.spots.get(live.defId!), b = k.spots.get(live.pid);
+    if (a && b) box(a, b, tone!, tone);
   }
 }
 
-/** A gap in a small square-cornered box, centred on (x, y) px, edged in `edge`. */
-function gapBox(k: Ctx, x: number, y: number, text: string, edge: string): void {
+/** A gap in a small square-cornered box, centred on (x, y) px, edged in `edge`, its number in `ink` (the page's ink
+ * by default). A coloured edge is drawn a touch heavier. */
+function gapBox(k: Ctx, x: number, y: number, text: string, edge: string, ink?: string): void {
   const { ctx } = k, size = 9;
   ctx.font = `700 ${size}px ${font()}`;
   const w = ctx.measureText(text).width + 6, h = size + 5;
   ctx.fillStyle = withAlpha(COLORS.panel, 0.92);
   ctx.fillRect(x - w / 2, y - h / 2, w, h);
-  ctx.lineWidth = 1;
+  ctx.lineWidth = ink ? 1.5 : 1;
   ctx.strokeStyle = edge;
   ctx.strokeRect(x - w / 2, y - h / 2, w, h);
-  ctx.fillStyle = COLORS.ink;
+  ctx.fillStyle = ink ?? COLORS.ink;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(text, x, y + 0.5);

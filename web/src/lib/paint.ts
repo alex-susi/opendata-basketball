@@ -13,14 +13,20 @@
 //   Time in Paint    his frames in the paint during the touch, in seconds
 //   Defense          the nearest defender and how many defenders stood in the paint as he reached it
 //   After            his first shot, pass, handoff, turnover or foul in the touch from then on (a drive under way is
-//                    not counted again), how long it took, and whether a pass was a kick-out to a teammate beyond the arc
+//                    not counted again) and how long after reaching the paint it came
+//   Kick-Out         that first action is a pass out to a teammate on the perimeter: at the catch he is beyond the arc
+//                    or no more than KICK_INSIDE ft inside it (shooters often catch a step in and settle on the line),
+//                    or he shoots a three off that catch (owner, 2026-12-03, after a kick-out caught 1.2 ft inside the
+//                    arc and shot from the corner read "No")
+// Time in Paint counts every frame he spent in the paint during the touch, before and after his next action and across
+// steps out and back in; Paint to Next is the clock from first reaching the paint to his next action.
 // Pure, so the tests can run it.
 
 import { head, nameOf, type Line } from "./context";
 import { frameIndex } from "./context";
-import { courtRegion, isThree } from "./regions";
+import { courtRegion, isThree, lineGap } from "./regions";
 import { firstAction, openAt } from "./passes";
-import type { Play, PlayEvent, Touch } from "./types";
+import type { AnnPass, Play, PlayEvent, Touch } from "./types";
 
 const FPS = 25;
 /** Frames in a row in the paint before a touch counts (a toe over the line for a frame or two does not). */
@@ -31,6 +37,10 @@ const CAUGHT = 6;
 const REB_NEAR = 12;
 /** A pass ending this close to the touch's start began it. */
 const PASS_NEAR = 12;
+/** A kick-out's receiver may catch it this far inside the arc (ft). */
+const KICK_INSIDE = 4;
+/** A three this soon after the catch (frames) is shot off it. */
+const KICK_SHOT = 75;
 
 export interface PaintTouch {
   /** The first frame in the paint (the event's frame) and the touch. */
@@ -102,6 +112,19 @@ function gotThere(play: Play, pt: PaintTouch): { how: string; passer?: number } 
   return { how: "Dribble", passer: pass?.pid };
 }
 
+/** Whether a pass is a kick-out: caught on the perimeter (beyond the arc or within KICK_INSIDE ft inside it, tracked
+ * at the catch) or shot as a three off the catch. */
+export function kickOut(play: Play, p: AnnPass): boolean {
+  if (p.lost || p.to == null) return false;
+  const shotOff = play.ann?.shots.some((s) => s.pid === p.to && s.three && s.f >= p.f1 && s.f <= p.f1 + KICK_SHOT);
+  if (shotOff) return true;
+  const to = play.players.find((q) => q.id === p.to);
+  const j = frameIndex(play, p.f1);
+  if (!to || Math.abs(play.frames[j] - p.f1) > 2 || Number.isNaN(to.x[j])) return false;
+  const x = to.x[j], y = to.y[j];
+  return isThree(x, y) || lineGap(x, y) <= KICK_INSIDE;
+}
+
 /** The paint touch card: how he got there, then the defense as he reached the paint, then what he did with it. */
 export function paintCardLines(play: Play, pt: PaintTouch): Line[] {
   const g = gotThere(play, pt);
@@ -119,17 +142,11 @@ export function paintCardLines(play: Play, pt: PaintTouch): Line[] {
     { k: "Defenders in Paint", v: String(crowd) },
   ];
   const next = firstAction(play, pt.pid, pt.f, pt.t.f1 + 3, false);
-  // A kick-out: his pass caught by a teammate beyond the arc (tracked at the catch).
-  let kick = false;
-  if (next?.pass && !next.pass.lost && next.pass.to != null) {
-    const to = play.players.find((q) => q.id === next.pass!.to);
-    const j = frameIndex(play, next.pass.f1);
-    kick = !!to && Math.abs(play.frames[j] - next.pass.f1) <= 2 && !Number.isNaN(to.x[j]) && isThree(to.x[j], to.y[j]);
-  }
+  const kick = next?.pass ? kickOut(play, next.pass) : false;
   const after: Line[] = [
     { k: "Next Action", v: next?.what ?? "Held" },
     { k: "Paint to Next (s)", v: next ? Math.max(0, (next.f - pt.f) / FPS).toFixed(1) : "–" },
-    { k: "Kick-Out to Three", v: kick ? "Yes" : "No" },
+    { k: "Kick-Out", v: kick ? "Yes" : "No" },
   ];
   return [...top, head("Defense"), ...defense, head("After"), ...after];
 }

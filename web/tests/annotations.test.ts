@@ -150,7 +150,7 @@ describe("readouts", () => {
   it("write a shot card with shot quality first, then creation, distance and the region in Title Case", () => {
     const play = sample.find((p) => p.ann!.shots.some((s) => s.region && s.sq != null))!;
     const shot = play.ann!.shots.find((s) => s.region && s.sq != null)!;
-    const card = shotCard(play, shot, { peak: true, season: null });
+    const card = shotCard(play, shot, { season: null });
     expect(card.title).toMatch(/^(Made|Missed) [23]$/);   // the shooter is apart, at the line's right end
     expect(card.who).toMatch(/^#/);
     // Groups under subheaders: quality and creation (the hover card's left column), then location and defense.
@@ -158,11 +158,14 @@ describe("readouts", () => {
     expect(heads.slice(0, 4)).toEqual(["Shot Quality", "Creation", "Location", "Defense"]);
     const rows = card.lines.filter((l) => !l.head);
     expect(rows[0]).toEqual({ k: "xFG%", v: expect.stringMatching(/^\d+%$/) });
-    expect(rows[1].k).toBe("xPoints");   // no percentile without the league's xPoints
+    expect(rows[1]).toEqual({ k: "Shot Value", v: shot.three ? "3" : "2" });
+    expect(rows[2].k).toBe("xPoints");   // no percentile without the league's xPoints
     const at = rows.findIndex((l) => l.k === "Distance (ft)");   // Location's first row
     expect(rows[at]).toEqual({ k: "Distance (ft)", v: expect.stringMatching(/^\d+\.\d$/) });   // the unit in the label
-    expect(rows[at + 1].k).toBe("Region");
-    expect(rows[at + 1].v).toMatch(/^[A-Z]/);
+    expect(rows[at + 1]).toEqual({ k: "Angle", v: expect.stringMatching(/^\d+°$/) });
+    expect(rows[at + 2].k).toBe("Region");
+    expect(rows[at + 2].v).toMatch(/^[A-Z][a-z]+( [A-Z][a-z]+)?$/);
+    expect(rows[at + 2].v).not.toMatch(/(Two|Three)$/);
     for (const line of card.lines) expect(line.k).toMatch(/^(x[A-Z]|[A-Z])/);   // title case; xFG%, xPoints as written
     // Shooter speed sits between touch time and Space Created, then Created From and dribbles; the
     // potential assist has its own line after the pass.
@@ -181,7 +184,7 @@ describe("readouts", () => {
 
   it("gives most released shots a shooter speed", () => {
     const shots = sample.flatMap((play) => play.ann!.shots.map((shot) => ({ play, shot })));
-    const speeds = shots.map(({ play, shot }) => shotCard(play, shot, { peak: false, season: null }).lines.find((l) => l.k === "Speed at Release (ft/s)"));
+    const speeds = shots.map(({ play, shot }) => shotCard(play, shot, { season: null }).lines.find((l) => l.k === "Speed at Release (ft/s)"));
     expect(speeds.filter(Boolean).length / shots.length).toBeGreaterThan(0.8);
   });
 
