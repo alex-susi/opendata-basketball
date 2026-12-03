@@ -68,25 +68,33 @@ function catchTouch(play: Play, p: AnnPass) {
 
 const shotName = (s: AnnShot) => `${s.made ? "Made" : "Missed"} ${s.three ? 3 : 2}`;
 
-/** What the receiver did first in his touch after the catch, and when (frame). */
-function nextAction(play: Play, p: AnnPass): { what: string; f: number; shot?: AnnShot } | null {
-  const ann = play.ann, t = catchTouch(play, p);
-  if (!ann || !t || p.to == null) return null;
-  const to = p.to, lo = t.f0, hi = t.f1 + 3;
-  const inTouch = (f: number) => f >= lo && f <= hi;
-  const found: { what: string; f: number; shot?: AnnShot }[] = [];
-  for (const s of ann.shots) if (s.pid === to && inTouch(s.f)) found.push({ what: `Shot · ${shotName(s)}`, f: s.f, shot: s });
-  for (const q of ann.passes) if (q.pid === to && q.f > p.f && inTouch(q.f)) found.push({ what: "Pass", f: q.f });
-  for (const d of ann.drives) if (d.pid === to && inTouch(d.f)) found.push({ what: "Drive", f: d.f });
-  for (const s of ann.screens) if (s.kind === "handoff" && s.scr === to && inTouch(s.f)) found.push({ what: "Handoff", f: s.f });
-  for (const x of ann.turnovers) if (x.pid === to && inTouch(x.f)) found.push({ what: "Turnover", f: x.f });
-  for (const x of ann.fouls) if (x.on === to && inTouch(x.f)) found.push({ what: x.shooting ? "Fouled on the Shot" : "Fouled", f: x.f });
+export interface NextAction { what: string; f: number; shot?: AnnShot; pass?: AnnPass }
+
+/** A player's first shot, pass, drive, handoff, turnover or foul from frame lo to hi, and when (frame). Each is named
+ * alone ("Pass", not who it went to). `drives` false leaves drives out (a paint touch is often one already). */
+export function firstAction(play: Play, pid: number, lo: number, hi: number, drives = true): NextAction | null {
+  const ann = play.ann;
+  if (!ann) return null;
+  const inside = (f: number) => f >= lo && f <= hi;
+  const found: NextAction[] = [];
+  for (const s of ann.shots) if (s.pid === pid && inside(s.f)) found.push({ what: `Shot · ${shotName(s)}`, f: s.f, shot: s });
+  for (const q of ann.passes) if (q.pid === pid && inside(q.f)) found.push({ what: "Pass", f: q.f, pass: q });
+  if (drives) for (const d of ann.drives) if (d.pid === pid && inside(d.f)) found.push({ what: "Drive", f: d.f });
+  for (const s of ann.screens) if (s.kind === "handoff" && s.scr === pid && inside(s.f)) found.push({ what: "Handoff", f: s.f });
+  for (const x of ann.turnovers) if (x.pid === pid && inside(x.f)) found.push({ what: "Turnover", f: x.f });
+  for (const x of ann.fouls) if (x.on === pid && inside(x.f)) found.push({ what: x.shooting ? "Fouled on the Shot" : "Fouled", f: x.f });
   found.sort((a, b) => a.f - b.f);
   return found[0] ?? null;
 }
 
+/** What the receiver did first in his touch after the catch, and when (frame). */
+function nextAction(play: Play, p: AnnPass): NextAction | null {
+  const t = catchTouch(play, p);
+  return !t || p.to == null ? null : firstAction(play, p.to, t.f0, t.f1 + 3);
+}
+
 /** The nearest defender to a player at a frame, ft (tracking), or null when either is not tracked then. */
-function openAt(play: Play, pid: number, f: number): number | null {
+export function openAt(play: Play, pid: number, f: number): number | null {
   const i = frameIndex(play, f);
   if (Math.abs(play.frames[i] - f) > 2) return null;
   const me = play.players.find((q) => q.id === pid);

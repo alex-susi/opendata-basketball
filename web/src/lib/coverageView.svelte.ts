@@ -17,7 +17,8 @@
 // undefined while the screen is hidden or before playback reaches its pick frame (leakage audit, 2026-11-28), so
 // the court's screen tags, the trace panel's hover cards and the season lines all follow the same switch.
 
-import type { AnnScreen, Play } from "./types";
+import type { AnnCut, AnnScreen, Play } from "./types";
+import { pickOfRun } from "./cuts";
 import { live } from "./viewer.svelte";
 
 // The site runs in Full review: the Predict / Full review switch, the Panel / Classic switch and the Reveal button left
@@ -66,6 +67,7 @@ export function recordedVisible(poss: string, f: number): boolean {
 export const forecastVisible = (poss: string, f: number): boolean => covView.blind !== screenKey(poss, f);
 
 const raw = new WeakMap<AnnScreen, { use?: string; scr?: string }>();
+const guarded = new WeakSet<AnnCut>();
 
 /** The recorded coverage as delivered, whatever the switch says (the review panel's reveal stage). */
 export const rawCoverage = (s: AnnScreen): { use?: string; scr?: string } => raw.get(s) ?? { use: s.covUse, scr: s.covScr };
@@ -94,6 +96,15 @@ export function guardRecordedCoverage(play: Play): Play {
     const ok = () => recordedVisible(play.id, s.f) && reachedPick(play, s.f);
     Object.defineProperty(s, "covUse", { get: () => (ok() ? keep.use : undefined), enumerable: true, configurable: true });
     Object.defineProperty(s, "covScr", { get: () => (ok() ? keep.scr : undefined), enumerable: true, configurable: true });
+  }
+  // A screener's roll, pop or slip carries the coverage on him (the pick's scrDefType): it waits with its pick's
+  // (owner, 2026-12-03).
+  for (const c of play.ann?.cuts ?? []) {
+    const s = pickOfRun(play, c);
+    if (!s || guarded.has(c)) continue;
+    guarded.add(c);
+    const keep = c.cov;
+    Object.defineProperty(c, "cov", { get: () => (recordedVisible(play.id, s.f) && reachedPick(play, s.f) ? keep : undefined), enumerable: true, configurable: true });
   }
   return play;
 }

@@ -14,6 +14,8 @@
   import { clamp } from "../lib/geometry";
   import { foulLines, turnoverLines } from "../lib/whistles";
   import { passAt, passCardLines, passRoles } from "../lib/passes";
+  import { paintAt, paintCardLines } from "../lib/paint";
+  import { pickOfRun } from "../lib/cuts";
   import { recordedPending } from "../lib/coverageView.svelte";
   import { FPS, type Tick } from "../lib/sequence";
   import type { Play } from "../lib/types";
@@ -37,6 +39,7 @@
       : ev.kind === "drive" ? ann.drives.find((r) => r.f === ev.f)?.pid
       : ev.kind === "cut" ? ann.cuts?.find((r) => r.f === ev.f && play.players.find((p) => p.id === r.pid)?.last === ev.who)?.pid
       : ev.kind === "post" || ev.kind === "isolation" ? ann.solos?.find((r) => r.f === ev.f && r.kind === ev.kind)?.pid
+      : ev.kind === "paint" ? paintAt(play, ev.f, ev.who)?.pid
       : undefined;
     return pid == null ? null : nameOf(play, pid);
   }
@@ -104,10 +107,15 @@
     }
     if (ev.kind === "cut") {
       const c = ann.cuts?.find((r) => r.f === ev.f && play.players.find((p) => p.id === r.pid)?.last === ev.who);
-      return c ? { lines: cutLines(play, c) } : none;
+      const pick = c ? pickOfRun(play, c) : undefined;
+      return c ? { lines: cutLines(play, c, !!pick && recordedPending(play, pick)) } : none;
     }
     if (ev.kind === "post" || ev.kind === "isolation") {
       return none;
+    }
+    if (ev.kind === "paint") {
+      const pt = paintAt(play, ev.f, ev.who);
+      return pt ? { lines: paintCardLines(play, pt) } : none;
     }
     if (ev.kind === "rebound") {
       const r = ann.rebounds.find((x) => x.f === ev.f);

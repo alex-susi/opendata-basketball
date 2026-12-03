@@ -5,6 +5,7 @@ import { clock } from "./geometry";
 import { gapAt, motion, stretch } from "./motion";
 import { HOOP_X } from "./court";
 import { courtRegion } from "./regions";
+import { cutTitle } from "./cuts";
 import type { AnnChance, AnnCloseout, AnnCut, AnnDrive, AnnRebound, AnnScreen, AnnShot, Play, PlayerTrack, SeasonFigures } from "./types";
 
 export interface Line {
@@ -232,7 +233,7 @@ export function createdFrom(play: Play, shot: AnnShot): string {
     ...ann.drives.filter((d) => inWindow(d.f) && d.pid === shot.pid).map((d) => ({ f: d.f, name: "Drive" })),
     ...(ann.solos ?? []).filter((s) => inWindow(s.f) && s.pid === shot.pid).map((s) => ({ f: s.f, name: s.kind === "post" ? "Post-up" : "Isolation" })),
     ...ann.closeouts.filter((c) => inWindow(c.f) && c.pid === shot.pid).map((c) => ({ f: c.f, name: "Closeout" })),
-    ...(ann.cuts ?? []).filter((c) => inWindow(c.f) && c.pid === shot.pid && c.crash == null).map((c) => ({ f: c.f, name: c.kind === "pop" ? "Pop" : "Cut" })),
+    ...(ann.cuts ?? []).filter((c) => inWindow(c.f) && c.pid === shot.pid && c.crash == null).map((c) => ({ f: c.f, name: cutTitle(c) })),
   ];
   if (!found.length) return "None";
   return found.reduce((a, b) => (b.f >= a.f ? b : a)).name;
@@ -378,14 +379,16 @@ export function driveLines(play: Play, d: AnnDrive): Line[] {
   return [...grouped("Drive", drive), ...grouped("Movement", movementLines(play, d.pid, d.f, d.f1)), ...grouped("Defense", defense)];
 }
 
-const CUT_TYPES: Record<AnnCut["kind"], string> = { basket: "Basket Cut", in: "Off-ball Screen", out: "Off-ball Screen", pop: "Pick and Pop" };
+const CUT_TYPES: Record<AnnCut["kind"], string> = {
+  basket: "Basket Cut", in: "Off-ball Screen", out: "Off-ball Screen", roll: "Pick and Roll", pop: "Pick and Pop", slip: "Slip Screen",
+};
 
 /** In: the cutter ended closer to the basket than he started; Out: further from it (tracking). Where he is not tracked
- * at both ends, the cut's kind decides (a basket cut or a curl is In, a pin-down, flare or pop Out). */
+ * at both ends, the cut's kind decides (a basket cut, curl, roll or slip is In, a pin-down, flare or pop Out). */
 function cutDirection(play: Play, c: AnnCut): "In" | "Out" {
   const a = spotAt(play, c.pid, c.f), b = spotAt(play, c.pid, c.f1);
   if (a && b) return Math.hypot(HOOP_X - b.x, b.y) < Math.hypot(HOOP_X - a.x, a.y) ? "In" : "Out";
-  return c.kind === "basket" || c.kind === "in" ? "In" : "Out";
+  return c.kind === "pop" || c.kind === "out" ? "Out" : "In";
 }
 
 /** Whether a defender boxed the attacker out on the shot released at frame `shotF` (glass.R): "By #12 Maledon", "No",
@@ -396,10 +399,10 @@ function boxedOutText(play: Play, pid: number, shotF: number | undefined): strin
   return g.boxed ? (g.boxer != null ? `By ${nameOf(play, g.boxer)}` : "Yes") : "No";
 }
 
-/** A cut, the same rows for every cut (owner, 2026-11-28): first its type, direction and whether he got the ball (a crash
+/** A cut, roll, pop or slip, the same rows for every one (owner, 2026-11-28; rolls and slips 2026-12-03): first its type, direction and whether he got the ball (a crash
  * adds whether he was boxed out). Defense: his defender, the coverage on a screen (None without one) and the gap to his
  * defender at the start and end. Movement: how he ran. His defender is his matchup when the cut starts. */
-export function cutLines(play: Play, c: AnnCut): Line[] {
+export function cutLines(play: Play, c: AnnCut, pending = false): Line[] {
   const m = play.ann?.matchups.find((x) => x.off === c.pid && x.f <= c.f && x.f1 >= c.f);
   const catchAt = play.touches.find((t) => t.pid === c.pid && t.f0 >= c.f && t.f0 <= c.f1 + 12);
   const cut: Line[] = [
@@ -411,7 +414,8 @@ export function cutLines(play: Play, c: AnnCut): Line[] {
   if (c.crash != null) cut.push({ k: "Boxed Out", v: boxedOutText(play, c.pid, c.crash) });
   const defense: Line[] = [
     { k: "Defender", v: m ? nameOf(play, m.def) : "–" },
-    { k: "Coverage", v: c.cov && c.cov !== "none" ? titleCase(COVERAGE[c.cov] ?? c.cov) : "None" },
+    // "TBD" for a roll, pop or slip ahead of playback, like its pick's card (coverageView recordedPending).
+    { k: "Coverage", v: pending ? "TBD" : c.cov && c.cov !== "none" ? titleCase(COVERAGE[c.cov] ?? c.cov) : "None" },
     ...gapLines(play, c.pid, m?.def, c.f, c.f1),
   ];
   // The first rows sit under the title, without a subheader of their own.

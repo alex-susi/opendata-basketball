@@ -230,9 +230,10 @@ export interface AnnDrive {
 }
 
 /** An off-ball cut (web/scripts/cuts.R, lib/cuts.ts): who, from when to when, and whether it went to the basket without a screen, or through
- * an off-ball screen in toward it or out away from it, or a pick-and-pop by the screener; the coverage on the cutter for a screen (on the screener for a pop). */
+ * an off-ball screen in toward it or out away from it, or the screener's roll, pop or slip after a pick; the coverage on the cutter for a
+ * screen (on the screener for a roll, pop or slip). */
 export interface AnnCut {
-  f: number; f1: number; pid: number; kind: "basket" | "in" | "out" | "pop"; cov?: string;
+  f: number; f1: number; pid: number; kind: "basket" | "in" | "out" | "roll" | "pop" | "slip"; cov?: string;
   /** Set on decode (cuts.ts): the release frame of the shot whose flight the cut starts in (a crash on the glass). */
   crash?: number;
 }

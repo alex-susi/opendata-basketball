@@ -444,6 +444,8 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .trace-chart .mark.cut { stroke: #8FB3E8; }
 /* Passes are the most frequent action: their lines stay faint so the rest read first (2026-12-03). */
 .trace-chart .mark.pass, .strip-mark.pass { opacity: .4; }
+/* Paint touches: the key's warm paint colour (2026-12-03). */
+.trace-chart .mark.paint { stroke: #E0A458; }
 .trace-chart .mark.on { stroke-dasharray: none; stroke-width: 2; opacity: 1; }
 .trace-chart .cut { stroke: var(--panel); stroke-width: 3; }
 .trace-chart .hover { stroke: var(--muted); stroke-width: 1; }
@@ -1114,6 +1116,7 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 :root[data-theme="light"] .trace-chart .mark, :root[data-theme="light"] .strip-mark { stroke: #6B788F; }
 :root[data-theme="light"] :is(.trace-chart .mark.foul, .trace-chart .mark.rebound, .strip-mark.foul, .strip-mark.rebound, .leaders line, .strip-played) { stroke: #A0AABB; }
 :root[data-theme="light"] .trace-chart .mark.cut { stroke: #3D6FC0; }
+:root[data-theme="light"] .trace-chart .mark.paint { stroke: #B26A1E; }
 :root[data-theme="light"] .strip-rail { stroke: #DCD8CF; }
 :root[data-theme="light"] .strip-shot { stroke: var(--panel); }
 :root[data-theme="light"] :is(.strip-shot.on, .strip-head) { stroke: var(--ink); }

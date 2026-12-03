@@ -1,7 +1,8 @@
 <script lang="ts" module>
   // Small icons for the trace panel's action captions, its Icons box ticked (owner, 2026-11-28). A screen is the
   // playbook's line ending in a bar (an on-ball screen with a basketball at the handler's end), a handoff a line
-  // crossed by two bars, a drive a race car, a cut a pair of scissors (owner, 2026-11-30), a pass a dashed arrow (2026-12-03). Shots are a ball with a
+  // crossed by two bars, a drive a race car, a cut a pair of scissors (owner, 2026-11-30), a pass a dashed arrow, a paint touch a paintbrush, a roll a screen
+  // bar with a curling dive, a slip a broken bar with a straight run (2026-12-03). Shots are a ball with a
   // tick or a cross, a rebound a backboard and hoop, a crash an arrow up into the rim. Isolations and post-ups, which have no
   // playbook mark, are short words in a box. Every icon is drawn in the caption's colour (currentColor) on a 16 × 16
   // grid. Captions take no pointer events, so hovering near the line opens the action's card, which names it.
@@ -15,7 +16,7 @@
 
   // Which icon: the event's kind, with the cut's caption telling a crash or a pop from a cut.
   const icon = $derived(
-    event.kind === "cut" ? (caption === "Crash" ? "crash" : caption === "Pop" ? "pop" : "cut")
+    event.kind === "cut" ? ({ Crash: "crash", Roll: "roll", Pop: "pop", Slip: "slip" } as Record<string, string>)[caption] ?? "cut"
     : event.kind === "rebound" ? "rebound"
     : event.kind === "turnover" ? "turnover"
     : event.kind === "foul" ? "foul"
@@ -24,7 +25,7 @@
   // Words for the kinds drawn as a boxed word (and anything without an icon).
   const WORDS: Record<string, string> = { isolation: "1v1", post: "POST" };
   const word = $derived(WORDS[icon] ?? caption.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase());
-  const DRAWN = new Set(["made", "missed", "pass", "pick", "off_ball_screen", "handoff", "drive", "cut", "crash", "pop", "closeout", "rebound", "foul", "turnover"]);
+  const DRAWN = new Set(["made", "missed", "pass", "pick", "off_ball_screen", "handoff", "drive", "cut", "crash", "roll", "pop", "slip", "paint", "closeout", "rebound", "foul", "turnover"]);
 </script>
 
 <svg class="tick-icon" viewBox="0 0 16 16" width="16" height="16" aria-label={caption} role="img">
@@ -56,8 +57,18 @@
       <circle cx="3.6" cy="4.4" r="2.2" /><circle cx="3.6" cy="11.6" r="2.2" /><path d="M5.5 5.6L14.5 11.6M5.5 10.4L14.5 4.4" />
     {:else if icon === "crash"}
       <ellipse cx="8" cy="3.6" rx="4.5" ry="1.6" /><path d="M8 15V7.5M5.2 10.2L8 7.4l2.8 2.8" />
+    {:else if icon === "roll"}
+      <!-- The screen (a bar) and the screener's curling dive to the rim. -->
+      <path d="M2.5 2.5v7" /><path d="M2.5 6c4.6 0 8 2.4 10.2 7" /><path d="M8.6 12.6l4.1 0.6 0.6-4.1" />
     {:else if icon === "pop"}
       <path d="M2 12h5" /><path d="M7 12l6.5-6.5M9 5.5h4.5V10" />
+    {:else if icon === "slip"}
+      <!-- A screen left before it was set (a broken bar) and a straight run to the rim. -->
+      <path d="M2.5 2.5v1.8M2.5 6.6v1.8M2.5 10.7v1.8" /><path d="M5.2 5l8 8M8.6 13h4.6V8.4" />
+    {:else if icon === "paint"}
+      <!-- A paintbrush: handle, ferrule and a loaded brush tip. -->
+      <path d="M14.4 1.6L9.2 6.8" /><path d="M10.3 5.7l-2.6 2.6" stroke-width="2.8" stroke-linecap="butt" />
+      <path d="M7.4 8.7c-1.7-0.4-3.1 0.4-3.6 1.8-0.4 1.2-0.6 2.4-2.2 3.7 2.7 0.3 4.8-0.5 5.9-1.8 0.9-1.1 0.9-2.6-0.1-3.7z" fill="currentColor" stroke-width="1" />
     {:else if icon === "closeout"}
       <path d="M1.5 8h9.5M8 5l3 3-3 3M13.8 3.5v9" />
     {:else if icon === "rebound"}

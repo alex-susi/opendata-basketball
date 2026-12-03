@@ -12,23 +12,31 @@
 #   in/out  every off-ball screen's cutter: his run through the screen, from LEAD frames before it until he slows
 #           below SETTLE ft/s or AFTER frames pass (or gets the ball); "in" if it ends closer to the basket than it
 #           started, "out" if further. A basket cut it overlaps becomes that screen cut ("in").
-#   pop     a pick-and-pop: the screener of a SkillCorner pick, followed from the screen for up to POP_WIN frames (or
-#           until he gets the ball), set at least POP_SET ft from the hoop, who does not roll (never within ROLL_NEAR
-#           ft of the hoop and never ROLL_GAIN ft closer than at the screen) and ends at least POP_END ft out, either
-#           having moved POP_AWAY ft further from the hoop or finishing beyond the arc after running at least
-#           POP_RUN ft. The run is drawn like a cut; the coverage is the one on the screener (scrDefType).
+#   roll, pop, slip   the screener of every SkillCorner pick, followed from the screen for up to POP_WIN frames (or
+#           until he gets the ball). The run is drawn like a cut; the coverage is the one on the screener (scrDefType).
+#     roll  he gets at least ROLL_GAIN ft closer to the hoop than at the screen. The run ends at his deepest point.
+#     slip  a roll by a screener who never stopped to set it: his slowest speed from SLIP_LEAD frames before the
+#           screen to SLIP_AFTER frames after stays at or above SLIP_SPEED ft/s (tracked on at least SLIP_SEEN frames
+#           of that stretch, else a roll). Set screens bottom out near 2 ft/s (rolls' median over the ten games).
+#     pop   he does not roll, was set at least POP_SET ft out, never comes within ROLL_NEAR ft of the hoop and ends at
+#           least POP_END ft out, having moved POP_AWAY ft further from it or finishing beyond the arc after running
+#           at least POP_RUN ft.
+#     A basket cut by the screener still running at the screen is folded into the roll or slip (owner 2026-12-03: one
+#     event, not two), and a re-screen inside a run already kept adds nothing. A screener who holds his spot or comes
+#     back to the ball gets no event.
 
 # Thresholds in ft, ft/s and frames (see the definitions above); court geometry in feet.
 CUT_RULES <- list(min_speed = 9, min_toward = 7, min_frames = 12L, gap = 3L, min_gain = 8, max_start = 32, max_end = 14,
                   lead = 12L, after = 50L, settle = 6, max_speed = 35,
-                  pop_win = 62L, pop_set = 12, roll_near = 10, roll_gain = 6, pop_end = 16, pop_away = 3, pop_run = 4)
+                  pop_win = 62L, pop_set = 12, roll_near = 10, roll_gain = 6, pop_end = 16, pop_away = 3, pop_run = 4,
+                  slip_lead = 12L, slip_after = 4L, slip_seen = 12L, slip_speed = 6)
 CUT_THREE_R <- 6.75 * 3.28084
 CUT_THREE_Y <- 6.6 * 3.28084
 CUT_M <- 3.28084
 CUT_HOOP_X <- 14 * CUT_M - 1.575 * CUT_M
 
-#' The cuts of one game: f, f1 (tracking frames), pid, kind (basket, in, out, pop) and the coverage on the cutter (on
-#' the screener for a pop).
+#' The cuts of one game: f, f1 (tracking frames), pid, kind (basket, in, out, roll, pop, slip) and the coverage on the cutter (on
+#' the screener for a roll, pop or slip).
 game_cuts <- function(game_id, ev, screens) {
   R <- CUT_RULES
   trk <- a$get_tracking(a$app_data, game_id)
@@ -124,27 +132,56 @@ game_cuts <- function(game_id, ev, screens) {
                                  cov = s$covUse))
   }
 
-  # Pick-and-pops: the screener's run after his screen, if he moves out instead of rolling.
+  # The screener after each pick: a roll, a pop or a slip, or nothing (he holds his spot or comes back to the ball).
   pk <- if (is.null(screens)) NULL else screens[kind == "pick" & !is.na(scr)]
   for (i in seq_len(if (is.null(pk)) 0L else nrow(pk))) {
     s <- pk[i]
-    p <- d[pid == s$scr & frame >= s$f & frame <= s$f + R$pop_win]
-    if (nrow(p) < 10 || p$frame[1] - s$f > 3) next
+    p <- d[pid == s$scr & frame >= s$f - R$slip_lead & frame <= s$f + R$pop_win]
+    q <- p[frame >= s$f]
+    if (nrow(q) < 10 || q$frame[1] - s$f > 3) next
     # Unbroken from the screen, up to and including the frame he gets the ball.
-    brk <- which(diff(p$frame) != 1L)
-    if (length(brk)) p <- p[seq_len(brk[1])]
-    got <- which(p$hold)
-    if (length(got)) p <- p[seq_len(got[1])]
-    if (nrow(p) < 10) next
-    # Pop rules: set far enough out, never rolls, and ends far enough out after moving away or finishing beyond the arc.
-    h0 <- p$hoop[1]
-    h1 <- p$hoop[nrow(p)]
-    if (h0 < R$pop_set || min(p$hoop) <= R$roll_near || h0 - min(p$hoop) >= R$roll_gain || h1 < R$pop_end) next
-    dx <- CUT_HOOP_X - p$x[nrow(p)]
-    arc <- if (dx <= sqrt(CUT_THREE_R^2 - CUT_THREE_Y^2)) abs(p$y[nrow(p)]) >= CUT_THREE_Y else h1 >= CUT_THREE_R
-    run <- sum(sqrt(diff(p$sx)^2 + diff(p$sy)^2), na.rm = TRUE)
-    if (!(h1 - h0 >= R$pop_away || (arc && run >= R$pop_run))) next
-    out <- rbind(out, data.table(f = s$f, f1 = p$frame[nrow(p)], pid = s$scr, kind = "pop", cov = s$covScr))
+    brk <- which(diff(q$frame) != 1L)
+    if (length(brk)) q <- q[seq_len(brk[1])]
+    got <- which(q$hold)
+    if (length(got)) q <- q[seq_len(got[1])]
+    if (nrow(q) < 10) next
+    h0 <- q$hoop[1]
+    h1 <- q$hoop[nrow(q)]
+    deep <- which.min(q$hoop)
+    # His slowest speed around the screen, when he is tracked over most of that stretch.
+    w <- p[frame >= s$f - R$slip_lead & frame <= s$f + R$slip_after & !is.na(speed)]
+    still <- if (nrow(w) >= R$slip_seen) min(w$speed) else NA_real_
+    kind <- NA_character_
+    if (h0 - q$hoop[deep] >= R$roll_gain) {
+      # Toward the hoop: a slip if he never stopped to set the screen, else a roll.
+      kind <- if (!is.na(still) && still >= R$slip_speed) "slip" else "roll"
+    } else if (h0 >= R$pop_set && min(q$hoop) > R$roll_near && h1 >= R$pop_end) {
+      # Pop rules: set far enough out, never rolls, and ends far enough out after moving away or finishing beyond the arc.
+      dx <- CUT_HOOP_X - q$x[nrow(q)]
+      arc <- if (dx <= sqrt(CUT_THREE_R^2 - CUT_THREE_Y^2)) abs(q$y[nrow(q)]) >= CUT_THREE_Y else h1 >= CUT_THREE_R
+      run <- sum(sqrt(diff(q$sx)^2 + diff(q$sy)^2), na.rm = TRUE)
+      if (h1 - h0 >= R$pop_away || (arc && run >= R$pop_run)) kind <- "pop"
+    }
+    if (is.na(kind)) next
+    # A roll or slip ends at his deepest point (or the catch), a pop where the run ends.
+    g0 <- s$f
+    g1 <- if (kind == "pop") q$frame[nrow(q)] else q$frame[deep]
+    # A screener runs once per pick: a re-screen inside a run already kept adds nothing.
+    if (any(out$pid == s$scr & out$kind %in% c("roll", "pop", "slip") & out$f <= g1 & out$f1 >= g0)) next
+    # A pop ends where a later basket cut of his begins (he popped, then cut: two events).
+    if (kind == "pop") {
+      later <- out$f[out$pid == s$scr & out$kind == "basket" & out$f > g0 & out$f <= g1]
+      if (length(later)) g1 <- min(later) - 1L
+    }
+    # The same run already found as a basket cut is this roll or slip (one event, not two): a basket cut still running
+    # at the screen (an earlier cut is its own event).
+    hit <- if (kind == "pop") integer() else which(out$kind == "basket" & out$pid == s$scr & out$f <= g1 + 6 & out$f1 >= g0 - 6)
+    if (length(hit)) {
+      g0 <- min(g0, out$f[hit])
+      g1 <- max(g1, out$f1[hit])
+      out <- out[-hit]
+    }
+    out <- rbind(out, data.table(f = g0, f1 = g1, pid = s$scr, kind = kind, cov = s$covScr))
   }
   if (!nrow(out)) return(NULL)
   out[order(f)]
