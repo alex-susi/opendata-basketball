@@ -150,6 +150,10 @@ table.cm .cm-lab { font-family: var(--font-body); font-size: .9rem; font-weight:
 table.cm thead .cm-lab { text-align: center; white-space: normal; vertical-align: bottom; }
 table.cm .cm-axis { vertical-align: bottom; padding: 6px 8px; white-space: normal; }
 table.cm .cm-axis-col { text-align: center; padding-bottom: 4px; }
+/* Actual coverage runs up the left edge of the body rows, read bottom to top like a y-axis title */
+table.cm .cm-axis-row { vertical-align: middle; text-align: center; padding: 6px 0; border-bottom: none; }
+table.cm .cm-axis-row span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+table.cm .cm-corner { border-bottom: none; }
 table.cm td.num { text-align: center; font-size: .84rem; }
 td.call { white-space: nowrap; }
 table.cm td.diag { font-weight: 700; box-shadow: inset 0 0 0 2px var(--accent); }
@@ -1732,13 +1736,14 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
     function sw(l) { return part === "joint" ? '<span class="swatch" style="background:var(' + SWATCH[l] + ')"></span>' : ""; }
     // and a narrow window scrolls the table sideways instead of clipping a cell (6rem fits "100% (980)")
     var c0 = part === "joint" ? 10 : 7;
-    t.style.minWidth = (c0 + 6 * lv.length) + "rem";
-    var cols = '<colgroup><col style="width:' + c0 + 'rem">' + lv.map(function () { return "<col>"; }).join("") + "</colgroup>";
-    var head = '<thead><tr><th rowspan="2" class="cm-axis">Actual coverage</th>' +
+    t.style.minWidth = (2 + c0 + 6 * lv.length) + "rem";
+    var cols = '<colgroup><col style="width:2rem"><col style="width:' + c0 + 'rem">' + lv.map(function () { return "<col>"; }).join("") + "</colgroup>";
+    var head = '<thead><tr><th colspan="2" rowspan="2" class="cm-corner"></th>' +
       '<th colspan="' + lv.length + '" class="cm-axis cm-axis-col">Model\'s prediction</th></tr>' +
       "<tr>" + lv.map(function (l) { return '<th scope="col" class="cm-lab">' + sw(l) + l + "</th>"; }).join("") + "</tr></thead>";
     var body = "<tbody>" + lv.map(function (l, r) {
-      return '<tr><th scope="row" class="cm-lab">' + sw(l) + l + "</th>" + lv.map(function (_, c) {
+      var axis = r === 0 ? '<th rowspan="' + lv.length + '" class="cm-axis cm-axis-row"><span>Actual coverage</span></th>' : "";
+      return "<tr>" + axis + '<th scope="row" class="cm-lab">' + sw(l) + l + "</th>" + lv.map(function (_, c) {
         return '<td class="num' + (r === c ? " diag" : "") + '"></td>';
       }).join("") + "</tr>";
     }).join("") + "</tbody>";

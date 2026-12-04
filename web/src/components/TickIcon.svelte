@@ -67,9 +67,13 @@
       <!-- A screen left before it was set (a broken bar) and a straight run to the rim. -->
       <path d="M2.5 2.5v1.8M2.5 6.6v1.8M2.5 10.7v1.8" /><path d="M5.2 5l8 8M8.6 13h4.6V8.4" />
     {:else if icon === "paint"}
-      <!-- A paintbrush: handle, ferrule and a loaded brush tip. -->
-      <path d="M14.4 1.6L9.2 6.8" /><path d="M10.3 5.7l-2.6 2.6" stroke-width="2.8" stroke-linecap="butt" />
-      <path d="M7.4 8.7c-1.7-0.4-3.1 0.4-3.6 1.8-0.4 1.2-0.6 2.4-2.2 3.7 2.7 0.3 4.8-0.5 5.9-1.8 0.9-1.1 0.9-2.6-0.1-3.7z" fill="currentColor" stroke-width="1" />
+      <!-- A paintbrush pointing up and right (owner, 2026-12-03): drawn upright, then turned 45°. A handle with a hole near
+           its end flaring into the neck, a separate ferrule band, and a bristle block with a notched tip. -->
+      <g transform="rotate(45 8 8)" fill="currentColor" stroke="none" fill-rule="evenodd">
+        <path d="M5 5.2V0L6.2-1.4 7.1-0.2 8-1.6 8.9-0.2 9.8-1.4 11 0V5.2z" />
+        <rect x="5.3" y="6" width="5.4" height="1.6" rx="0.3" />
+        <path d="M5.4 8.4H10.6L9.3 10.6 9.6 16.2A1.6 1.6 0 0 1 6.4 16.2L6.7 10.6zM7.3 15.7a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0-1.4 0z" />
+      </g>
     {:else if icon === "closeout"}
       <path d="M1.5 8h9.5M8 5l3 3-3 3M13.8 3.5v9" />
     {:else if icon === "rebound"}

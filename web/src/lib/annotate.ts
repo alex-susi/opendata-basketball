@@ -1,9 +1,11 @@
 // Annotations drawn on the court, by section (the Display panel's Annotations toggles):
 //   events    where each action happened: shots, passes, dribbles, drives, screens, closeouts, fouls, rebounds,
-//             turnovers, and every player's position at the last shot's release (ghosts)
+//             turnovers
 //   defense   coverage on screens, matchup lines and switches, the shot's closest defender, help defenders
 //   tracking  each player's openness, the followed or hovered player's speed, the ball's recent path
 //   quality   tracking's expected error round each player; extrapolated players are drawn faint (draw.ts)
+//   glass     each attacker's rebounding role while a shot is in the air, and every player's position at the last
+//             shot's release (ghosts)
 // The shot details, possession context, chance quality and season figures are HTML beside the court
 // (Annotations.svelte, SidePanel.svelte). Event locations come from the event tables (annotations.R); everything
 // else is the tracking at the current frame.
@@ -32,7 +34,8 @@ export interface AnnSections {
   tracking: boolean;
   possession: boolean;
   quality: boolean;
-  /** Each attacker's rebounding role while a shot is in the air (crash, back, safety, hold). */
+  /** Each attacker's rebounding role while a shot is in the air (crash, back, safety, hold), and every player's spot
+   * at the release. */
   glass: boolean;
 }
 
@@ -83,6 +86,16 @@ function posAt(k: Ctx, pid: number | undefined, f: number): [number, number] | n
   if (!p) return null;
   const i = frameIndex(k.play, f);
   return Number.isNaN(p.x[i]) ? null : [p.x[i], p.y[i]];
+}
+
+/** The ball's tracked spot at frame f, or `near` when the ball is untracked there or more than BALL_OFF ft from it
+ * (the ball's calibration is looser than the players'). */
+const BALL_OFF = 6;
+function ballAt(k: Ctx, f: number, near: [number, number] | null): [number, number] | null {
+  const i = frameIndex(k.play, f), x = k.play.ball.x[i], y = k.play.ball.y[i];
+  if (Number.isNaN(x) || Number.isNaN(y)) return near;
+  if (near && Math.hypot(x - near[0], y - near[1]) > BALL_OFF) return near;
+  return [x, y];
 }
 
 /** @param dashed true for dashes, "dots" for a dotted line (a pass, owner 2026-12-03).
@@ -350,17 +363,16 @@ function drawEventsUnder(k: Ctx): void {
   for (const p of ann.passes) {
     const a = life(frame, p.f, p.f1, p.lost ? HOLD.intercept : HOLD.pass);
     if (!a || (frame > p.f1 && !p.lost)) continue;
-    const from = p.x0 != null && p.y0 != null ? [p.x0, p.y0] : posAt(k, p.pid, p.f);
-    // While the ball is in the air the head follows the receiver (or, on an interception, the defender who takes it)
-    // where he is drawn now; the cross after an interception marks where he took it.
+    // Fixed along the ball's flight (owner, 2026-12-03): from the ball at the release to the ball at the catch (or, on an
+    // interception, where the defender took it), so the head no longer slides with the receiver while the ball is in
+    // the air. Each end falls back to the player's tracked spot there; the cross after an interception marks the steal.
+    const passer = p.x0 != null && p.y0 != null ? [p.x0, p.y0] as [number, number] : posAt(k, p.pid, p.f);
     const catcher = p.lost ? p.stealer : p.to;
-    const now = frame <= p.f1 && catcher != null ? k.spots.get(catcher) : undefined;
-    const to = now ? [now.x, now.y]
-      : p.lost ? posAt(k, p.stealer, p.f1) ?? (p.x1 != null ? [p.x1, p.y1!] : null)
-      : p.x1 != null && p.y1 != null ? [p.x1, p.y1] : posAt(k, p.to, p.f1);
+    const caught = posAt(k, catcher, p.f1) ?? (p.x1 != null && p.y1 != null ? [p.x1, p.y1] as [number, number] : null);
+    const from = ballAt(k, p.f, passer), to = ballAt(k, p.f1, caught);
     if (!from || !to) continue;
     ctx.globalAlpha = a;
-    if (frame <= p.f1) arrow(k, from[0], from[1], to[0], to[1], p.lost ? LOST : "rgba(20,24,34,.8)", 2.6, "dots", now ? k.r + 2 : 0);
+    if (frame <= p.f1) arrow(k, from[0], from[1], to[0], to[1], p.lost ? LOST : "rgba(20,24,34,.8)", 2.6, "dots", k.r + 2);
     else cross(k, to[0], to[1], 6, LOST);
   }
   ctx.globalAlpha = 1;
@@ -405,34 +417,6 @@ function drawEventsUnder(k: Ctx): void {
     }
   }
   ctx.globalAlpha = 1;
-
-  // Every player at the last shot's release, through the flight and until play goes on (a rebound, the next touch or
-  // any other event after the shot), at most six seconds on; then gone within a third of a second.
-  const shot = lastShot(play, frame);
-  const ga = shot ? life(frame, shot.f, ghostEnd(play, shot), 8) : 0;
-  if (shot && ga) {
-    ctx.save();
-    ctx.setLineDash([3, 3]);
-    for (const g of shot.ghosts) {
-      const p = playerOf(play, g.pid);
-      if (!p) continue;
-      const kit = kitOf(play, p.role), gx = X(k, g.x), gy = Y(k, g.y);
-      ctx.globalAlpha = 0.7 * ga;
-      ctx.beginPath();
-      ctx.arc(gx, gy, 0.8 * k.r, 0, 2 * Math.PI);
-      ctx.fillStyle = withAlpha(kit.fill, 0.18);
-      ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = kit.mark;
-      ctx.stroke();
-      ctx.fillStyle = kit.mark;
-      ctx.font = `700 ${Math.round(0.75 * k.r)}px ${font()}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(p.jersey, gx, gy + 0.5);
-    }
-    ctx.restore();
-  }
 
   for (const s of ann.shots) {
     if (s.f > frame) continue;
@@ -537,6 +521,39 @@ export function drawBallTrail(k: Ctx): void {
   ctx.restore();
 }
 
+/** Every player's position at the last shot's release (Rebounding Roles), so the crash and the retreat read from
+ * where each player started. */
+function drawGhostsUnder(k: Ctx): void {
+  const { ctx, play, frame } = k;
+  // Every player at the last shot's release, through the flight and until play goes on (a rebound, the next touch or
+  // any other event after the shot), at most six seconds on; then gone within a third of a second.
+  const shot = lastShot(play, frame);
+  const ga = shot ? life(frame, shot.f, ghostEnd(play, shot), 8) : 0;
+  if (shot && ga) {
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    for (const g of shot.ghosts) {
+      const p = playerOf(play, g.pid);
+      if (!p) continue;
+      const kit = kitOf(play, p.role), gx = X(k, g.x), gy = Y(k, g.y);
+      ctx.globalAlpha = 0.7 * ga;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 0.8 * k.r, 0, 2 * Math.PI);
+      ctx.fillStyle = withAlpha(kit.fill, 0.18);
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = kit.mark;
+      ctx.stroke();
+      ctx.fillStyle = kit.mark;
+      ctx.font = `700 ${Math.round(0.75 * k.r)}px ${font()}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(p.jersey, gx, gy + 0.5);
+    }
+    ctx.restore();
+  }
+}
+
 /** Everything drawn under the player dots. */
 export function drawAnnotationsUnder(k: Ctx, o: AnnSections): void {
   if (!k.play.ann) {
@@ -546,6 +563,7 @@ export function drawAnnotationsUnder(k: Ctx, o: AnnSections): void {
   if (o.quality) drawQualityUnder(k);
   if (o.defense) drawDefenseUnder(k);
   if (o.events) drawEventsUnder(k);
+  if (o.glass) drawGhostsUnder(k);
 }
 
 // ---- over the players ----------------------------------------------------------------------------
@@ -656,7 +674,7 @@ function drawGapsOver(k: Ctx): void {
   const live = shot && shot.defId != null && k.frame - shot.f <= HOLD.closest ? shot : null;
   const tone = live ? CONTEST_COLORS[live.cl ?? ""] ?? CONTEST_COLORS[contestOf(live.defDist ?? Infinity)] : undefined;
   const box = (a: Spot, b: Spot, edge: string, ink?: string) =>
-    gapBox(k, (X(k, a.x) + X(k, b.x)) / 2, (Y(k, a.y) + Y(k, b.y)) / 2, `${Math.hypot(a.x - b.x, a.y - b.y).toFixed(1)} ft`, edge, ink);
+    gapBox(k, (X(k, a.x) + X(k, b.x)) / 2, (Y(k, a.y) + Y(k, b.y)) / 2, `${Math.hypot(a.x - b.x, a.y - b.y).toFixed(1)}'`, edge, ink);
   let marked = false;
   for (const m of activeMatchups(k)) {
     const a = k.spots.get(m.def), b = k.spots.get(m.off);
