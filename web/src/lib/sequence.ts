@@ -194,8 +194,9 @@ export interface IconStack {
   ticks: Tick[];
 }
 
-/** Events this many frames apart or closer always share a stack (an and-one's make and its whistle). */
-export const STACK_FRAMES = 10;
+/** Events this many frames apart or closer always share a stack, whether or not their icons would overlap (an and-one's
+ * make and its whistle). 10 frames until the owner tightened it to 5, 2026-12-03. */
+export const STACK_FRAMES = 5;
 
 /** Groups icon captions into stacks (owner, 2026-11-30): events a few frames apart (STACK_FRAMES) always share one.
  * Beyond that, only icons that would overlap stack (owner, 2026-12-03, after four icons spread over 40 px piled into
