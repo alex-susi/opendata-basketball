@@ -2,7 +2,7 @@
 // SkillCorner regions "key" and "ra" (regions.ts). Found on decode from the tracking: one per touch (play.touches),
 // at the first frame of the touch where the ball handler has been in the paint for MIN_IN frames running. Each is a
 // "paint" event, drawn as a paintbrush on the trace panel and the folded strip, with a hover card (ActionCard.svelte):
-//   Got There By     how he came to have the ball in the paint, the first that fits:
+//   Generated From   how he came to have the ball in the paint, the first that fits:
 //                      Offensive Rebound  his touch starts at his offensive rebound
 //                      Post-up            a post-up of his starts in the touch before he reaches the paint
 //                      Drive              a drive of his is under way as he reaches it
@@ -13,13 +13,14 @@
 //   Time in Paint    his frames in the paint during the touch, in seconds
 //   Defense          the nearest defender and how many defenders stood in the paint as he reached it
 //   After            his first shot, pass, handoff, turnover or foul in the touch from then on (a drive under way is
-//                    not counted again) and how long after reaching the paint it came
+//                    not counted again)
 //   Kick-Out         that first action is a pass out to a teammate on the perimeter: at the catch he is beyond the arc
 //                    or no more than KICK_INSIDE ft inside it (shooters often catch a step in and settle on the line),
 //                    or he shoots a three off that catch (owner, 2026-12-03, after a kick-out caught 1.2 ft inside the
 //                    arc and shot from the corner read "No")
 // Time in Paint counts every frame he spent in the paint during the touch, before and after his next action and across
-// steps out and back in; Paint to Next is the clock from first reaching the paint to his next action.
+// steps out and back in. The card had a Paint to Next row (first reaching the paint to his next action) until the owner
+// dropped it, 2026-12-03.
 // Pure, so the tests can run it.
 
 import { head, nameOf, type Line } from "./context";
@@ -129,7 +130,7 @@ export function kickOut(play: Play, p: AnnPass): boolean {
 export function paintCardLines(play: Play, pt: PaintTouch): Line[] {
   const g = gotThere(play, pt);
   const top: Line[] = [
-    { k: "Got There By", v: g.how },
+    { k: "Generated From", v: g.how },
     { k: "Passer", v: g.passer != null ? nameOf(play, g.passer) : "–" },
     { k: "Deepest Spot", v: pt.deep ? "Restricted Area" : "Key" },
     { k: "Time in Paint (s)", v: (pt.frames / FPS).toFixed(1) },
@@ -145,7 +146,6 @@ export function paintCardLines(play: Play, pt: PaintTouch): Line[] {
   const kick = next?.pass ? kickOut(play, next.pass) : false;
   const after: Line[] = [
     { k: "Next Action", v: next?.what ?? "Held" },
-    { k: "Paint to Next (s)", v: next ? Math.max(0, (next.f - pt.f) / FPS).toFixed(1) : "–" },
     { k: "Kick-Out", v: kick ? "Yes" : "No" },
   ];
   return [...top, head("Defense"), ...defense, head("After"), ...after];

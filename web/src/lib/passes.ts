@@ -146,7 +146,6 @@ export function passCardLines(play: Play, p: AnnPass): Line[] {
   const after: Line[] = [
     { k: "Closest Defender (ft)", v: p.to != null ? fmt(openAt(play, p.to, p.f1)) : "–" },
     { k: "Next Action", v: next?.what ?? "Held" },
-    { k: "Catch to Next (s)", v: next ? Math.max(0, (next.f - catchF) / FPS).toFixed(1) : "–" },
     { k: "Potential Assist", v: ao ? "Yes" : "No" },
     // An assist as the play-by-play credits it: a made shot marked assisted, with this passer.
     { k: "Assist", v: shot && shot.made && shot.assisted && shot.passer === p.pid ? "Yes" : "No" },

@@ -190,35 +190,35 @@ export function layoutTimeline(play: Play, seq: number[], width: number, measure
 export interface IconStack {
   /** Centre of the stack along the plot, px. */
   x: number;
-  /** In time order, earliest on top. */
+  /** Left to right on the timeline, the leftmost on top. */
   ticks: Tick[];
 }
 
 /** Events this many frames apart or closer always share a stack (an and-one's make and its whistle). */
 export const STACK_FRAMES = 10;
 
-/** Groups icon captions into stacks (owner, 2026-11-30): events a few frames apart (STACK_FRAMES), and any icons
- * that would overlap on the rail (`size` px wide), share one stack at the midpoint of their lines. Stacks that come
- * to overlap after moving to their midpoints are merged too. */
+/** Groups icon captions into stacks (owner, 2026-11-30): events a few frames apart (STACK_FRAMES) always share one.
+ * Beyond that, only icons that would overlap stack (owner, 2026-12-03, after four icons spread over 40 px piled into
+ * one): while two neighbouring stacks, each at the midpoint of its lines, sit closer than `size` px (an icon and its
+ * gap), the closest such pair merges, and nothing else. Merging the closest pair first, instead of chaining left to
+ * right, keeps an icon that fits beside a stack on its own line. In each stack the leftmost tick is on top. */
 export function stackIcons(ticks: Tick[], width: number, size: number): IconStack[] {
-  const sorted = [...ticks].sort((a, b) => a.k - b.k || a.event.f - b.event.f);
+  const sorted = [...ticks].sort((a, b) => a.frac - b.frac || a.event.f - b.event.f);
   const xOf = (g: Tick[]) => clamp(((g[0].frac + g[g.length - 1].frac) / 2) * width, size / 2, Math.max(size / 2, width - size / 2));
-  let groups: Tick[][] = [];
+  const groups: Tick[][] = [];
   for (const tick of sorted) {
     const last = groups[groups.length - 1];
-    const prev = last?.[last.length - 1];
-    if (prev && (tick.event.f - prev.event.f <= STACK_FRAMES || (tick.frac - prev.frac) * width < size)) last.push(tick);
+    if (last && Math.abs(tick.event.f - last[last.length - 1].event.f) <= STACK_FRAMES) last.push(tick);
     else groups.push([tick]);
   }
-  for (let merged = true; merged;) {
-    merged = false;
+  for (;;) {
+    let best = -1, gap = size;
     for (let i = 0; i + 1 < groups.length; i++) {
-      if (xOf(groups[i + 1]) - xOf(groups[i]) < size + 2) {
-        groups.splice(i, 2, groups[i].concat(groups[i + 1]));
-        merged = true;
-        break;
-      }
+      const d = xOf(groups[i + 1]) - xOf(groups[i]);
+      if (d < gap) { gap = d; best = i; }
     }
+    if (best < 0) break;
+    groups.splice(best, 2, groups[best].concat(groups[best + 1]));
   }
   return groups.map((g) => ({ x: xOf(g), ticks: g }));
 }

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { decodePlay } from "../src/lib/decode";
-import { TILT, buildSeq, layoutTimeline, type Tick } from "../src/lib/sequence";
+import { STACK_FRAMES, TILT, buildSeq, layoutTimeline, stackIcons, type Tick } from "../src/lib/sequence";
 import type { PeriodIndex, Play, PlayRow } from "../src/lib/types";
 
 const DATA = join(__dirname, "..", "public", "data");
@@ -58,5 +58,25 @@ describe("timeline captions", () => {
       }
     }
     expect(seen).toBeGreaterThan(50);
+  });
+});
+
+describe("icon stacks", () => {
+  // Ticks at these px along a 400 px timeline, STACK_FRAMES + 5 frames apart each, so only crowding stacks them.
+  const ticksAt = (xs: number[]): Tick[] => xs.map((x, i) => ({ k: x, frac: x / 400, event: { f: i * (STACK_FRAMES + 5), kind: "pass", label: String(i), short: String(i), who: null }, lean: "flat", at: 0, width: 0 }));
+  const shape = (xs: number[]) => stackIcons(ticksAt(xs), 400, 18).map((s) => s.ticks.map((t) => t.event.label).join(""));
+
+  it("stack only the icons that would overlap, closest first", () => {
+    expect(shape([100, 120, 127, 142])).toEqual(["0", "12", "3"]);
+    expect(shape([100, 105, 110])).toEqual(["012"]);
+    expect(shape([100, 118, 136])).toEqual(["0", "1", "2"]);
+  });
+
+  it("put the leftmost tick on top and never let two stacks' icons overlap", () => {
+    for (const xs of [[50, 52, 60, 66, 75, 90], [10, 30, 31, 45, 47, 49, 70]]) {
+      const stacks = stackIcons(ticksAt(xs).reverse(), 400, 18);
+      for (const s of stacks) for (let i = 1; i < s.ticks.length; i++) expect(s.ticks[i].frac).toBeGreaterThanOrEqual(s.ticks[i - 1].frac);
+      for (let i = 1; i < stacks.length; i++) expect(stacks[i].x - stacks[i - 1].x).toBeGreaterThanOrEqual(18);
+    }
   });
 });
