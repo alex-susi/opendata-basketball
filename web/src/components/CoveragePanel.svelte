@@ -73,7 +73,7 @@
 
   // The cue beside each of the three option rows.
   const CUE_ROWS = [
-    { key: "depth", label: "Depth", title: "How far above (+, toward half court) or below (−) the screener he is" },
+    { key: "depth", label: "Depth", title: "How high he is next to the screener: + above (toward half court), − below (toward the baseline)" },
     { key: "handler", label: "Handler", title: "Gap to the ball handler and how fast it is changing (ft/s, + opening, − closing)" },
     { key: "screener", label: "Screener", title: "Gap to the screener and how fast it is changing (ft/s, + opening, − closing)" },
   ] as const;
@@ -130,8 +130,8 @@
     {#if read?.pct && cov && scored}
       {@const top = read.pct.indexOf(Math.max(...read.pct))}
       {@const dp = defenderParts(cov.calls, read.pct)}
-      {@render section(`On the Ball · ${who(scored.bd)}`, dp.ball, cue?.bd ?? null, scored.bd)}
-      {@render section(`On the Screener · ${who(scored.sd)}`, dp.big, cue?.sd ?? null, scored.sd)}
+      {@render section(`On Ball · ${who(scored.bd)}`, dp.ball, cue?.bd ?? null, scored.bd)}
+      {@render section(`On Screen · ${who(scored.sd)}`, dp.big, cue?.sd ?? null, scored.sd)}
       <!-- Expected (the model's leading option and its %) against Actual (the recorded coverage), with a mark. -->
       <span class="cov-table">
         <span></span><span></span><span class="cov-th">Expected</span><span></span><span class="cov-th">Actual</span>

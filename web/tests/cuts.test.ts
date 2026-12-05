@@ -100,10 +100,31 @@ describe("the Action filter", () => {
   it("offers the cut kinds and finds plays by them", async () => {
     const { filterPlays, emptyFilters } = await import("../src/lib/filters");
     const meta = json<{ types: { value: string; label: string }[] }>("meta.json");
-    expect(meta.types.map((o) => o.value)).toEqual(expect.arrayContaining(["cut_basket", "cut_in", "cut_out"]));
+    expect(meta.types.map((o) => o.value)).toEqual(expect.arrayContaining(["cut_basket", "cut_offball", "pass"]));
     expect(meta.types.find((o) => o.value === "off_ball_screen")?.label).toBe("Off-ball Screen");
     const hit = filterPlays(plays, { ...emptyFilters(), types: ["cut_basket"] });
     expect(hit.length).toBeGreaterThan(100);
     expect(hit.every((p) => p.types.includes("cut_basket") && p.typeLabels.includes("Basket Cut"))).toBe(true);
+  });
+
+  it("folds in and out cuts into Off-ball Cut and adds Pass", async () => {
+    const { filterPlays, emptyFilters } = await import("../src/lib/filters");
+    const meta = json<{ types: { value: string; label: string }[] }>("meta.json");
+    const label = (v: string) => meta.types.find((o) => o.value === v)?.label;
+    expect(label("cut_offball")).toBe("Off-ball Cut");
+    expect(label("pass")).toBe("Pass");
+    expect(meta.types.some((o) => o.value === "cut_in" || o.value === "cut_out")).toBe(false);
+    expect(plays.some((p) => p.types.includes("cut_in") || p.types.includes("cut_out"))).toBe(false);
+    const cuts = filterPlays(plays, { ...emptyFilters(), types: ["cut_offball"] });
+    expect(cuts.length).toBeGreaterThan(100);
+    expect(cuts.every((p) => p.typeLabels.includes("Off-ball Cut"))).toBe(true);
+    const passes = filterPlays(plays, { ...emptyFilters(), types: ["pass"] });
+    expect(passes.length).toBeGreaterThan(1000);
+    // With a player picked "in the action", Pass keeps only plays where he made a pass.
+    const row = passes.find((p) => p.actors.some(([t]) => t === "pass"))!;
+    const passer = row.actors.find(([t]) => t === "pass")![1];
+    const his = filterPlays(plays, { ...emptyFilters(), types: ["pass"], player: String(passer), playerRole: "actor" });
+    expect(his.length).toBeGreaterThan(0);
+    expect(his.every((p) => p.actors.some(([t, pid]) => t === "pass" && pid === passer))).toBe(true);
   });
 });

@@ -185,43 +185,49 @@ export function layoutTimeline(play: Play, seq: number[], width: number, measure
   return { ticks: groups.flat(), cuts, marks: eventMarks(play, seq) };
 }
 
-/** Icon captions (the trace panel's Icons box) that sit together: stacked one above the other, centred between
- * their lines, each line joined to the stack by a short leader. */
+/** Icon captions (the trace panel's Icons box and the folded strip): one icon per action, or a stack of the actions at
+ * the very same frame, one above the other, each joined to its tick on the rail by a leader when it sits off it. */
 export interface IconStack {
   /** Centre of the stack along the plot, px. */
   x: number;
-  /** Left to right on the timeline, the leftmost on top. */
+  /** The actions at this frame, in the order they were recorded, the first on top. */
   ticks: Tick[];
+  /** Off its tick or a stack: drawn a leader's height up, with a leader to each tick. */
+  lifted: boolean;
 }
 
-/** Events this many frames apart or closer always share a stack, whether or not their icons would overlap (an and-one's
- * make and its whistle). 10 frames until the owner tightened it to 5, 2026-12-03. */
-export const STACK_FRAMES = 5;
-
-/** Groups icon captions into stacks (owner, 2026-11-30): events a few frames apart (STACK_FRAMES) always share one.
- * Beyond that, only icons that would overlap stack (owner, 2026-12-03, after four icons spread over 40 px piled into
- * one): while two neighbouring stacks, each at the midpoint of its lines, sit closer than `size` px (an icon and its
- * gap), the closest such pair merges, and nothing else. Merging the closest pair first, instead of chaining left to
- * right, keeps an icon that fits beside a stack on its own line. In each stack the leftmost tick is on top. */
+/** Lays out the icons (owner, 2026-12-04): only actions at the exact same frame stack. Every other icon keeps its own
+ * slot and, where icons would overlap (`size` px apart, an icon and its gap), the crowded ones spread sideways from
+ * their ticks as the tilted word captions do, each joined to its tick by a leader. The spread moves the icons as
+ * little as it can (each run of crowded icons is centred on its ticks), keeps them in timeline order so the leaders
+ * never cross, and stays on the rail. Until 2026-12-04 icons that crowded stacked instead (actions up to 5 frames apart,
+ * then any that overlapped). */
 export function stackIcons(ticks: Tick[], width: number, size: number): IconStack[] {
   const sorted = [...ticks].sort((a, b) => a.frac - b.frac || a.event.f - b.event.f);
-  const xOf = (g: Tick[]) => clamp(((g[0].frac + g[g.length - 1].frac) / 2) * width, size / 2, Math.max(size / 2, width - size / 2));
   const groups: Tick[][] = [];
   for (const tick of sorted) {
     const last = groups[groups.length - 1];
-    if (last && Math.abs(tick.event.f - last[last.length - 1].event.f) <= STACK_FRAMES) last.push(tick);
+    if (last && last[0].event.f === tick.event.f) last.push(tick);
     else groups.push([tick]);
   }
-  for (;;) {
-    let best = -1, gap = size;
-    for (let i = 0; i + 1 < groups.length; i++) {
-      const d = xOf(groups[i + 1]) - xOf(groups[i]);
-      if (d < gap) { gap = d; best = i; }
+  const lo = size / 2, hi = Math.max(lo, width - size / 2);
+  const want = groups.map((g) => clamp(g[0].frac * width, lo, hi));
+  // Runs of slots packed `size` apart, each placed where the mean of its wanted spots says (pool adjacent violators).
+  const runs: { first: number; n: number; sum: number }[] = [];
+  want.forEach((w, i) => {
+    runs.push({ first: i, n: 1, sum: w });
+    for (;;) {
+      const r = runs[runs.length - 1], p = runs[runs.length - 2];
+      if (!p || p.sum / p.n + (p.n - 1) * size / 2 + size <= r.sum / r.n - (r.n - 1) * size / 2) break;
+      runs.splice(runs.length - 2, 2, { first: p.first, n: p.n + r.n, sum: p.sum + r.sum });
     }
-    if (best < 0) break;
-    groups.splice(best, 2, groups[best].concat(groups[best + 1]));
-  }
-  return groups.map((g) => ({ x: xOf(g), ticks: g }));
+  });
+  const xs = new Array<number>(groups.length);
+  for (const r of runs) for (let j = 0; j < r.n; j++) xs[r.first + j] = r.sum / r.n + (j - (r.n - 1) / 2) * size;
+  // Back onto the rail at either end, pushing neighbours along (they may touch only when the rail is too short).
+  for (let i = xs.length - 1; i >= 0; i--) xs[i] = Math.min(xs[i], hi - (xs.length - 1 - i) * size);
+  for (let i = 0; i < xs.length; i++) xs[i] = Math.max(xs[i], lo + i * size, i ? xs[i - 1] : -Infinity);
+  return groups.map((g, i) => ({ x: xs[i], ticks: g, lifted: g.length > 1 || Math.abs(xs[i] - g[0].frac * width) > 0.5 }));
 }
 
 /** Each event that falls inside the sequence, with its sequence position (the timeline's ticks). */

@@ -308,7 +308,7 @@
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
     <div class="left-resize" role="separator" aria-orientation="vertical" aria-label="Width of the filter and possession column"
          aria-valuenow={leftW} aria-valuemin={LEFT_MIN} aria-valuemax={LEFT_MAX} tabindex="0"
-         title="Drag to widen or narrow (arrow keys work too); double-click to reset"
+         title="Drag to widen or narrow. Arrow keys work too. Double-click to reset"
          onpointerdown={(ev) => { (ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId); ev.preventDefault(); }}
          onpointermove={dragLeft} ondblclick={() => setLeft(LEFT_DEFAULT)} onkeydown={keyLeft}></div>
   </aside>

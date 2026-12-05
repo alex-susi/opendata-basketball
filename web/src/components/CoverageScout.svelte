@@ -219,7 +219,7 @@
                   <td>{s.names[2]} ({GROUP[s.groups[2]]})<small>{s.names[3]} ({GROUP[s.groups[3]]})</small></td>
                   <td>{LOC[s.loc] ?? s.loc}<small>{cap(s.region)}{s.transition ? " · transition" : ""}</small></td>
                   <td>{#if r.why}<span class="muted">{r.why}</span>{:else}{#each r.top as [c, v], k (c)}<span class:second={k === 1}>{@render callName(c)} {v.toFixed(0)}%</span>{/each}{/if}</td>
-                  <td class="num" title="Share of frames with a forecast from 2 s before the pick marker to the stop, and the chance's tracking quality index">{pct(s.avail)}<small>Quality {s.q ?? "–"}/5</small></td>
+                  <td class="num" title="Share of frames with a prediction from 2 s before the pick marker to the stop, and the chance's tracking quality index">{pct(s.avail)}<small>Quality {s.q ?? "–"}/5</small></td>
                   {#if q.reveal}<td>{@render callName(s.recorded)}</td>{/if}
                   <td><button type="button" class="sc-open" onclick={(ev) => { ev.stopPropagation(); open(s); }}>Open before screen</button></td>
                 </tr>

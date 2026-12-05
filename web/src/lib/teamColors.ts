@@ -44,15 +44,28 @@ function mixHex(hex: string, to: [number, number, number], t: number): string {
   return `#${rgb(hex).map((c, i) => Math.round(c + (to[i] - c) * t).toString(16).padStart(2, "0")).join("")}`;
 }
 
+/** The colour with its HSL saturation scaled by `k` (capped at full), lightness and hue kept. */
+function saturate(hex: string, k: number): string {
+  const [r, g, b] = rgb(hex).map((c) => c / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  if (d === 0) return hex;
+  const s = Math.min(1, (d / (1 - Math.abs(2 * l - 1))) * k);
+  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h % 2) - 1)), m = l - c / 2;
+  const [r1, g1, b1] = h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x];
+  return `#${[r1, g1, b1].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("")}`;
+}
+
 /** A scorebug team box's fill and text for the theme (owner, 2026-12-03). By day the club colour is mixed toward white
- * (at least 60%) with black text, so the box reads pale; at night toward black (at least 30%) with white text. Either
- * way it keeps mixing in steps until the text has at least BUG_CONTRAST against it. */
-const BUG_MIX = { day: 0.6, night: 0.3 }, BUG_CONTRAST = 6;
+ * (at least 60%) with black text, so the box reads pale; at night toward black (at least 30%) with white text. The mix
+ * is then made a little more vivid, its saturation scaled by BUG_SAT (owner, 2026-12-04, both themes). Either way it
+ * keeps mixing in steps until the text has at least BUG_CONTRAST against it. */
+const BUG_MIX = { day: 0.6, night: 0.3 }, BUG_SAT = 1.3, BUG_CONTRAST = 6;
 export function bugColors(fill: string, light: boolean): { fill: string; ink: string } {
   const ink = light ? DARK : WHITE;
   const to: [number, number, number] = light ? [255, 255, 255] : [0, 0, 0];
   for (let t = light ? BUG_MIX.day : BUG_MIX.night; t < 1; t += 0.05) {
-    const out = mixHex(fill, to, t);
+    const out = saturate(mixHex(fill, to, t), BUG_SAT);
     if (contrast(out, ink) >= BUG_CONTRAST) return { fill: out, ink };
   }
   return { fill: mixHex(fill, to, 0.95), ink };

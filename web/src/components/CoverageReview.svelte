@@ -162,7 +162,7 @@
       <h3 class="sub-head">What happened</h3>
       {#each CHOICES.filter((ch) => !ch.after) as ch (ch.key)}{@render choice(ch)}{/each}
       <label class="rv-notes">Notes <textarea rows="3" bind:value={entry.notes}></textarea></label>
-      <button type="button" class="rv-btn strong" onclick={finishBlind} title="Show the forecast trace and the recorded coverage for this case">Finish blind stage</button>
+      <button type="button" class="rv-btn strong" onclick={finishBlind} title="Show the prediction trace and the recorded coverage for this case">Finish blind stage</button>
     {:else}
       <p class="rv-recorded">Recorded coverage · <b>{recorded ?? (here ? "no label" : "open the case")}</b> <span class="rv-muted">(handler's defender / screener's defender)</span></p>
       <h3 class="sub-head">The forecast</h3>

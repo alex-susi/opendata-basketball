@@ -1345,8 +1345,8 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
   // for an option is the sum of the coverages that share it, e.g. over = over + show + over + drop
   var PART_COL = { over: "var(--p-over)", under: "var(--p-under)", "switch": "var(--p-switch)", show: "var(--p-show)", drop: "var(--p-drop)" };
   var GROUPS = [
-    { title: "On the Ball · " + D.names[2], labels: ["over", "under", "switch"] },
-    { title: "On the Screener · " + D.names[3], labels: ["show", "drop", "switch"] }
+    { title: "On Ball · " + D.names[2], labels: ["over", "under", "switch"] },
+    { title: "On Screen · " + D.names[3], labels: ["show", "drop", "switch"] }
   ];
   function partPct(p, label) {
     return D.calls.reduce(function (s, c, j) { return s + (c.split(" + ").indexOf(label) >= 0 ? p[j] : 0); }, 0);

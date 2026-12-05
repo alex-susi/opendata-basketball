@@ -90,12 +90,12 @@
   const empty: Timeline = { ticks: [], cuts: [], marks: [] };
   // With the Icons box ticked, every caption is one icon wide.
   const timeline = $derived(play && seq.length && plotW > 10 ? layoutTimeline(play, seq, plotW, viewer.tickIcons ? () => ICON_W - 4 : measure) : empty);
-  // Icons: events at almost the same moment, or whose icons would overlap, stack one above the other at the midpoint
-  // of their lines (lib/sequence.ts, stackIcons), each line joined to the stack by a leader FAN px tall. The band grows
-  // for a tall stack, taking the room from the plot.
+  // Icons: actions at the same frame stack one above the other; icons that would overlap spread sideways off their
+  // lines (lib/sequence.ts, stackIcons). A stack or a moved icon sits FAN px up, joined to its lines by leaders. The
+  // band grows for a tall stack, taking the room from the plot.
   const ROW = 17, FAN = 8;
   const stacks = $derived(viewer.tickIcons ? stackIcons(timeline.ticks, plotW, ICON_W + 2) : []);
-  const band = $derived(Math.max(BAND, ...stacks.map((s) => s.ticks.length * ROW + (s.ticks.length > 1 ? FAN : 0) + 4)));
+  const band = $derived(Math.max(BAND, ...stacks.map((s) => s.ticks.length * ROW + (s.lifted ? FAN : 0) + 4)));
   const top = $derived(viewer.showTickLabels ? band + 2 : 12);
   const H = CHART_H;
   const bottom = $derived(H - AXIS);
@@ -334,18 +334,18 @@
         </div>
       {/if}
       {#if viewer.showTickLabels && viewer.tickIcons}
-        <!-- Icons over their lines; a stack joined to each of its lines by a leader. -->
+        <!-- Icons over their lines; a stack or a moved icon joined to each of its lines by a leader. -->
         <div class="trace-captions icons" style:left="{M.left}px" style:top="{top - 2 - band}px" style:width="{plotW}px"
              style:height="{band}px" aria-hidden="true">
           <svg class="leaders">
             {#each stacks as s}
-              {#if s.ticks.length > 1}
+              {#if s.lifted}
                 {#each s.ticks as tick}<line x1={tick.frac * plotW} y1={band} x2={s.x} y2={band - FAN} />{/each}
               {/if}
             {/each}
           </svg>
           {#each stacks as s}
-            <div class="icon-stack" style:left="{s.x}px" style:bottom="{s.ticks.length > 1 ? FAN : 1}px">
+            <div class="icon-stack" style:left="{s.x}px" style:bottom="{s.lifted ? FAN : 1}px">
               {#each s.ticks as tick}
                 <span class="tick-icon-cell {tick.event.kind}" class:on={cardTicks.includes(tick)}><TickIcon event={tick.event} caption={caption(tick.event)} />{#if tick.event.flag}<i class="event-flag">{tick.event.flag}</i>{/if}</span>
               {/each}

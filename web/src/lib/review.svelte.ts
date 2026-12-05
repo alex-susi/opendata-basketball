@@ -38,7 +38,7 @@ export const MOMENTS: { key: string; label: string; title: string; after?: boole
   { key: "decision_until", label: "Decision open until", title: "The last moment the handler could still make the choice picked under User decision and have it work · e.g. still go away from the screen, still attack a big caught high, still hit the roller before help arrives" },
   { key: "touch_end", label: "Handler's touch ends", title: "Pass, shot or turnover by the handler" },
   { key: "new_action", label: "New action", title: "A new screen, a dead ball or a possession change that starts a new read" },
-  { key: "helpful_from", label: "Forecast helpful from", title: "After reveal: the first moment the forecast would have helped", after: true },
+  { key: "helpful_from", label: "Forecast helpful from", title: "After reveal: the first moment the prediction would have helped", after: true },
 ];
 
 /** The choices of the blind stage, then after reveal. */
@@ -47,7 +47,7 @@ export const CHOICES: { key: string; label: string; options: string[]; title: st
   { key: "route", label: "Ball defender's route", options: ["over", "under", "not engaged", "unclear"], title: "How the handler's defender gets past the screen" },
   { key: "sd_takes_h", label: "Screener's defender takes handler", options: ["yes", "no", "unclear"], title: "Handler side of an exchange" },
   { key: "bd_takes_s", label: "Ball defender takes screener", options: ["yes", "no", "unclear"], title: "Screener side of an exchange" },
-  { key: "pattern", label: "Pattern", options: ["pressure_return", "containment_return", "pressure_exchange", "at_level_emergency_exchange", "denial_countered", "other", "unclear"], title: "A review tag describing the sequence. It is never a model class" },
+  { key: "pattern", label: "Pattern", options: ["pressure_return", "containment_return", "pressure_exchange", "at_level_emergency_exchange", "denial_countered", "other", "unclear"], title: "A review label for the sequence. The model never predicts it" },
   { key: "denial", label: "Defensive denial", options: ["none", "sideline (ice-like)", "middle (weak-like)", "trap", "unclear"], title: "Did the defense try to keep the handler off the screen" },
   { key: "offense", label: "Handler's answer", options: ["used screen", "rejected", "snaked", "split", "reached middle", "passed early", "other", "unclear"], title: "What the handler did, kept apart from what the defense tried" },
   { key: "decision", label: "User decision", options: ["use or reject the screen", "attack the screener's defender", "find the roller or popper", "reset", "other"], title: "The main choice the handler faces on this screen. Its deadline is the Decision open until stamp" },
@@ -55,8 +55,8 @@ export const CHOICES: { key: string; label: string; options: string[]; title: st
   { key: "tracking", label: "Tracking", options: ["fine", "some estimated positions", "poor"], title: "How much the positions look estimated or jumpy" },
   { key: "roles", label: "Roles", options: ["clear", "ambiguous"], title: "Are the handler, screener and their defenders the right four" },
   { key: "confidence", label: "Review confidence", options: ["high", "medium", "low"], title: "How sure the review is" },
-  { key: "label_agrees", label: "Recorded coverage matches the play", options: ["yes", "no", "unsure"], title: "After reveal: does SkillCorner's recorded coverage match what the defenders did on the court? Judge the label only. The forecast has its own questions below", after: true },
-  { key: "misleading", label: "Forecast misleading", options: ["no", "yes", "unsure"], title: "After reveal: did the forecast point confidently the wrong way at a moment that mattered", after: true },
+  { key: "label_agrees", label: "Recorded coverage matches the play", options: ["yes", "no", "unsure"], title: "After reveal: does SkillCorner's recorded coverage match what the defenders did on the court? Judge the label only. The prediction has its own questions below", after: true },
+  { key: "misleading", label: "Forecast misleading", options: ["no", "yes", "unsure"], title: "After reveal: did the prediction point confidently the wrong way at a moment that mattered", after: true },
   { key: "usefulness", label: "Forecast usefulness", options: ["useful", "partly", "not useful"], title: "After reveal: could a handler or coach act on or learn from it", after: true },
 ];
 

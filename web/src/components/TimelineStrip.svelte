@@ -1,8 +1,9 @@
 <script lang="ts">
   // A narrow timeline under the court, shown while the trace panel is folded: a + at its left that opens the panel
   // again, then the play's actions as the trace panel's icons (TickIcon.svelte) over a rail with the part already
-  // played filled and a white playhead (owner, 2026-12-03, in place of plain marks). Icons close in time stack at their
-  // midpoint with a leader to each action's tick on the rail, as in the trace panel (lib/sequence.ts, stackIcons). The
+  // played filled and a white playhead (owner, 2026-12-03, in place of plain marks). Actions at the same frame stack, and
+  // icons that would overlap spread sideways, each with a leader to its tick on the rail, as in the trace panel
+  // (lib/sequence.ts, stackIcons). The
   // strip is as tall as the play's tallest stack, so it changes height only between plays. Hovering an icon or a tick
   // opens its card (ActionCard.svelte); clicking or dragging seeks.
   import { toPage } from "../lib/fit.svelte";
@@ -29,7 +30,7 @@
   const end = $derived(Math.max(1, seq.length - 1));
   const xNow = $derived(PAD + (viewer.pos / end) * plotW);
   const stacks = $derived(stackIcons(timeline.ticks, plotW, ICON_W + 2));
-  const band = $derived(Math.max(ROW + 2, ...stacks.map((st) => st.ticks.length * ROW + (st.ticks.length > 1 ? FAN : 0) + 2)));
+  const band = $derived(Math.max(ROW + 2, ...stacks.map((st) => st.ticks.length * ROW + (st.lifted ? FAN : 0) + 2)));
   const MID = $derived(band + RAIL);
   const H = $derived(MID + 6);
 
@@ -68,7 +69,7 @@
       {#each stacks as st}
         {#each st.ticks as t}
           {@const x = PAD + t.frac * plotW}
-          <line class="strip-leader" x1={x} y1={MID - 4} x2={PAD + st.x} y2={band - (st.ticks.length > 1 ? FAN : 1)} />
+          <line class="strip-leader" x1={x} y1={MID - 4} x2={PAD + st.x} y2={band - (st.lifted ? FAN : 1)} />
           <line class="strip-mark {t.event.kind}" class:on={hoverTicks.includes(t)} x1={x} x2={x} y1={MID - 4} y2={MID + 4} />
         {/each}
       {/each}
@@ -76,7 +77,7 @@
     </svg>
     <div class="strip-icons" style:left="{PAD}px" style:width="{plotW}px" style:height="{band}px" aria-hidden="true">
       {#each stacks as st}
-        <div class="icon-stack" style:left="{st.x}px" style:bottom="{st.ticks.length > 1 ? FAN : 1}px">
+        <div class="icon-stack" style:left="{st.x}px" style:bottom="{st.lifted ? FAN : 1}px">
           {#each st.ticks as t}
             <span class="tick-icon-cell {t.event.kind}" class:on={hoverTicks.includes(t)}><TickIcon event={t.event} caption={caption(t.event)} /></span>
           {/each}

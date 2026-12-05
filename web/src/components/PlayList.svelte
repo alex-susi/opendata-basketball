@@ -73,7 +73,7 @@
       <button type="button" class="play-item" class:compact={!details} class:active={row.id === selectedId} onclick={() => onselect(row.id)}>
         <span class="pi-top"><b>{quarter(row.q)} {row.clock}</b><span class="pi-secs">{row.secs}s</span></span>
         <span class="pi-team" title={details ? null : row.off}><TeamPill name={details ? row.off : teamAbbr(row.off)} colors={teamColors[String(row.offTeam)]} /></span>
-        <span class="pi-result {outcome(row)}" title={!details && row.who ? `${row.result}${row.and1 ? " (And-1)" : ""} · ${row.who}` : null}><span class:and1-mark={row.and1}>{row.result}</span>{#if details && row.who}{` · ${row.who}`}{/if}{#if details && row.and1}<i class="pi-and1" title="Made while fouled: a basket plus a free throw">And-1</i>{/if}</span>
+        <span class="pi-result {outcome(row)}" title={!details && row.who ? `${row.result}${row.and1 ? " (And-1)" : ""} · ${row.who}` : null}><span class:and1-mark={row.and1}>{row.result}</span>{#if details && row.who}{` · ${row.who}`}{/if}{#if details && row.and1}<i class="pi-and1" title="Made while fouled: the basket counts and he gets one free throw">And-1</i>{/if}</span>
         {#if details && (row.typeLabels || row.oreb > 0)}
           <span class="pi-tags">
             {#if row.oreb > 0}<i class="oreb" title="Offensive rebounds in this possession">{oreb(row)}</i>{/if}

@@ -174,9 +174,15 @@ shown <- fromJSON(a$plays_json(a$app_data, plays), simplifyDataFrame = TRUE)
 stopifnot(identical(shown$id, plays$id))
 actors <- split(a$app_data$actors[, .(type, pid)], a$app_data$actors$poss_id)
 # Cuts (cuts.R; the site only, not the Shiny app): a play has the cuts that start inside its viewing window. They
-# join its actions for the Action filter, its chips in the play list (in the order they happen) and its actors.
-CUT_TYPES <- c(cut_basket = "Basket Cut", cut_in = "Off-ball Screen Cut (In)", cut_out = "Off-ball Screen Cut (Out)", cut_roll = "Pick and Roll", cut_pop = "Pick and Pop", cut_slip = "Slip")
-CUT_CHIPS <- c(cut_basket = "Basket Cut", cut_in = "Screen Cut In", cut_out = "Screen Cut Out", cut_roll = "Pick and Roll", cut_pop = "Pick and Pop", cut_slip = "Slip")
+# join its actions for the Action filter, its chips in the play list (in the order they happen) and its actors. The
+# cuts in and out off an off-ball screen are one action here, "Off-ball Cut" (owner, 2026-12-04); the hover card
+# still names the direction.
+CUT_TYPES <- c(cut_basket = "Basket Cut", cut_offball = "Off-ball Cut", cut_roll = "Pick and Roll", cut_pop = "Pick and Pop", cut_slip = "Slip")
+CUT_CHIPS <- c(cut_basket = "Basket Cut", cut_offball = "Off-ball Cut", cut_roll = "Pick and Roll", cut_pop = "Pick and Pop", cut_slip = "Slip")
+cut_code <- function(kind) paste0("cut_", fifelse(kind %in% c("in", "out"), "offball", kind))
+# Passes (owner, 2026-12-04): a play has a pass when its offense makes one inside its viewing window. "pass" joins its
+# actions for the Action filter and its actors (the passer) but not its chips, since nearly every play has one.
+PASS_TYPE <- c(pass = "Pass")
 # Each action's first frame and how many times it happens in the possession (the chips show "×n" for more than one).
 first_at <- a$app_data$events[, .(frame = min(frame), n = .N), by = .(poss_id, type)]
 # A play's action chips: its play types and cuts in the order they happen, with counts and the cut actors.
@@ -197,7 +203,7 @@ play_actions <- function(i) {
     cuts <- cuts[team %in% plays$off_team[i]]
   }
   if (!is.null(cuts) && nrow(cuts)) {
-    cut_first <- cuts[, .(f = min(f), n = .N), by = .(code = paste0("cut_", kind))]
+    cut_first <- cuts[, .(f = min(f), n = .N), by = .(code = cut_code(kind))]
     types <- c(types, cut_first$code)
     at <- c(at, cut_first$f)
     counts <- c(counts, cut_first$n)
@@ -205,8 +211,19 @@ play_actions <- function(i) {
   at[is.na(at)] <- Inf
   o <- order(at)
   types <- types[o]
-  list(types = types, counts = counts[o], labels = paste(c(a$PLAY_TYPES, CUT_CHIPS)[types], collapse = "|"),
-       actors = if (is.null(cuts) || !nrow(cuts)) list() else lapply(seq_len(nrow(cuts)), function(j) list(paste0("cut_", cuts$kind[j]), cuts$pid[j])))
+  counts <- counts[o]
+  passes <-game_ann[[as.character(plays$game_id[i])]]$passes
+  passes <- if (is.null(passes)) passes else passes[f >= plays$view_start[i] & f <= plays$view_end[i]]
+  if (!is.null(passes) && nrow(passes)) {
+    team <- a$app_data$roster[game_id == plays$game_id[i]][match(passes$pid, pid), team_id]
+    passes <- passes[team %in% plays$off_team[i]]
+  }
+  has_pass <- !is.null(passes) && nrow(passes) > 0
+  cut_actors <- if (is.null(cuts) || !nrow(cuts)) list() else lapply(seq_len(nrow(cuts)), function(j) list(cut_code(cuts$kind[j]), cuts$pid[j]))
+  pass_actors <- if (!has_pass) list() else lapply(unique(passes$pid), function(p) list("pass", p))
+  # "pass" goes after the chip types, so types, counts and labels still line up for the chips.
+  list(types = c(types, if (has_pass) "pass"), counts = counts, labels = paste(c(a$PLAY_TYPES, CUT_CHIPS)[types], collapse = "|"),
+       actors = c(cut_actors, pass_actors))
 }
 # The Result filter's Shooting Foul and Non-Shooting Foul (the site only, owner 2026-11-30): "shooting" for an
 # and-one or a play that ends on a foul whose last (non-technical) foul came on a shot, "other" for a play that ends
@@ -248,7 +265,8 @@ players <- a$choices$player[nzchar(a$choices$player)]
 generated <- format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 save_json(list(generated = generated, plays = nrow(plays), files = length(unique(plays$file)),
                game = options_of(a$choices$game), team = options_of(a$choices$team), player = options_of(players),
-               period = options_of(a$choices$period), types = c(options_of(a$choices$types), options_of(setNames(names(CUT_TYPES), CUT_TYPES))),
+               period = options_of(a$choices$period), types = c(options_of(a$choices$types), options_of(setNames(names(CUT_TYPES), CUT_TYPES)),
+                                                                options_of(setNames(names(PASS_TYPE), PASS_TYPE))),
                result = options_of(a$choices$result), shotType = options_of(a$choices$shot_type),
                teamColors = lapply(a$TEAM_COLORS, function(pair) I(unname(pair)))),
           "meta.json")

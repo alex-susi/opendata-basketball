@@ -53,7 +53,7 @@ function basic(s: SeasonFigures | null, t: SampleFigures | null): StatSection[] 
     { k: "Points", title: "Per game, free throws included", cells: [cell(perGame(s?.pts, sg)), cell(perGame(t?.pts, tg))] },
     { k: "Rebounds", title: "Per game", cells: [null, cell(t ? perGame(t.oreb + t.dreb, tg) : null)] },
     { k: "Off. Rebounds", cells: [null, cell(perGame(t?.oreb, tg))] },
-    { k: "Assists", title: "Per game: made shots he passed to (tracking's assist judgement)", cells: [null, cell(perGame(t?.ast, tg))] },
+    { k: "Assists", title: "Per game: teammates' makes off his pass (assists as tracking credits them)", cells: [null, cell(perGame(t?.ast, tg))] },
     { k: "Steals", cells: [null, cell(perGame(t?.stl, tg))] },
     { k: "Blocks", cells: [null, cell(perGame(t?.blk, tg))] },
     { k: "Turnovers", cells: [null, cell(perGame(t?.tov, tg))] },
@@ -126,7 +126,7 @@ function advanced(s: SeasonFigures | null, t: SampleFigures | null, league: Samp
     title: "Shooting", cols: [SEASON, TRACKED],
     rows: kept([
       { k: "TS%", title: "Points / (2 × (FGA + 0.44 FTA))", cells: [cell(sv?.ts ?? null), cell(tv?.ts ?? null)] },
-      { k: "eFG%", title: "(FG + 0.5 × 3PT made) / FGA", cells: [cell(sv?.efg ?? null), cell(tv?.efg ?? null)] },
+      { k: "eFG%", title: "(FGM + 0.5 × 3PM) / FGA", cells: [cell(sv?.efg ?? null), cell(tv?.efg ?? null)] },
       { k: "3PA Rate", title: "Share of his FGA that were threes", cells: [cell(sv?.par3 ?? null), cell(tv?.par3 ?? null)] },
       { k: "FT Rate", title: "Free throw attempts per FGA", cells: [cell(sv?.ftr ?? null), cell(tv?.ftr ?? null)] },
       { k: "Assisted Makes", title: "Share of his made field goals that a teammate assisted", cells: [cell(sv?.astd ?? null), cell(tv?.astd ?? null)] },
@@ -161,7 +161,7 @@ function tracking(t: SampleFigures | null): StatSection[] {
       { k: "Acceleration (ft/s²)", title: "99th percentile of his speeding up in live play", cells: [cell(k.acc != null ? k.acc.toFixed(1) : null), null, null] },
       { k: "Braking (ft/s²)", title: "99th percentile of his slowing down in live play", cells: [cell(k.dec != null ? k.dec.toFixed(1) : null), null, null] },
       { k: "Nearest Opp. (ft)", title: "Average distance to the closest opponent: how open he was on offense, how tight on defense", cells: [null, cell(avg(k.open)), cell(avg(k.near))] },
-      { k: "Time in Paint", title: "Share of his time on offense spent inside the key he attacks", cells: [null, cell(pct(k.paint, k.offSecs)), null] },
+      { k: "Time in Paint", title: "Share of his time on offense spent in the paint he attacks", cells: [null, cell(pct(k.paint, k.offSecs)), null] },
     ]),
   }];
   const b = t.ball;
@@ -217,7 +217,7 @@ function actions(s: SeasonFigures | null, t: SampleFigures | null): StatSection[
   if (s?.drives?.[0]) rows.push({ k: "Drive Success", title: "Drives ending in a make, an assist or a foul drawn", cells: [cell(pct(s.drives[1], s.drives[0])), null] });
   return [{
     cols: [{ label: "Season", count: "Chances" }, { label: "Tracked", count: "Chances" }], rows,
-    note: ["Points per chance (PPP): own makes + assisted makes, no free throws", "Chance: one pick, drive or other action", "Picks: direct only, as in the season data"],
+    note: ["Points per chance: his makes plus the makes he assisted, free throws left out", "Chance: one pick, drive or other action", "Picks: direct only, as in the season data"],
   }];
 }
 

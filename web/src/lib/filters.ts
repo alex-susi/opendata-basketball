@@ -57,9 +57,10 @@ export function filterPlays(plays: PlayRow[], f: FilterState): PlayRow[] {
     }
     if (player !== null) {
       const onOff = p.offIds.includes(player), onDef = p.defIds.includes(player);
-      // "In the action": named in an action event of a selected play type, or of any type (shots included) when none is selected.
+      // "In the action": named in an action event of a selected play type, or of any type (shots included) when none is
+      // selected. A pass counts only when Pass is selected, since nearly every attacker passes in nearly every play.
       const acting = f.types.filter((t) => t !== OREB_ACTION);
-      const acted = p.actors.some(([type, pid]) => pid === player && (!acting.length || acting.includes(type)));
+      const acted = p.actors.some(([type, pid]) => pid === player && (acting.length ? acting.includes(type) : type !== "pass"));
       const ok = f.playerRole === "off" ? onOff : f.playerRole === "def" ? onDef : f.playerRole === "actor" ? acted : onOff || onDef;
       if (!ok) return false;
     }

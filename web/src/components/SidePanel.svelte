@@ -25,12 +25,12 @@
   // The annotation toggles, each placed in its box by key (ann below). Possession Context and Data Quality have no
   // toggle since 2026-12-03 (owner), so they stay off.
   const SECTIONS: { key: keyof typeof viewer.ann; label: string; title: string }[] = [
-    { key: "events", label: "Event Markers", title: "Where each action happened: shots (filled made, ringed missed, coloured by contest), passes, dribbles, drives, screens, closeouts, fouls, rebounds and turnovers" },
+    { key: "events", label: "Event Markers", title: "Where each action happened: shots (filled if made, ringed if missed, colored by contest), passes, dribbles, drives, screens, closeouts, fouls, rebounds and turnovers" },
     { key: "defense", label: "Defensive Context", title: "Screen coverages, matchups and switches (SW), the shooter's closest defender and help defenders" },
     { key: "tracking", label: "Player Speeds", title: "How fast each player is moving, in ft/s, at the lower left of his circle" },
     { key: "glass", label: "Rebounding Roles", title: "While the shot is in the air: who crashes, gets back, stays as the safety or holds, and who boxes out (? = mostly off camera)" },
     { key: "coverage", label: "Screen Coverage", title: "On each ball screen: the model's live prediction of each defender's coverage beside what he is doing, then its prediction against the recorded coverage (TBD until the screen is set)" },
-    { key: "attention", label: "Model Attention", title: "On each ball screen: how much the coverage model weighs each player (purple %). Weight, not cause" },
+    { key: "attention", label: "Model Attention", title: "On each ball screen: how much the coverage model weighs each player (purple %). The weight shows what the model leans on. It does not show cause" },
     { key: "lanes", label: "Roll Lanes", title: "On each ball screen: the screener's straight lane to the rim (gold), each help defender's gap to it and how fast he is closing. Experimental" },
   ];
 
@@ -129,7 +129,7 @@
       <div class="roster-head">
         <h2>{#if logo}<img class="roster-logo" src={logo} alt="" />{/if}{play ? (side.role === "off" ? play.off : play.def) : ""}</h2>
         <p class="roster-sub">
-          <span>{side.title}</span>{#if play && area(side.role) != null}<span class="hull" title="Area of the team's convex hull">Hull {area(side.role)} ft²</span>{/if}
+          <span>{side.title}</span>{#if play && area(side.role) != null}<span class="hull" title="Floor area inside the team's outermost players (convex hull)">Hull {area(side.role)} ft²</span>{/if}
         </p>
       </div>
       <ul>

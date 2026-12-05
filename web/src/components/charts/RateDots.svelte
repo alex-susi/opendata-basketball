@@ -28,7 +28,7 @@
   {#each rows as r, i (r.label)}
     {@const cy = TOP + i * ROW + ROW / 2}
     <g class="row">
-      <title>{`${r.label}\n${format(r.rate, 1)} ${unit}\n90% interval ${format(r.lo, 1)} to ${format(r.hi, 1)}\nn = ${r.n}`}</title>
+      <title>{`${r.label}\n${format(r.rate, 1)} ${unit}\n90% interval [${format(r.lo, 1)}, ${format(r.hi, 1)}]\nn = ${r.n}`}</title>
       <rect x="0" y={cy - ROW / 2} width={W} height={ROW} class="hit" />
       <text x={LEFT - 10} y={cy + 4} class="label" text-anchor="end">{r.label}</text>
       <line x1={x(r.lo)} x2={x(r.hi)} y1={cy} y2={cy} stroke={color} stroke-width="2" stroke-linecap="round" opacity="0.55" />

@@ -1065,15 +1065,17 @@ h1, h2, p, ul { margin: 0; padding: 0; }
    call, then a mark (green tick: the expected call was the tagged one; red cross: it was not). The names take a
    fixed column and the slack goes to the end, so Expected and Actual sit close to the names (2026-12-03). */
 .cov-table {
-  display: grid; grid-template-columns: 100px 4px 66px 32px 10px 66px 14px; column-gap: 0; row-gap: 1px;
+  display: grid; grid-template-columns: 100px 4px 74px 32px 10px 78px 14px; column-gap: 0; row-gap: 1px;
   align-items: baseline; margin-top: 5px; padding-top: 3px; border-top: 1px solid var(--line); white-space: nowrap;
   font-size: 11px; font-variant-numeric: tabular-nums;
 }
-.cov-th { grid-column: span 2; color: var(--muted); font-size: 10.5px; text-align: center; }
+.cov-th { grid-column: span 2; color: var(--muted); font-size: 10.5px; font-weight: 700; text-align: center; }
+/* Expected and Actual, their headers and both coverage names, are bold (owner, 2026-12-04). The two name columns fit
+   the widest bold pair, "Under + Show" (74 px, plus the 4 px pad on Actual), so the 312 px grid fills the card. */
 /* The expected call sits right against its %; the actual call ends against the mark at the pair's end. */
-.cov-exp { text-align: right; }
+.cov-exp { font-weight: 700; text-align: right; }
 .cov-table .cov-pct { padding-left: 5px; text-align: left; }
-.cov-act { padding-right: 4px; text-align: right; }
+.cov-act { padding-right: 4px; font-weight: 700; text-align: right; }
 .cov-plus { color: var(--muted); }
 .cov-table .cov-k { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .cov-table .tbd { color: var(--muted); }

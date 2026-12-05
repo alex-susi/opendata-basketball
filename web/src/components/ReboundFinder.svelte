@@ -75,7 +75,7 @@
       <div><dt>Evidence</dt><dd>worth {Math.round(nEff)} misses</dd></div>
       <div><dt>Median rebound distance</dt><dd>{stats ? `${stats.med.toFixed(1)} ft` : "–"}</dd></div>
       <div><dt>Rebounds over 10 ft out</dt><dd>{stats ? `${Math.round(100 * stats.far)}%` : "–"}</dd></div>
-      <div title="Share of rebounds that come straight back toward the shooter (within 30°). Random would be a sixth">
+      <div title="Share of rebounds that come straight back toward the shooter (within 30° either way). An even spread would give 1 in 6">
         <dt>Back along the shot's line (±30°)</dt><dd>{stats ? `${Math.round(100 * stats.line)}%` : "–"}</dd></div>
       <div><dt>Offense gets it</dt><dd>{stats ? `${Math.round(100 * stats.off)}%` : "–"}</dd></div>
     </dl>

@@ -39,7 +39,7 @@
   const COLUMNS: Column[] = [
     { key: "speed", head: "Speed", short: "Speed", unit: "ft/s", title: "Speed now, lightly smoothed", group: "movement" },
     { key: "accel", head: "Acceleration", short: "Accel", unit: "ft/s²", title: "Change in speed. Negative while slowing down", group: "movement" },
-    { key: "toward", head: "Toward Basket", short: "To Bskt", unit: "ft/s", title: "Speed toward the basket (negative: away from it)", group: "movement" },
+    { key: "toward", head: "Toward Basket", short: "To Bskt", unit: "ft/s", title: "Speed toward the basket. Negative while moving away", group: "movement" },
     { key: "across", head: "Sideways", short: "Sideways", unit: "ft/s", title: "Speed across the line to the basket", group: "movement" },
     { key: "top", head: "Top Speed", short: "Top Speed", unit: "ft/s", title: "Fastest speed so far in this play", group: "movement" },
     { key: "covered", head: "Distance Covered", short: "Dist Covered", unit: "ft", title: "Distance covered so far in this play", group: "movement" },
@@ -48,7 +48,7 @@
     { key: "paint", head: "In Paint", short: "Paint", title: "In the paint", group: "position" },
     { key: "near", head: "Nearest Opp.", short: "Nearest Opp", unit: "ft", title: "Gap to the nearest opponent, and who he is", group: "position" },
     { key: "sep", head: "Separation Change, 1 s", short: "Sep Chg 1s", unit: "ft", title: "Change in that gap over the last second. Positive: more space", group: "position" },
-    { key: "contest", head: "Contest", short: "Contest", title: "Attackers only: contest from the nearest defender's gap. Under 3.5 ft plus, 3.5-5.5 average, 5.5-6.5 light, more open", group: "position" },
+    { key: "contest", head: "Contest", short: "Contest", title: "Offensive players only: contest level from the nearest defender's gap. Plus under 3.5 ft · Average 3.5-5.5 · Light 5.5-6.5 · Open beyond 6.5", group: "position" },
     { key: "match", head: "Matchup", short: "Matchup", unit: "ft", title: "His matchup and the gap between them", group: "position" },
     { key: "min", head: "Minutes Played", short: "Min Played", title: "Minutes played entering this chance", group: "ball" },
     { key: "touches", head: "Touches", short: "Touches", title: "Touches this possession so far", group: "ball" },

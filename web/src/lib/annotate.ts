@@ -675,15 +675,17 @@ function drawGapsOver(k: Ctx): void {
   const tone = live ? CONTEST_COLORS[live.cl ?? ""] ?? CONTEST_COLORS[contestOf(live.defDist ?? Infinity)] : undefined;
   const box = (a: Spot, b: Spot, edge: string, ink?: string) =>
     gapBox(k, (X(k, a.x) + X(k, b.x)) / 2, (Y(k, a.y) + Y(k, b.y)) / 2, `${Math.hypot(a.x - b.x, a.y - b.y).toFixed(1)}'`, edge, ink);
-  let marked = false;
+  let marked = false, shown = 0;
   for (const m of activeMatchups(k)) {
     const a = k.spots.get(m.def), b = k.spots.get(m.off);
     if (!a || !b) continue;
     const hot = !!live && m.def === live.defId && m.off === live.pid;
     marked ||= hot;
+    shown++;
     box(a, b, hot ? tone! : def.mark, hot ? tone : undefined);
   }
-  if (live && !marked) {
+  // A help defender's own box goes when the matchup boxes go (owner, 2026-12-04), not 2 s after the release.
+  if (live && !marked && shown) {
     const a = k.spots.get(live.defId!), b = k.spots.get(live.pid);
     if (a && b) box(a, b, tone!, tone);
   }

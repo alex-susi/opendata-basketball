@@ -91,7 +91,7 @@
   const belowZero = $derived(E("bounce_minima").filter((r) => n(r.z) < 0).reduce((s, r) => s + n(r.n), 0));
   const allMinima = $derived(E("bounce_minima").reduce((s, r) => s + n(r.n), 0));
   const crossings = $derived(E("hoop_crossings").map((r) => ({ x: n(r.dx), y: n(r.dy), g: r.end === "camera right" ? 0 : 1,
-                                                               tip: `Game ${r.game_id}\n${r.end}\n${f(2)(r.dx)} ft along\n${f(2)(r.dy)} ft across` })));
+                                                               tip: `Game ${r.game_id}\n${r.end}\n${f(2)(r.dx)} ft along the court\n${f(2)(r.dy)} ft across the court` })));
   const meanOf = (rows: Row[] | undefined, key: string) => { const v = (rows ?? []).map((r) => n(r[key])).filter((x) => !Number.isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; };
   const rangeOf = (rows: Row[] | undefined, key: string) => { const v = (rows ?? []).map((r) => n(r[key])); return [Math.min(...v), Math.max(...v)]; };
   const median = (rows: Row[], key: string) => { const v = rows.map((r) => n(r[key])).filter((x) => !Number.isNaN(x)).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : NaN; };
