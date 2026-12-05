@@ -194,8 +194,16 @@ if (SPOT) seq_path <- file.path(data_dir, "sequences_pairs_trailing_spot.rds")
 HISTORY <- arg("history", "full")
 if (!HISTORY %in% c("full", "none")) stop("Unknown --history: ", HISTORY)
 if (HISTORY == "none" && MOTION != "trailing") stop("--history=none is built for trailing B2: add --data=episodes_v2 --pairs --motion=trailing")
-NOHIST_FEATS <- "lvl_hold"
+# With --spot the highest and lowest level since the screen are running summaries of earlier frames too, so they
+# leave with the level hold (owner, 2026-12-05). Depth against the handler and the spot-relative measures stay.
+NOHIST_FEATS <- c("lvl_hold", "lvl_max", "lvl_min")
 NOHIST_CTX <- c("hs_min", "since_hs_min")
+# In-game tendencies from earlier possessions only (owner, 2026-12-05): --tendencies=prior swaps the context's five
+# log shares for those of 62_prior_tendencies.R (02_cache/episodes_v2/tendencies_prior.rds), where a screen earlier
+# in the row's own possession no longer counts. Rows, architecture and every other input are unchanged.
+TENDENCIES <- arg("tendencies", "game")
+if (!TENDENCIES %in% c("game", "prior")) stop("Unknown --tendencies: ", TENDENCIES)
+if (TENDENCIES == "prior" && is.na(DATA)) stop("--tendencies=prior is built for the episode rows: add --data=episodes_v2")
 # History spacing and length experiment (owner, 2026-11-28): --spacing=<frames> between history moments (live 5,
 # 0.2 s) and --moments=<n> moments counting now (live 9). Trailing B2 only, since its speeds no longer depend on the
 # spacing. A history reaching back more than 1.6 s from the earliest row (-2 s) reads the wide trailing cache
@@ -323,6 +331,17 @@ if (LEVEL_MEMORY) {
   base[, , , "lvl_hold"] <- LM$channel[[as.character(FOLD)]]
   level_memory <- list(version = LM$version, lines = LM$lines[fold == FOLD], settings = LM$settings)
   rm(LM)
+}
+# --tendencies=prior: the five log shares from earlier possessions only, matched to the rows by screen and frame.
+tendencies <- NULL
+if (TENDENCIES == "prior") {
+  TP <- readRDS(file.path(data_dir, "tendencies_prior.rds"))
+  stopifnot(identical(TP$screen_ids, L$P$id), identical(TP$rules, SQ$rules), identical(TP$episode_rules, SQ$episode_rules),
+            identical(TP$keys, L$X[, paste(id, off)]), identical(colnames(TP$lsf), paste0("lsf_", 1:5)),
+            all(colnames(TP$lsf) %in% colnames(SQ$ctx)))
+  SQ$ctx[, colnames(TP$lsf)] <- TP$lsf
+  tendencies <- list(version = TP$version, made = TP$made)
+  rm(TP)
 }
 # --history=none: the level-hold channel leaves the players' rows and the contact memory leaves the context.
 if (HISTORY == "none") {
@@ -595,7 +614,8 @@ if (!is.na(DATA)) saved$data <- list(name = DATA, episode_rules = L$episode_rule
                                        dropped_feats = c(if (HISTORY == "none") NOHIST_FEATS, DROP_FEATS),
                                        dropped_ctx = if (HISTORY == "none") NOHIST_CTX else character(0),
                                        spacing = SPACING, moments = K_STEPS, lookback = (K_STEPS - 1L) * SPACING, mirror = MIRROR, level_memory = level_memory, spot_version = SQ$spot_version,
-                                       cache = basename(seq_path), feats = SQ$feats, ctx_cols = colnames(ctx_all))
+                                       cache = basename(seq_path), feats = SQ$feats, ctx_cols = colnames(ctx_all),
+                                       tendencies = tendencies)
 if (PAIRS) {
   saved$norm$feats <- SQ$feats
   saved$norm$masked <- masked

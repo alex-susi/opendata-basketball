@@ -8,9 +8,9 @@
 
 suppressPackageStartupMessages(library(data.table))
 
-SEQ_MODEL <- "time-aware transformer, two heads, position groups in the switch part, pair distances, trailing speeds, no turn input, screen-set inputs from the screen spot, 0.8 s history (5 moments 0.2 s apart), trained on the episode rows (main-curve stopping, 4 starts), both court orientations blended within 1 ft of the middle"
-# The live release (61_promote_short.R), named in the site files.
-LIVE_RELEASE <- "live_2026-12-01_short"
+SEQ_MODEL <- "time-aware transformer, two heads, position groups in the switch part, pair distances, trailing speeds, no turn input, screen-set inputs from the screen spot, 0.8 s history (5 moments 0.2 s apart), in-game tendencies from earlier possessions only, trained on the episode rows (main-curve stopping, 4 starts), both court orientations blended within 1 ft of the middle"
+# The live release (66_promote_prior.R, 2026-12-05: in-game tendencies from earlier possessions only), named in the site files.
+LIVE_RELEASE <- "live_2026-12-05_prior"
 # Orientation blend (owner, 2026-11-29, 55_orientation_blend.R): the live networks read each history as turned for the
 # attack and mirrored, and the two forecasts are blended with weight orientation_weight(y) on the as-turned one, y
 # being the screener's own y at the prediction frame (an input the networks already read). Beyond BLEND_TAU ft from
@@ -71,5 +71,39 @@ load_seqheads <- function(root, tf_dir = file.path(root, "screen_coverage", "02_
     out$heads[o$rows, ] <- o$heads
     out$att[o$rows, ] <- o$att
   }
+  out
+}
+
+# The live model from 2026-12-01 to 2026-12-05 (0.8 s history, in-game tendencies counting every earlier screen of the
+# game once readable), kept for comparisons against it. Also frozen as release live_2026-12-01_short.
+SEQ_SHORT_DIR <- c("screen_coverage", "02_cache", "v2_short_2026-12-01", "tf")
+# The one-moment transformer (03_train_transformer.R --history=none, tendencies from earlier possessions only),
+# blended over both orientations by 64_blend_run.R. A comparison model for the page, never live.
+SEQ_NOHIST_DIR <- c("screen_coverage", "02_cache", "nohist_2026-12-05", "tf")
+
+# The logistic baseline since 2026-12-05 (63_logistic_nohist.R): the live model's inputs at the prediction frame only,
+# ridge multinomial, blended over both orientations like the live model.
+BASELINE_MODEL <- "one-moment logistic baseline: the live inputs at the prediction frame, ridge multinomial, both orientations blended"
+
+#' The one-moment logistic baseline's joint-call probabilities [rows x 5] in the row order of logistic_per_frame.rds,
+#' matched by screen and frame from the episode rows it was fitted on.
+load_baseline <- function(root, L = load_logistic(root)) {
+  B <- readRDS(file.path(root, "screen_coverage", "02_cache", "episodes_v2", "logistic_nohist.rds"))
+  if (!identical(B$rules, L$rules) || !identical(B$calls, L$calls)) stop("logistic_nohist.rds was built under other rules: refit it")
+  m <- match(L$X[, paste(id, off)], B$keys)
+  if (anyNA(m)) stop("logistic_nohist.rds is missing graded rows: refit it")
+  B$prob[m, , drop = FALSE]
+}
+
+#' The in-game tendencies since 2026-12-05 (62_prior_tendencies.R: earlier possessions only) as shares [rows x 5] in
+#' the row order of logistic_per_frame.rds, with attr "n_counted" (screens counted). These replace X$so_far_1..5 and
+#' X$n_so_far, which count every earlier screen of the game.
+load_tendencies <- function(root, L = load_logistic(root)) {
+  TP <- readRDS(file.path(root, "screen_coverage", "02_cache", "episodes_v2", "tendencies_prior.rds"))
+  if (!identical(TP$rules, L$rules)) stop("tendencies_prior.rds was built under other rules: rebuild it")
+  m <- match(L$X[, paste(id, off)], TP$keys)
+  if (anyNA(m)) stop("tendencies_prior.rds is missing graded rows: rebuild it")
+  out <- TP$so_far[m, , drop = FALSE]
+  attr(out, "n_counted") <- TP$n_counted[m]
   out
 }

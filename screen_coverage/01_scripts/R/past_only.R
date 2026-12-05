@@ -8,7 +8,8 @@
 #                          frames BEFORE it (never after); `gap` says how far back it came from, NA = missing
 #   so_far_shares()        the defense's earlier calls in this game, counted only once readable (KNOWN_AFTER frames
 #                          after their tag) by the prediction frame, shrunk toward an even split worth PRIOR_W screens
-#                          (no other game's calls are used)
+#                          (no other game's calls are used). scope = "prior_possessions" (live since 2026-12-05)
+#                          also leaves out screens from the row's own possession
 #   four_player_features() the logistic models' four-player measures at a frame
 #   other_six()            the other three attackers and three defenders in the screen's possession at a frame
 #   ten_player_positions(), sequence_base(), contact_memory(), seq_history()
@@ -26,6 +27,9 @@ FPS <- 25
 MAX_GAP <- 2L                  # frames a missing position may be filled from, looking back only (0.08 s)
 KNOWN_AFTER <- 25L             # frames after its tag before a screen's call counts as known (1 s)
 PRIOR_W <- 5                   # weight of the even-split prior, in screens
+# In-game tendencies from earlier possessions only (owner, 2026-12-05): a screen earlier in the same possession no
+# longer counts. Stored with every cache and network built under it (62_prior_tendencies.R, 03 --tendencies=prior).
+SO_FAR_PRIOR_VERSION <- "so far v2 (2026-12-05): same defense, same game, earlier possessions only, readable 1 s after tag, even-split prior"
 HOOP_X <- (14 - 1.575) * 3.28084
 hoop_dist <- function(x, y) sqrt((HOOP_X - x)^2 + y^2)
 
@@ -55,18 +59,27 @@ pos_past <- function(B, frames, ids, max_gap = MAX_GAP) {
 }
 
 #' The defense's "so far" shares at each prediction row. `screens`: every five-call screen (game_id, def_team, f0,
-#' call), tracked or not. `rows`: prediction rows (game_id, def_team, f0 of the row's own screen, frame). A screen
-#' counts for a row when it is the same defense in the same game, was tagged before the row's screen, and its call
-#' was readable by the row's frame (tag + known_after <= frame). Returns a [rows x calls] matrix:
-#' (counts + prior_w / n_calls) / (screens counted + prior_w), with the screens counted per row as attribute
-#' "n_counted".
-so_far_shares <- function(screens, rows, calls, known_after = KNOWN_AFTER, prior_w = PRIOR_W) {
+#' call, and poss for scope = "prior_possessions"), tracked or not. `rows`: prediction rows (game_id, def_team, f0
+#' of the row's own screen, frame, and poss of the row's screen for scope = "prior_possessions"). A screen counts for
+#' a row when it is the same defense in the same game, was tagged before the row's screen, and its call was readable
+#' by the row's frame (tag + known_after <= frame). With scope = "prior_possessions" (live since 2026-12-05,
+#' SO_FAR_PRIOR_VERSION) it must also belong to an earlier possession, so a screen earlier in the row's own
+#' possession never counts. Returns a [rows x calls] matrix: (counts + prior_w / n_calls) / (screens counted +
+#' prior_w), with the screens counted per row as attribute "n_counted".
+so_far_shares <- function(screens, rows, calls, known_after = KNOWN_AFTER, prior_w = PRIOR_W,
+                          scope = c("game", "prior_possessions")) {
+  scope <- match.arg(scope)
   S <- data.table(game_id = screens$game_id, def_team = screens$def_team, s_f0 = screens$f0,
-                  known = screens$f0 + known_after, k = match(screens$call, calls))
+                  known = screens$f0 + known_after, k = match(screens$call, calls),
+                  s_poss = if (scope == "game") NA_character_ else as.character(screens$poss))
   Q <- data.table(r = seq_len(nrow(rows)), game_id = rows$game_id, def_team = rows$def_team, q_f0 = rows$f0,
-                  q_frame = rows$frame)
-  hit <- S[Q, on = .(game_id, def_team, s_f0 < q_f0, known <= q_frame), .(r = i.r, k = x.k), nomatch = NULL,
+                  q_frame = rows$frame, q_poss = if (scope == "game") NA_character_ else as.character(rows$poss))
+  if (scope == "prior_possessions" && (anyNA(S$s_poss) || anyNA(Q$q_poss))) stop("Every screen and row needs its possession")
+  hit <- S[Q, on = .(game_id, def_team, s_f0 < q_f0, known <= q_frame), .(r = i.r, k = x.k, s_poss = x.s_poss,
+                                                                        q_poss = i.q_poss), nomatch = NULL,
            allow.cartesian = TRUE]
+  # Earlier possessions only: drop screens from the row's own possession.
+  if (scope == "prior_possessions") hit <- hit[s_poss != q_poss]
   n <- matrix(0, nrow(rows), length(calls))
   # Count each row's readable earlier calls, then shrink toward the even split.
   if (nrow(hit)) {

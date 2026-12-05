@@ -1,0 +1,2 @@
+rows,eligible_rows,screens,rows_with_a_dropped_screen,eligible_rows_with_a_dropped_screen,screens_with_a_dropped_screen,mean_counted_old_eligible,mean_counted_new_eligible,most_dropped_on_a_row,mean_share_moved_where_changed,max_share_moved,alone_main_curve_old,alone_main_curve_new
+127032,124664,1496,39064,38426,498,37.7842280048771,37.3682859526407,5,0.0295644454022773,0.228571428571429,1.45102024577334,1.45208781358862

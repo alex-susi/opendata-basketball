@@ -48,11 +48,10 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 ## 01 - SETTINGS ---------------------------------------------------------------
 ## ═════════════════════════════════════════════════════════════════════════════
 
-# Bin width, game resamples, the logistic baseline used (as in 04_evaluate.R) and the time-weight curve.
+# Bin width, game resamples and the time-weight curve. The baseline is the one-moment logistic (load_baseline()).
 BINS <- seq(0, 1, 0.1)
 N_BOOT <- 1000L
 SEED <- 20261115L
-LOGISTIC <- "no timing, + closeness"
 CURVE <- "main"
 
 # A "confident read": a call stated at 60% or more; the time bands (seconds from the pick frame) it is checked in.
@@ -70,7 +69,7 @@ CONF_BANDS <- c(-2, -1, -0.5, 0, 0.25, 0.5, 1)
 L <- load_logistic(root)
 X <- L$X
 calls <- L$calls
-models <- list(transformer = load_seqheads(root)$prob, logistic = L$prob[[LOGISTIC]])
+models <- list(transformer = load_seqheads(root)$prob, logistic = load_baseline(root, L))
 
 # Each score's call probabilities: the five joint calls, or a defender's three, summed from the joint calls.
 score_probs <- function(P) {

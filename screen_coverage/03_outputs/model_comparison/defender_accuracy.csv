@@ -1,0 +1,8 @@
+model,top_coverage,ball_handler_defender,screener_defender
+live,0.4813,0.6824,0.5888
+nohist_transformer,0.4844,0.6837,0.5899
+nohist_logistic,0.4654,0.6722,0.5791
+previous_live,0.4828,0.6831,0.5904
+tendencies_alone,0.3978,0.6644,0.5167
+always_over_show,0.3397,0.6699,0.4142
+always_over,,0.6699,

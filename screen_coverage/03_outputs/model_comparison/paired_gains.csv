@@ -1,0 +1,31 @@
+comparison,score,gain,lo,hi,games_better
+live over one-moment logistic (network and history),main,0.1039,0.0924,0.1148,10
+live over one-moment logistic (network and history),main_guard,0.065,0.0506,0.0773,10
+live over one-moment logistic (network and history),main_big,0.0517,0.036,0.0693,10
+live over one-moment logistic (network and history),every_frame,0.1524,0.1426,0.1617,10
+live over one-moment logistic (network and history),before,0.0754,0.056,0.0974,10
+live over one-moment logistic (network and history),after,0.3006,0.2717,0.3307,10
+one-moment transformer over one-moment logistic (network),main,0.0971,0.089,0.1055,10
+one-moment transformer over one-moment logistic (network),main_guard,0.0603,0.0493,0.071,10
+one-moment transformer over one-moment logistic (network),main_big,0.0464,0.0337,0.0614,10
+one-moment transformer over one-moment logistic (network),every_frame,0.1497,0.1401,0.159,10
+one-moment transformer over one-moment logistic (network),before,0.071,0.0517,0.0928,10
+one-moment transformer over one-moment logistic (network),after,0.3011,0.2698,0.3346,10
+live over one-moment transformer (history),main,0.0068,-0.0012,0.0165,7
+live over one-moment transformer (history),main_guard,0.0047,-0.0014,0.012,5
+live over one-moment transformer (history),main_big,0.0053,-0.0015,0.0138,7
+live over one-moment transformer (history),every_frame,0.0027,-0.0041,0.0105,6
+live over one-moment transformer (history),before,0.0044,-0.0015,0.0106,7
+live over one-moment transformer (history),after,-4e-04,-0.0133,0.0137,3
+live over previous live (tendencies from earlier possessions),main,9e-04,-0.0015,0.0034,6
+live over previous live (tendencies from earlier possessions),main_guard,4e-04,-0.0025,0.0031,5
+live over previous live (tendencies from earlier possessions),main_big,0.0021,-0.001,0.0055,5
+live over previous live (tendencies from earlier possessions),every_frame,6e-04,-0.002,0.0036,6
+live over previous live (tendencies from earlier possessions),before,0.0023,-2e-04,0.0048,8
+live over previous live (tendencies from earlier possessions),after,-0.0026,-0.008,0.0033,5
+one-moment logistic over the 26-input logistic,main,0.0246,0.0034,0.0438,7
+one-moment logistic over the 26-input logistic,main_guard,0.0079,-0.0057,0.0226,7
+one-moment logistic over the 26-input logistic,main_big,0.0234,0.0029,0.0409,7
+one-moment logistic over the 26-input logistic,every_frame,0.0143,-0.0015,0.0304,6
+one-moment logistic over the 26-input logistic,before,0.0157,-0.0019,0.0322,7
+one-moment logistic over the 26-input logistic,after,0.0114,-0.0179,0.0396,6

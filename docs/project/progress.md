@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-11-28 (B2 made live by the owner · Phase 7 core pieces done, section 7 not complete).
+Updated 2026-12-05 (in-game tendencies from earlier possessions only made live, release `live_2026-12-05_prior` · one-moment logistic baseline and one-moment transformer added for comparison).
 
 ## Current phase
 
@@ -34,7 +34,7 @@ Screen coverage product plan (`docs/project/Screen_Coverage_Product_Model_Dashbo
 
 - Owner · Pass 2 on the 12 marked plays about 2026-11-26, without opening `review_component_check.csv` or the strata file. Export to `screen_coverage/03_outputs/product_review/review_cases.csv` again.
 - Then rerun `36_review_summary.R` for pass agreement and close Phase 3.
-- Trailing B2 without turn is live since 2026-11-29 (release `live_2026-11-29_noturn`, `52_promote_noturn.R`). No-history test and the spacing and length grid done, neither promoted · live 9 × 0.2 s stays. Input check (`51_input_importance.R`) and two drop retrains done · acceleration stays (dropping it cost 0.011), turn dropped. Only coarser spacing (0.4 s) is untried
+- Live model since 2026-12-05 · the screen-spot model with a 0.8 s history and in-game tendencies from earlier possessions only (release `live_2026-12-05_prior`, `66_promote_prior.R`). Main curve 1.064. Comparisons in `03_outputs/model_comparison/` · one-moment transformer 1.071 (history adds 0.007, interval crosses 0), one-moment logistic baseline 1.168 (`63_logistic_nohist.R`). Only coarser spacing (0.4 s) is untried
 - Owner · the card's clear-favorite rule (45% and 10 points right about 64% of the time, 60% and 20 points about 75%). The live model now reads to +1.5 s, so the card can show it after +0.5 s too.
 
 ## Blockers and dependencies

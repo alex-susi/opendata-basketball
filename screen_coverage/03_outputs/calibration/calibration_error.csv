@@ -1,35 +1,35 @@
 model,score,call,points,lo,hi
-transformer,joint,all calls (mean),1.21,,
-transformer,guard,all calls (mean),1.36,,
-transformer,big,all calls (mean),2.11,,
-logistic,joint,all calls (mean),1.22,,
-logistic,guard,all calls (mean),1.33,,
-logistic,big,all calls (mean),1.25,,
-transformer,joint,over + show,1.61,,
-transformer,joint,over + drop,0.87,,
-transformer,joint,under + drop,1.04,,
-transformer,joint,under + show,0.6,,
-transformer,joint,switch,1.91,,
-transformer,guard,over,1.2,,
-transformer,guard,under,0.97,,
-transformer,guard,switch,1.91,,
-transformer,big,show,2.29,,
-transformer,big,drop,2.12,,
-transformer,big,switch,1.91,,
-logistic,joint,over + show,1.89,,
-logistic,joint,over + drop,1.36,,
-logistic,joint,under + drop,1.21,,
-logistic,joint,under + show,0.44,,
-logistic,joint,switch,1.21,,
-logistic,guard,over,1.1,,
-logistic,guard,under,1.67,,
-logistic,guard,switch,1.21,,
-logistic,big,show,1.14,,
-logistic,big,drop,1.41,,
-logistic,big,switch,1.21,,
-transformer,joint,top call: stated minus right,1.57,-0.3,3.36
-transformer,guard,top call: stated minus right,0.52,-1.11,2.27
-transformer,big,top call: stated minus right,2.14,0.26,4.12
-logistic,joint,top call: stated minus right,-0.1,-1.5,0.94
-logistic,guard,top call: stated minus right,-0.53,-2.51,1.42
-logistic,big,top call: stated minus right,-0.1,-1.46,1.33
+transformer,joint,all calls (mean),1.18,,
+transformer,guard,all calls (mean),1.31,,
+transformer,big,all calls (mean),1.85,,
+logistic,joint,all calls (mean),1.24,,
+logistic,guard,all calls (mean),2.05,,
+logistic,big,all calls (mean),1.72,,
+transformer,joint,over + show,1.44,,
+transformer,joint,over + drop,0.9,,
+transformer,joint,under + drop,1.16,,
+transformer,joint,under + show,0.82,,
+transformer,joint,switch,1.58,,
+transformer,guard,over,1.36,,
+transformer,guard,under,0.99,,
+transformer,guard,switch,1.58,,
+transformer,big,show,1.99,,
+transformer,big,drop,2,,
+transformer,big,switch,1.58,,
+logistic,joint,over + show,1.92,,
+logistic,joint,over + drop,1.21,,
+logistic,joint,under + drop,1.18,,
+logistic,joint,under + show,0.52,,
+logistic,joint,switch,1.35,,
+logistic,guard,over,3.05,,
+logistic,guard,under,1.75,,
+logistic,guard,switch,1.35,,
+logistic,big,show,1.57,,
+logistic,big,drop,2.25,,
+logistic,big,switch,1.35,,
+transformer,joint,top call: stated minus right,1.76,0.24,3.32
+transformer,guard,top call: stated minus right,0.61,-0.96,2.23
+transformer,big,top call: stated minus right,2.18,0.44,3.97
+logistic,joint,top call: stated minus right,-0.96,-3.91,1.33
+logistic,guard,top call: stated minus right,-1.24,-3.79,0.91
+logistic,big,top call: stated minus right,-0.44,-3.44,2

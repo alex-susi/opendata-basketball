@@ -16,21 +16,22 @@
 # not yet readable replaced). The test passes when, at every sampled row:
 #   1. the rebuilt inputs match the cached ones the run was trained and scored on
 #   2. the inputs after scrambling are IDENTICAL to the inputs before (logistic and transformer)
-#   3. the predictions after scrambling are identical too, and equal to the cached held-out ones: the logistic
-#      baseline is refit on its nine training games' eligible rows (as in 39_episode_predictions.R), and the run's
-#      saved networks are rerun
+#   3. the predictions after scrambling are identical too, and equal to the cached held-out ones: the one-moment
+#      logistic's saved fold fits (63_logistic_nohist.R, both orientations blended) and the run's saved networks are
+#      rerun
 # Negative controls show the test can fail: scrambling the prediction frame itself must change the inputs (and the
 # pair channels, where a pair is present), and the old rules (positions filled from later frames, every earlier tag
 # counted in "so far") must see the scrambled future somewhere.
 #
+# Since 2026-12-05 a run trained with --tendencies=prior reads in-game tendencies from the defense's earlier
+# possessions only (62_prior_tendencies.R), as the one-moment logistic always does. A further check replaces the
+# coverage of every readable screen in the prediction's own possession: the tendencies the run and the logistic read
+# must not change, while the game-long rule must change somewhere.
+#
 # Writes screen_coverage/03_outputs/past_only_test/past_only_test_episodes_<run>.csv and stops if any check fails.
 ## ═════════════════════════════════════════════════════════════════════════════
 
-suppressPackageStartupMessages({
-  library(data.table)
-  library(nnet)
-  library(parallel)
-})
+suppressPackageStartupMessages(library(data.table))
 args <- commandArgs(FALSE)
 script <- sub("^--file=", "", grep("^--file=", args, value = TRUE))
 root <- normalizePath(file.path(dirname(normalizePath(script)), "..", ".."), winslash = "/")
@@ -39,6 +40,8 @@ source(file.path(root, "screen_coverage", "01_scripts", "R", "episode_eligibilit
 source(file.path(root, "screen_coverage", "01_scripts", "R", "pair_geometry.R"))
 source(file.path(root, "screen_coverage", "01_scripts", "R", "screen_spot.R"))
 source(file.path(root, "screen_coverage", "01_scripts", "R", "seq_transformer.R"))
+source(file.path(root, "screen_coverage", "01_scripts", "R", "nohist_logistic.R"))
+source(file.path(root, "screen_coverage", "01_scripts", "R", "predictions.R"))
 torch_set_num_threads(1L)
 cache_dir <- file.path(root, "screen_coverage", "02_cache")
 ep_dir <- file.path(cache_dir, "episodes_v2")
@@ -59,7 +62,6 @@ out_csv <- file.path(out_dir, sprintf("past_only_test_episodes_%s.csv", RUN))
 
 # As in 39_episode_predictions.R; check 1 below fails if these drift from the pipeline.
 VLAG <- 6L
-DECAY <- 1
 ROSTER_OFF <- min(DOMAIN_START, -50L)
 TEST_OFFS <- c(-50L, -25L, -10L, 0L, 12L, 25L, 38L)
 SCREENS_PER_GAME <- 3L
@@ -91,7 +93,16 @@ if (length(DROP_FEATS)) {
 SQ$ctx <- SQ$ctx[, !colnames(SQ$ctx) %in% DROP_CTX, drop = FALSE]
 if (!is.null(o1$data$feats)) stopifnot(identical(SQ$feats, o1$data$feats), identical(colnames(SQ$ctx), o1$data$ctx_cols))
 POSE <- readRDS(file.path(ep_dir, "positions.rds"))
-EPRED <- readRDS(file.path(ep_dir, "predictions.rds"))
+# The run's in-game tendencies (the cached game-long shares, or earlier possessions only) and the one-moment logistic.
+TEND <- if (is.null(o1$data$tendencies)) "game" else "prior_possessions"
+TP <- readRDS(file.path(ep_dir, "tendencies_prior.rds"))
+BL <- readRDS(file.path(ep_dir, "logistic_nohist.rds"))
+stopifnot(identical(TP$keys, RW$X[, paste(id, off)]), identical(BL$keys, TP$keys), identical(BL$tendencies, TP$version),
+          identical(BL$rules, PAST_ONLY_RULES), identical(BL$calls, RW$calls))
+if (TEND == "prior_possessions") {
+  stopifnot(identical(o1$data$tendencies$version, TP$version))
+  SQ$ctx[, colnames(TP$lsf)] <- TP$lsf
+}
 stopifnot(identical(RW$rules, PAST_ONLY_RULES), identical(SQ$rules, PAST_ONLY_RULES), identical(SQ$screen_ids, RW$P$id),
           identical(POSE$screen_ids, RW$P$id), identical(o1$screen_ids, RW$P$id), identical(o1$data$name, "episodes_v2"),
           identical(o1$data$episode_rules, RW$episode_rules), !isTRUE(o1$data$dep_show), identical(o1$data$order, "time_first"))
@@ -104,7 +115,8 @@ P5 <- readRDS(file.path(cache_dir, "per_frame_features.rds"))$P[order(game_id, f
 NS <- nrow(P)
 FLAT <- matrix(SQ$base, nrow = NS * length(BASE_OFFS))
 K_STEPS <- o1$k_steps
-cat("Run", RUN, if (PAIRS) "(with pair channels)" else "", "·", NS, "screens,", nrow(X), "rows ·", K_STEPS, "moments every", HSTEP, "frames from", SQ_FILE, "\n")
+cat("Run", RUN, if (PAIRS) "(with pair channels)" else "", "·", NS, "screens,", nrow(X), "rows ·", K_STEPS, "moments every", HSTEP, "frames from", SQ_FILE,
+    "· tendencies", TEND, "\n")
 
 # Sample: per game, screens with an earlier same-defense screen tagged within 2 s first (the old leak), then random.
 set.seed(20261128)
@@ -127,10 +139,12 @@ cat("Sampled screens:", nrow(pick), "(re-screens among them:", P[id %in% pick$id
 ## 02 - INPUT BUILDERS (THE PIPELINE'S OWN FUNCTIONS) --------------------------
 ## ═════════════════════════════════════════════════════════════════════════════
 
-#' The logistic baseline's inputs for screen p at frame `at` (as 39_episode_predictions.R).
-logistic_inputs <- function(B, scr, p, at) {
+#' The four-player measures, clock and in-game tendencies for screen p at frame `at` (as 39_episode_predictions.R),
+#' the tendencies counted under `scope` (R/past_only.R).
+logistic_inputs <- function(B, scr, p, at, scope = TEND) {
   fp <- four_player_features(B, p, at, VLAG)
-  sf <- so_far_shares(scr, data.table(game_id = p$game_id, def_team = p$def_team, f0 = p$f0, frame = at), CALLS)
+  sf <- so_far_shares(scr, data.table(game_id = p$game_id, def_team = p$def_team, f0 = p$f0, frame = at, poss = p$poss),
+                      CALLS, scope = scope)
   v <- c(unlist(fp[, GEOM[GEOM != "tta_now"], with = FALSE]), tta_now = min(fp$sc_now, fp$gc_now, 24, na.rm = TRUE),
          setNames(log(sf[1, ]), LSF))
   cl <- 1 / (1 + v[["d_hs"]] / 5)
@@ -161,7 +175,11 @@ seq_inputs <- function(B, scr, p, off) {
   ctx <- c(li[c("tta_now", LSF)], closeness = 1 / (1 + d_hs / 5), hs_min = if (is.na(mem[1, 1])) d_hs else mem[1, 1],
            since_hs_min = if (is.na(mem[1, 2])) 0 else mem[1, 2])
   ctx <- ctx[!names(ctx) %in% DROP_CTX]
-  list(hist = hist, ctx = ctx, roster = ro)
+  # The one-moment logistic: the prediction frame as stored (not mirrored), and tendencies from earlier possessions.
+  h1 <- seq_history(matrix(base, nrow = dim(base)[2]), 1L, 1L, off, 1L, BASE_OFFS, HSTEP, SQ$feats, character(0))
+  lp <- if (TEND == "prior_possessions") li else logistic_inputs(B, scr, p, p$f0 + off, "prior_possessions")
+  lctx <- c(lp[c("tta_now", LSF)], closeness = 1 / (1 + d_hs / 5))
+  list(hist = hist, ctx = ctx, roster = ro, h1 = h1, lctx = lctx)
 }
 
 #' A copy of the bundle and the screens with everything strictly after frame `at` scrambled (or, with
@@ -202,6 +220,17 @@ pos_old <- function(B, frames, ids) {
 }
 so_far_old_rule <- function(screens, rows, calls) so_far_shares(screens, rows, calls, known_after = -1e9)
 
+#' The screens with the coverage of every earlier screen in p's own possession that is readable by frame `at`
+#' replaced by another coverage. Returns list(scr, n) with n the number of screens changed.
+scramble_same_possession <- function(scr, p, at, seed) {
+  set.seed(seed)
+  scr2 <- copy(scr)
+  hit <- which(scr2$game_id == p$game_id & scr2$def_team == p$def_team & scr2$poss == p$poss & scr2$f0 < p$f0 &
+                 scr2$f0 + KNOWN_AFTER <= at)
+  if (length(hit)) set(scr2, hit, "call", vapply(scr2$call[hit], function(cc) sample(setdiff(CALLS, cc), 1L), ""))
+  list(scr = scr2, n = length(hit))
+}
+
 
 
 
@@ -210,32 +239,32 @@ so_far_old_rule <- function(screens, rows, calls) so_far_shares(screens, rows, c
 ## 03 - PREDICTION HELPERS -----------------------------------------------------
 ## ═════════════════════════════════════════════════════════════════════════════
 
-# The logistic baseline for each held-out game, refit as in 39_episode_predictions.R (the other nine games' eligible
-# rows, each screen weighted 1 over its rows). Fits run in parallel and return their standardisation and fit.
-fit_fold <- function(g) {
-  tr <- X[game_id != g & eligible == TRUE]
-  Xtr <- as.matrix(tr[, ..FEATS])
-  mu <- colMeans(Xtr)
-  sdv <- apply(Xtr, 2, sd)
-  sdv[sdv == 0] <- 1
-  w <- 1 / tr[, .N, by = idx][match(tr$idx, idx)]$N
-  fit <- multinom(y ~ ., data = data.frame(y = factor(tr$call, CALLS), scale(Xtr, mu, sdv)), weights = w, decay = DECAY,
-                  trace = FALSE, maxit = 2000)
-  list(fit = fit, mu = mu, sdv = sdv)
-}
+# The one-moment logistic's saved fit for one held-out game (63_logistic_nohist.R): the design rebuilt from the
+# prediction frame, read as turned and mirrored, and blended like the live model. Returns the design as turned (for
+# the scrambled-future check) and the blended probabilities.
 games <- sort(unique(pick$game_id))
-cl <- makeCluster(min(10L, length(games)))
-invisible(clusterEvalQ(cl, suppressPackageStartupMessages({
-  library(data.table)
-  library(nnet)
-})))
-clusterExport(cl, c("X", "FEATS", "CALLS", "DECAY", "fit_fold"))
-FITS <- setNames(parLapply(cl, games, fit_fold), games)
-stopCluster(cl)
+SW_NAMES <- as.vector(t(outer(c("h", "s", "bd", "sd"), POSE$cols, paste, sep = "_")))
 log_predictor <- function(g) {
-  f <- FITS[[as.character(g)]]
-  function(v) predict(f$fit, newdata = data.frame(scale(matrix(v[FEATS], 1, dimnames = list(NULL, FEATS)), f$mu, f$sdv)),
-                      type = "probs")[CALLS]
+  f <- BL$fits[[as.character(g)]]
+  pa <- POSE$pos_hard[[as.character(g)]]
+  beta <- do.call(cbind, lapply(f$coef[CALLS], function(m) m[c("(Intercept)", f$inputs), 1]))
+  soft <- function(Z) {
+    e <- cbind(1, Z) %*% beta
+    e <- exp(e - max(e))
+    e / sum(e)
+  }
+  function(inp, k) {
+    sw <- matrix(unlist(lapply(1:4, function(s) pa[k, s, ])), 1, dimnames = list(NULL, SW_NAMES))
+    ds <- logistic_design(inp$h1, SQ$feats, matrix(inp$lctx[LOGIT_CTX], 1, dimnames = list(NULL, LOGIT_CTX)), sw, SQ$flip)
+    stopifnot(identical(ds$flip_cols, f$flip_cols), identical(names(f$scaler$mu), colnames(ds$turned)))
+    Dm <- ds$turned
+    Dm[, ds$flip_cols] <- -Dm[, ds$flip_cols]
+    Zt <- logistic_scale(ds$turned, f$scaler, ds$absent, ds$pair_ok)
+    Zm <- logistic_scale(Dm, f$scaler, ds$absent, ds$pair_ok)
+    stopifnot(identical(colnames(Zt), f$inputs))
+    wt <- orientation_weight(inp$h1[1, 2, 1, match("y", SQ$feats)])
+    list(design = ds$turned, prob = as.vector(soft(Zt) * wt + soft(Zm) * (1 - wt)))
+  }
 }
 
 # The run's saved networks for one held-out game, averaged over random starts. The switch part reads the four
@@ -285,19 +314,19 @@ for (g in games) {
       S2 <- scramble(B, P5, at, seed)
       li2 <- logistic_inputs(S2$B, S2$scr, p, at)
       si2 <- seq_inputs(S2$B, S2$scr, p, o)
-      # Check 1: the rebuilt inputs are the cached ones.
-      c1_log <- same(li[FEATS], X[r, FEATS, with = FALSE])
+      # Check 1: the rebuilt inputs are the cached ones (for the logistic, its saved forecast is reproduced below).
+      pl1 <- predict_log(si, k)
+      pl2 <- predict_log(si2, k)
+      c1_log <- isTRUE(all.equal(pl1$prob, unname(BL$prob[r, ]), tolerance = 1e-6))
       c1_seq <- same(si$hist, seq_history(FLAT, NS, k, o, K_STEPS, BASE_OFFS, HSTEP, SQ$feats, SQ$flip)) &&
         same(si$ctx, SQ$ctx[r, names(si$ctx)]) && identical(as.integer(si$roster), as.integer(SQ$roster[k, ]))
       # Check 2: scrambling the future leaves the inputs identical.
-      c2_log <- identical(li, li2)
+      c2_log <- identical(li, li2) && identical(pl1$design, pl2$design)
       c2_seq <- identical(si$hist, si2$hist) && identical(si$ctx, si2$ctx)
       # Check 3: predictions identical, and equal to the cached held-out ones.
-      pr1 <- predict_log(li)
-      pr2 <- predict_log(li2)
       ps1 <- predict_seq(si, k)
       ps2 <- predict_seq(si2, k)
-      c3_log <- identical(pr1, pr2) && isTRUE(all.equal(unname(pr1), unname(EPRED$prob$logistic[r, ]), tolerance = 1e-4))
+      c3_log <- identical(pl1$prob, pl2$prob) && c1_log
       c3_seq <- identical(ps1, ps2) && isTRUE(all.equal(as.vector(ps1), sc$prob[match(r, sc$rows), ], tolerance = 1e-4))
       # Negative controls: scrambling the prediction frame itself must change the inputs, and the pair channels of
       # the two screen defenders wherever a pair is present now.
@@ -311,8 +340,14 @@ for (g in games) {
           nc_pair <- !identical(now[, , , pf], si3$hist[1, 3:4, 1L, pf, drop = FALSE])
         }
       }
-      rows1 <- data.table(game_id = p$game_id, def_team = p$def_team, f0 = p$f0, frame = at)
+      rows1 <- data.table(game_id = p$game_id, def_team = p$def_team, f0 = p$f0, frame = at, poss = p$poss)
       nc_old_so_far <- !identical(so_far_old_rule(P5, rows1, CALLS), so_far_old_rule(S2$scr, rows1, CALLS))
+      # Same possession: other coverages for every readable earlier screen of this possession change nothing the
+      # logistic reads (nor the run, with --tendencies=prior), and change the game-long shares.
+      SP <- scramble_same_possession(P5, p, at, seed + 7L)
+      sp_same <- identical(predict_log(seq_inputs(B, SP$scr, p, o), k)$prob, pl1$prob)
+      if (TEND == "prior_possessions") sp_same <- sp_same && identical(seq_inputs(B, SP$scr, p, o)$ctx, si$ctx)
+      sp_game_changes <- if (SP$n) !identical(so_far_shares(P5, rows1, CALLS), so_far_shares(SP$scr, rows1, CALLS)) else NA
       Bgap <- B
       Bgap$P <- B$P[!(pid == p$H & frame %in% c(at, at - 1L))]
       Sgap <- scramble(Bgap, P5, at, seed)
@@ -323,7 +358,9 @@ for (g in games) {
           future_scrambled_inputs_same_transformer = c2_seq, future_scrambled_prediction_same_logistic = c3_log,
           future_scrambled_prediction_same_transformer = c3_seq, control_scrambling_now_changes_inputs = nc_now,
           control_scrambling_now_changes_pairs = nc_pair, control_old_so_far_rule_sees_future = nc_old_so_far,
-          control_old_lookup_sees_future = nc_old_pos, new_lookup_sees_future = nc_new_pos)
+          control_old_lookup_sees_future = nc_old_pos, new_lookup_sees_future = nc_new_pos,
+          same_possession_screens_scrambled = SP$n, same_possession_scrambled_tendencies_same = sp_same,
+          control_game_long_rule_sees_same_possession = sp_game_changes)
     }
   }
   cat("Game", g, "done\n")
@@ -342,7 +379,8 @@ fwrite(R, out_csv)
 
 must_all <- c("matches_cache_logistic", "matches_cache_transformer", "future_scrambled_inputs_same_logistic",
               "future_scrambled_inputs_same_transformer", "future_scrambled_prediction_same_logistic",
-              "future_scrambled_prediction_same_transformer", "control_scrambling_now_changes_inputs")
+              "future_scrambled_prediction_same_transformer", "control_scrambling_now_changes_inputs",
+              "same_possession_scrambled_tendencies_same")
 summ <- R[, lapply(.SD, sum), .SDcols = c(must_all, "control_old_so_far_rule_sees_future", "control_old_lookup_sees_future",
                                          "new_lookup_sees_future")]
 cat("\nRows checked:", nrow(R), "(", R[, sum(off > 25L)], "after +1 s )\nPassing rows per check:\n")
@@ -357,6 +395,9 @@ fail <- c(must_all[!vapply(must_all, function(m) all(R[[m]]), NA)],
           if (PAIRS && !any(!is.na(R$control_scrambling_now_changes_pairs))) "control_scrambling_now_changes_pairs (never checked)",
           if (any(R$new_lookup_sees_future)) "new_lookup_sees_future",
           if (!any(R$control_old_lookup_sees_future)) "control_old_lookup_sees_future (never triggered)",
-          if (!any(R$control_old_so_far_rule_sees_future)) "control_old_so_far_rule_sees_future (never triggered)")
+          if (!any(R$control_old_so_far_rule_sees_future)) "control_old_so_far_rule_sees_future (never triggered)",
+          if (!any(R$control_game_long_rule_sees_same_possession, na.rm = TRUE)) "control_game_long_rule_sees_same_possession (never triggered)")
+cat("Same possession: rows with an earlier readable screen in the possession", R[, sum(same_possession_screens_scrambled > 0)],
+    "· game-long shares changed on", R[, sum(control_game_long_rule_sees_same_possession, na.rm = TRUE)], "of them\n")
 if (length(fail)) stop("PAST-ONLY TEST FAILED: ", paste(fail, collapse = "; "))
 cat("\nPAST-ONLY TEST PASSED (", RUN, "): scrambling everything after the prediction frame changed no input and no prediction.\n")

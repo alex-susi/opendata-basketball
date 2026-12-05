@@ -1,0 +1,76 @@
+window,group,inputs,rise_joint,lo_joint,hi_joint,rise_big,rise_guard,games_hurt,screens
+at -0.4 s,"Ball defender's gaps to handler, screener and screen spot",21,0.1007,0.0825,0.1199,0.0365,0.0912,10,1463
+at -0.4 s,Other three defenders (all measures),57,0.0714,0.0367,0.121,0.0371,0.0463,10,1463
+at -0.4 s,"Big's gaps to handler, screener and screen spot",21,0.0686,0.0407,0.1094,0.0478,0.0349,10,1463
+at -0.4 s,Ball defender's level,3,0.0567,0.03,0.0945,0.0055,0.0559,10,1463
+at -0.4 s,Big's level,3,0.0464,0.0238,0.079,0.0405,0.0088,10,1463
+at -0.4 s,Big's level changing,2,0.0452,0.0229,0.0801,0.0444,0.0078,10,1463
+at -0.4 s,Big's speed,4,0.0439,0.0293,0.0599,0.043,0.0055,10,1463
+at -0.4 s,Other three attackers (all measures),57,0.0306,0.0111,0.0571,0.0163,0.0182,10,1463
+at -0.4 s,Ball defender's level changing,2,0.0296,0.015,0.0489,0.0049,0.0264,10,1463
+at -0.4 s,Big's position,10,0.0287,0.0224,0.0348,0.0247,0.0043,10,1463
+at -0.4 s,In-game tendencies (5 shares),5,0.0257,0.0097,0.044,0.0187,0.0115,9,1463
+at -0.4 s,Time to act,1,0.0188,0.0117,0.0255,0.0144,0.0172,10,1463
+at -0.4 s,Ball defender's position,10,0.0186,0.0133,0.0228,0.0054,0.0151,10,1463
+at -0.4 s,Screener's speed,4,0.011,0.0044,0.0188,0.0079,0.0046,9,1463
+at -0.4 s,Ball defender's speed,4,0.0108,0.0038,0.0192,0.0091,0.0095,9,1463
+at -0.4 s,Screener's position,8,0.0108,0.0039,0.0221,0.0033,0.007,10,1463
+at -0.4 s,"Closeness (handler to screener, 0-1)",1,0.0096,0.0051,0.0148,0.0035,0.0091,10,1463
+at -0.4 s,"Position groups (guard, wing, big)",12,0.0074,-0.0025,0.0191,0.0092,0.0091,6,1463
+at -0.4 s,Handler's position,8,0.0063,0.0013,0.0148,0.0025,0.0033,9,1463
+at -0.4 s,Screen set,1,0.0035,-0.0028,0.0129,0.0031,0.0033,5,1463
+at -0.4 s,Handler's level changing,2,0.0019,-0.0024,0.0073,0.0027,-7e-04,5,1463
+at -0.4 s,Handler's speed,4,0.0011,-0.0022,0.0049,0.0018,-0.0012,5,1463
+at -0.4 s,Screener's level changing,1,4e-04,1e-04,9e-04,2e-04,1e-04,8,1463
+at -0.4 s,Handler's level,2,3e-04,-3e-04,9e-04,3e-04,0,7,1463
+at -0.4 s,Screener's level,2,2e-04,-9e-04,0.0017,9e-04,-5e-04,4,1463
+before the pick frame,"Ball defender's gaps to handler, screener and screen spot",21,0.084,0.0516,0.1259,0.037,0.0733,10,1463
+before the pick frame,"Big's gaps to handler, screener and screen spot",21,0.0579,0.0286,0.1062,0.0297,0.0368,10,1463
+before the pick frame,Other three defenders (all measures),57,0.0579,0.0266,0.1034,0.0276,0.0369,9,1463
+before the pick frame,Other three attackers (all measures),57,0.042,0.0116,0.0883,0.0206,0.025,9,1463
+before the pick frame,Big's level changing,2,0.041,0.0205,0.0725,0.0387,0.0104,10,1463
+before the pick frame,Ball defender's level,3,0.0396,0.012,0.0787,0.0053,0.0393,9,1463
+before the pick frame,Ball defender's level changing,2,0.0342,0.0186,0.0574,0.0016,0.0323,10,1463
+before the pick frame,In-game tendencies (5 shares),5,0.0311,0.0119,0.0524,0.0241,0.0115,9,1463
+before the pick frame,Big's level,3,0.0273,0.0114,0.045,0.0206,0.0103,8,1463
+before the pick frame,Big's speed,4,0.0232,0.0133,0.034,0.0233,0.0022,9,1463
+before the pick frame,Time to act,1,0.0153,0.0075,0.0234,0.0129,0.0145,9,1463
+before the pick frame,"Position groups (guard, wing, big)",12,0.0123,0.0031,0.0239,0.0125,0.0135,9,1463
+before the pick frame,"Closeness (handler to screener, 0-1)",1,0.0113,0.0031,0.0205,0.0026,0.0105,8,1463
+before the pick frame,Screener's speed,4,0.0101,0.0017,0.0181,0.0068,0.0034,7,1463
+before the pick frame,Ball defender's speed,4,0.0092,0.0041,0.0156,0.0074,0.0089,9,1463
+before the pick frame,Big's position,10,0.0089,-0.0035,0.0197,0.0071,0.0032,7,1463
+before the pick frame,Screener's position,8,0.0083,-5e-04,0.0217,5e-04,0.0075,8,1463
+before the pick frame,Screen set,1,0.0074,-1e-04,0.0196,0.0045,0.0069,6,1463
+before the pick frame,Handler's position,8,0.0067,0,0.017,0.0023,0.0034,9,1463
+before the pick frame,Handler's level changing,2,0.0057,0.002,0.0104,0.0034,0.0033,9,1463
+before the pick frame,Ball defender's position,10,0.0035,-0.0023,0.0091,0.0028,0.0016,6,1463
+before the pick frame,Handler's speed,4,0.0019,-8e-04,0.0041,0.0018,3e-04,8,1463
+before the pick frame,Handler's level,2,6e-04,-4e-04,0.0017,3e-04,7e-04,5,1463
+before the pick frame,Screener's level,2,4e-04,-1e-04,0.001,1e-04,3e-04,8,1463
+before the pick frame,Screener's level changing,1,0,-3e-04,2e-04,-1e-04,-1e-04,6,1463
+pick frame to +1 s,"Ball defender's gaps to handler, screener and screen spot",21,0.1391,0.1192,0.1621,0.0786,0.1304,10,1463
+pick frame to +1 s,"Big's gaps to handler, screener and screen spot",21,0.0981,0.0675,0.1412,0.0785,0.0438,10,1463
+pick frame to +1 s,Ball defender's level,3,0.0818,0.0519,0.1277,0.0059,0.0811,10,1463
+pick frame to +1 s,Big's level,3,0.077,0.0587,0.1016,0.0725,0.014,10,1463
+pick frame to +1 s,Big's position,10,0.0526,0.0463,0.0586,0.0508,0.006,10,1463
+pick frame to +1 s,Big's level changing,2,0.049,0.027,0.0781,0.0473,0.0161,10,1463
+pick frame to +1 s,Other three defenders (all measures),57,0.0458,0.0263,0.0741,0.026,0.0278,10,1463
+pick frame to +1 s,Other three attackers (all measures),57,0.0307,0.0127,0.0589,0.0194,0.0204,10,1463
+pick frame to +1 s,Big's speed,4,0.0291,0.0238,0.0346,0.0259,0.007,10,1463
+pick frame to +1 s,Ball defender's position,10,0.0268,0.0207,0.0323,0.0019,0.0262,10,1463
+pick frame to +1 s,"Closeness (handler to screener, 0-1)",1,0.0213,0.0147,0.0292,0.0042,0.0201,10,1463
+pick frame to +1 s,In-game tendencies (5 shares),5,0.0201,0.0081,0.0333,0.0156,0.0101,9,1463
+pick frame to +1 s,Ball defender's speed,4,0.017,0.0126,0.0217,0.0144,0.0157,10,1463
+pick frame to +1 s,Ball defender's level changing,2,0.0167,0.0085,0.0287,0.0019,0.0161,10,1463
+pick frame to +1 s,Screener's speed,4,0.0137,0.0098,0.0175,0.007,0.0053,10,1463
+pick frame to +1 s,Time to act,1,0.0116,0.0057,0.0171,0.0098,0.01,9,1463
+pick frame to +1 s,Screen set,1,0.0095,0.002,0.0196,0.0051,0.0091,8,1463
+pick frame to +1 s,Screener's position,8,0.0089,7e-04,0.022,0.003,0.0061,8,1463
+pick frame to +1 s,Handler's speed,4,0.0085,0.0034,0.0142,0.0029,0.0068,8,1463
+pick frame to +1 s,"Position groups (guard, wing, big)",12,0.0063,-1e-04,0.0133,0.0067,0.0076,8,1463
+pick frame to +1 s,Handler's position,8,0.0035,-0.0016,0.0113,0.0016,0.0024,5,1463
+pick frame to +1 s,Screener's level,2,0.0021,-5e-04,0.0061,0.0013,0.0012,7,1463
+pick frame to +1 s,Handler's level,2,3e-04,-5e-04,0.0013,2e-04,1e-04,6,1463
+pick frame to +1 s,Screener's level changing,1,1e-04,-8e-04,0.0013,-2e-04,-1e-04,3,1463
+pick frame to +1 s,Handler's level changing,2,-0.0017,-0.0037,0,-0.0011,-0.0015,4,1463

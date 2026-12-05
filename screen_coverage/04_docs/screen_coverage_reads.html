@@ -342,8 +342,9 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
             <tr><td class="lead">Log loss</td><td>How surprised the model is by the real coverage. Lower is better. An even 20% guess on all five scores 1.609</td></tr>
             <tr><td class="lead">Main curve</td><td>Fixed time weights that grade the model on the moments a ball handler can use (details in Status)</td></tr>
             <tr><td class="lead">Past-only (v2)</td><td>Every input built only from what had happened by the prediction moment. v1 was the earlier build, live until 2026-11-12</td></tr>
-            <tr><td class="lead">Logistic baseline</td><td>A simpler multinomial logistic model, also never told when the screen comes</td></tr>
-            <tr><td class="lead">Tonight's tendencies</td><td>This defense's share of each coverage on its earlier screens in the same game</td></tr>
+            <tr><td class="lead">Logistic baseline</td><td>A ridge multinomial logistic model on the live model's inputs at the current frame only, also never told when the screen comes (since 2026-12-05)</td></tr>
+            <tr><td class="lead">One-moment transformer</td><td>The live network trained on the current frame only, kept to measure what the 0.8 s history adds</td></tr>
+            <tr><td class="lead">Tonight's tendencies</td><td>This defense's share of each coverage on its screens in earlier possessions of the same game (since 2026-12-05)</td></tr>
           </tbody>
         </table>
       </div>
@@ -354,15 +355,15 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
   <section id="status">
     <div class="head">
       <h2>Status</h2>
-      <p class="sub">Where the project stands as of 2026-11-29</p>
+      <p class="sub">Where the project stands as of 2026-12-05</p>
     </div>
     <ul class="tight">
       <li>Work now follows the coverage product plan (owner, 2026-11-21) · Phase 2 done, the live model is frozen as a release and reproduces exactly. Phase 3's play review Pass 1 done (50 of 50) and summarised in <span class="file">docs/project/coverage_review_findings.md</span>. The blind repeat of 12 plays is due about 2026-11-26. Phase 4 timing audit, episode rules and eligibility done (<span class="file">docs/project/coverage_timing_audit.md</span>). The owner set the window end at +1.5 s and a stop at the handler's pass (2026-11-24), then the main curve as the primary score and the "Forecast helpful from" rule (2026-11-27). Phase 5a done the same day, evaluation policy frozen and the live model scored on the new rows (<span class="file">docs/project/coverage_evaluation_report.md</span>). 5b the same night, the live architecture retrained on those rows as the matched baseline for Phase 6. Phase 6 later that night, three model changes tested against it (<span class="file">docs/project/coverage_experiments.md</span>). B2 reads the screen better after the marker but falls one switch short of the switch-alert condition. The owner made B2 live on 2026-11-28 (release live_2026-11-28_pairs), then the same night trailing B2, the same model with speeds over shorter past-only spans (release live_2026-11-28_trailing). Phase 7's core pieces are done · export schema 2, the Observed Cues card, the Scout tab and the answer-leak audit. Still open against the plan · a forecast on phone-width courts, the no-clear-favorite state (owner's rule pending) and reviewed-pattern filters (after Pass 2)</li>
-      <li>Live model · time-aware transformer with v2 past-only inputs, the four screen players' guard, wing or big in its switch decision only, and since 2026-11-28 the two screen defenders' distance and closing speed to the handler and to the screener, trained on the episode rows to +1.5 s. Since later that night its speeds are measured over 0.08 s (trailing B2), and since 2026-11-29 it no longer reads change of direction. On the play viewer's Coverage Prediction card</li>
-      <li>Weak spot · switch and under + show are mostly missed on the main curve (27% and 20% caught). With a guard on the screener 46% of switches are caught</li>
+      <li>Live model · time-aware transformer with v2 past-only inputs, the four screen players' guard, wing or big in its switch decision only, and since 2026-11-28 the two screen defenders' distance and closing speed to the handler and to the screener, trained on the episode rows to +1.5 s. Since later that night its speeds are measured over 0.08 s (trailing B2), and since 2026-11-29 it no longer reads change of direction. Since 2026-12-05 tonight's tendencies count only screens from earlier possessions. On the play viewer's Coverage Prediction card</li>
+      <li>Weak spot · switch and under + show are mostly missed on the main curve (26% and 22% caught). With a guard guarding the screener 48% of switches are caught</li>
       <li>Past-only rule confirmed by a test</li>
       <li>Graded mainly on the moments a ball handler can use (main curve), since 2026-11-15</li>
-      <li>One baseline only, the logistic model that is also never told when the screen comes</li>
+      <li>Two one-moment comparisons since 2026-12-05 · the logistic baseline on the live model's inputs at the current frame, and the same transformer without history. The network carries the gain (0.097 of the 0.104 over the logistic), the 0.8 s history adds 0.007</li>
       <li>Lane, two-step timing and hoop-speed experiments tested and dropped</li>
     </ul>
     <div class="tablewrap">
@@ -377,14 +378,15 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
             <li>Since later on 2026-11-29 each play is read with the court as turned and mirrored, blended within 1 ft of the middle, so the read no longer jumps when the screener crosses the middle. Same networks. <span class="file">56_promote_blend.R</span></li>
             <li>Since 2026-11-30 it also reads screen-set inputs, taking SkillCorner's pick frame as when the screen was set · a screen-set flag, level and position from the screen spot after it, highest and lowest level since it, depth against the handler, and the screen defenders' gaps to the spot. Level hold frozen at the screen. <span class="file">58_promote_spot.R</span></li>
             <li>Since 2026-12-01 each player's history is 5 moments 0.2 s apart (0.8 s) instead of 9 (1.6 s). With 8 random starts on each side it beat the 1.6 s history by 0.006 (0.001 to 0.012). <span class="file">61_promote_short.R</span></li>
+            <li>Since 2026-12-05 tonight's tendencies count only screens from earlier possessions, readable 1 s after each pick frame. A screen earlier in the same possession no longer counts. Retrained with the same starts. <span class="file">66_promote_prior.R</span></li>
             <li>Since 2026-11-19 the final layer is split. The switch part also reads the four screen players' guard, wing or big (refitted without the graded game). Under or over and show or drop never see them</li>
             <li>Training stops on the main-curve score, 4 random starts averaged (since 2026-11-15)</li>
             <li>All 10 held-out games exported to the Coverage Read card (<span class="file">06_export_live.R</span>, export schema 2 since 2026-11-28 · 1,496 screens to +1.5 s with each frame's status)</li>
-            <li>Main-curve score 1.065 for the full coverage (0.662 ball handler's defender, 0.765 screener's defender), 0.586 after the screen</li>
-            <li>The model it replaced (the same with a 1.6 s history, blended, kept in <span class="file">02_cache/v2_spot_2026-11-30/</span>) · 1.075, 0.601 after the screen. 0.010 better on the main curve (0.001 to 0.020), in 8 of 10 games</li>
+            <li>Main-curve score 1.064 for the full coverage (0.662 ball handler's defender, 0.763 screener's defender), 0.588 after the screen</li>
+            <li>The model it replaced (the same with tendencies from the whole game so far, kept in <span class="file">02_cache/v2_short_2026-12-01/</span>) · 1.065, 0.586 after the screen. 0.001 better on the main curve, 95% CI [−0.002, 0.003], in 6 of 10 games. Made live as a change of rule</li>
           </ul></td></tr>
           <tr><td class="lead">Frozen release</td><td><ul>
-            <li>Release <span class="file">live_2026-12-01_short</span>, frozen 2026-12-01 (<span class="file">61_promote_short.R</span>). The earlier releases <span class="file">live_2026-11-30_spot</span> (<span class="file">58_promote_spot.R</span>), <span class="file">live_2026-11-29_blend</span> (<span class="file">56_promote_blend.R</span>), <span class="file">live_2026-11-29_noturn</span> (<span class="file">52_promote_noturn.R</span>), <span class="file">live_2026-11-28_trailing</span> (<span class="file">47_promote_trailing.R</span>), <span class="file">live_2026-11-28_pairs</span> (<span class="file">43_promote_pairs.R</span>) and <span class="file">live_2026-11-19_switch_positions</span> (<span class="file">34_freeze_release.R</span>) stay in place for rollback</li>
+            <li>Release <span class="file">live_2026-12-05_prior</span>, frozen 2026-12-05 (<span class="file">66_promote_prior.R</span>). The earlier releases <span class="file">live_2026-12-01_short</span> (<span class="file">61_promote_short.R</span>), <span class="file">live_2026-11-30_spot</span> (<span class="file">58_promote_spot.R</span>), <span class="file">live_2026-11-29_blend</span> (<span class="file">56_promote_blend.R</span>), <span class="file">live_2026-11-29_noturn</span> (<span class="file">52_promote_noturn.R</span>), <span class="file">live_2026-11-28_trailing</span> (<span class="file">47_promote_trailing.R</span>), <span class="file">live_2026-11-28_pairs</span> (<span class="file">43_promote_pairs.R</span>) and <span class="file">live_2026-11-19_switch_positions</span> (<span class="file">34_freeze_release.R</span>) stay in place for rollback</li>
             <li>Read-only copies of the 50 fold files and networks, the episode caches they read, the position groups and the site's coverage files in <span class="file">02_cache/releases/</span></li>
             <li>Manifest with commit, R and package versions, folds, starts, best epochs, standardisation and a hash of every file in <span class="file">03_outputs/releases/</span></li>
             <li>Rerunning the saved networks gives the saved probabilities on all 10 held-out games (largest difference 7e-8)</li>
@@ -399,12 +401,15 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
             <li>Narrow and flat curves kept as checks</li>
           </ul></td></tr>
           <tr><td class="lead">Baseline</td><td><ul>
-            <li>Logistic, never told the timing, v2</li>
-            <li>Plus a version without tonight's tendencies</li>
+            <li>Since 2026-12-05, a ridge multinomial logistic on the live model's 245 inputs at the current frame, in fixed player slots (<span class="file">63_logistic_nohist.R</span>, <span class="file">R/nohist_logistic.R</span>). Main curve 1.168</li>
+            <li>The one-moment transformer, the live network with <span class="file">--history=none</span>. Main curve 1.071</li>
+            <li>The 26-input logistic it replaced · 1.192. The new baseline beats it by 0.025, 95% CI [0.003, 0.044], in 7 of 10 games</li>
+            <li>All compared in <span class="file">65_compare_models.R</span> (<span class="file">03_outputs/model_comparison/</span>)</li>
           </ul></td></tr>
           <tr><td class="lead">Past-only test</td><td><ul>
             <li>Passes 199 of 199 sampled prediction rows, both models, from −2 s to +1.5 s</li>
             <li>Rerun on the new live model's four networks, with the pair channels rebuilt from raw tracking (<span class="file">42_test_past_only_episodes.R</span>)</li>
+            <li>Since 2026-12-05 a second pass scrambles earlier screens in the same possession. Tonight's tendencies stay unchanged on 199 of 199 rows, and the old whole-game rule changes on 106 of the 108 rows where such a screen is readable</li>
           </ul></td></tr>
           <tr><td class="lead">Calibration</td><td><ul>
             <li>Checked 2026-11-15 and again for the 2026-11-28 model (<span class="file">15_calibration.R</span>)</li>
@@ -545,8 +550,8 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
       <ul class="tight">
         <li>Movement read from −1.2 s to −0.4 s for each player</li>
         <li>Closest-approach memory looks back from −2.4 s</li>
-        <li>A coverage joins tonight's tendencies 1 s after its own pick frame
-          <ul><li>So a re-screen's first coverage (pick frame −1.2 s) counts only from −0.2 s</li></ul>
+        <li>A coverage joins tonight's tendencies 1 s after its own pick frame, and only once its possession has ended (since 2026-12-05)
+          <ul><li>So a re-screen's first coverage never counts for the re-screen, even 5 s later</li></ul>
         </li>
         <li>Nothing right of the red line enters. <span class="file">05_test_past_only.R</span> checks this by scrambling it</li>
       </ul>
@@ -584,7 +589,7 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
             <tr><td class="fname">Present</td><td>Whether he was tracked then. Gaps up to 0.08 s filled from earlier frames only. Longer gaps marked missing</td></tr>
             <tr class="group"><td colspan="2">The screen as a whole (9 numbers, at the prediction moment)</td></tr>
             <tr><td class="fname">Time to act</td><td>Shot clock or game clock, whichever runs out first (at most 24 s)</td></tr>
-            <tr><td class="fname">Tonight's tendencies (5)</td><td>This defense's share of each coverage on its earlier screens tonight, counting only coverages a bench could already read (1 s after each pick frame). Blended with an even 20% split early in a game. No other game's coverages</td></tr>
+            <tr><td class="fname">Tonight's tendencies (5)</td><td>This defense's share of each coverage on its screens in earlier possessions tonight, counting only coverages a bench could already read (1 s after each pick frame). Blended with an even 20% split early in a game. No other game's coverages</td></tr>
             <tr><td class="fname">Closeness</td><td>Handler-to-screener distance on a 0-1 scale. About 1 at the screen, 0.25 at 15 ft</td></tr>
             <tr><td class="fname">Closest-approach memory (2)</td><td>The closest the handler and screener have been in the last 2 s, and how long ago</td></tr>
             <tr class="group"><td colspan="2">Not given to the model</td></tr>
@@ -602,7 +607,7 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
       </div>
       <ul class="tight small">
         <li>Code in <span class="file">R/past_only.R</span> (measures), <span class="file">02_build_sequences.R</span> and <span class="file">R/seq_transformer.R</span> (model)</li>
-        <li>The logistic baseline reads a smaller set. The four screen players at the moment and 0.24 s before (distances, levels, how fast the levels change), time to act, tonight's tendencies and closeness</li>
+        <li>Since 2026-12-05 the logistic baseline reads the same measures at the current frame only, 245 numbers in fixed player slots (the four screen players, then the other three attackers and three defenders, each ordered by distance to the screener). Until then it read 26 numbers about the four screen players at the moment and 0.24 s before</li>
       </ul>
     </div>
   </section>
@@ -716,6 +721,7 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
             <li>After · −0.098 (−0.120 to −0.075)</li>
           </ul>
         </li>
+        <li>Since 2026-12-05 the live model's main curve is 1.064, the one-moment transformer's 1.071 and the one-moment logistic baseline's 1.168. Before the screen 1.245, 1.249 and 1.320. After it 0.588, 0.588 and 0.889 (<span class="file">03_outputs/model_comparison/scores.csv</span>)</li>
         <li>Since 2026-11-28 the matrices and Example Play below show the live model (trailing speeds and pair distances since that night). Other tables in this section were measured on earlier live models. The current model's full results are on <span class="file">screen_coverage_model.html</span></li>
         <li>Main-curve stopping
           <ul>
@@ -1764,6 +1770,22 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
       <p class="sub">Every change to the models or this page, newest first</p>
     </div>
     <div class="log">
+      <div class="entry">
+        <time datetime="2026-12-05">2026-12-05</time>
+        <div>
+          <h3>Tendencies from earlier possessions · live. One-moment baselines</h3>
+          <ul class="tight">
+            <li>The owner asked that tonight's tendencies count only screens from earlier possessions. New <span class="file">62_prior_tendencies.R</span> (<span class="file">so_far_shares(scope = "prior_possessions")</span> in <span class="file">R/past_only.R</span>). A coverage still waits 1 s after its pick frame</li>
+            <li>Live network retrained with <span class="file">--tendencies=prior</span>, starts 1–4. New <span class="file">66_promote_prior.R</span> keeps the outgoing folds in <span class="file">02_cache/v2_short_2026-12-01/</span>, blends both orientations, reruns the site exports and freezes release <span class="file">live_2026-12-05_prior</span> (67 files, rerun from the copies matches exactly)</li>
+            <li>On the 1,463 graded screens · main curve 1.064 against 1.065, 0.001 better, 95% CI [−0.002, 0.003], 6 of 10 games. Before the screen 1.245, after 0.588. Top coverage right at −0.4 s 56.6%, at the pick frame 70.0%. Switch AUC 0.80</li>
+            <li>New logistic baseline on the live model's inputs at the current frame (<span class="file">63_logistic_nohist.R</span>), 1.168. It beats the 26-input logistic by 0.025, 95% CI [0.003, 0.044]</li>
+            <li>New one-moment transformer (<span class="file">--history=none</span>), 1.071. Over the logistic the network gains 0.097, 95% CI [0.089, 0.106], in all 10 games. The 0.8 s history adds 0.007, 95% CI [−0.001, 0.017], in 7 of 10, and 0.000 after the screen</li>
+            <li>Past-only test passes on the new networks (199 of 199), with a second pass that scrambles earlier screens in the same possession</li>
+            <li>Switch with a guard guarding the screener recounted (<span class="file">23_call_diagnostics.R</span>, <span class="file">switch_by_screener_defender.csv</span>) · 60 screens, 32% switched, 48% of switches caught, against 18% with a big</li>
+            <li>Model page, site tab, Example Play and matrices updated</li>
+          </ul>
+        </div>
+      </div>
       <div class="entry">
         <time datetime="2026-12-01">2026-12-01 (afternoon)</time>
         <div>

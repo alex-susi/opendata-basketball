@@ -1,0 +1,49 @@
+model,label,score,mean,lo,hi
+live,Live transformer,main,1.0639,1.0304,1.1014
+nohist_transformer,One-moment transformer,main,1.0707,1.0409,1.1051
+nohist_logistic,One-moment logistic,main,1.1678,1.1381,1.2011
+previous_live,Previous live transformer (game-long tendencies),main,1.0648,1.0314,1.1017
+logistic_26_inputs,26-input logistic (until 2026-12-05),main,1.1924,1.1641,1.22
+league_mix,League mix of the other games,main,1.4598,1.4287,1.4946
+tendencies_alone,In-game tendencies alone,main,1.4495,1.4135,1.4852
+even_split,Even split,main,1.6094,1.6094,1.6094
+live,Live transformer,main_guard,0.6617,0.6211,0.7023
+nohist_transformer,One-moment transformer,main_guard,0.6664,0.6256,0.7073
+nohist_logistic,One-moment logistic,main_guard,0.7267,0.6903,0.7644
+previous_live,Previous live transformer (game-long tendencies),main_guard,0.6621,0.6225,0.7012
+logistic_26_inputs,26-input logistic (until 2026-12-05),main_guard,0.7346,0.6936,0.7766
+league_mix,League mix of the other games,main_guard,0.8639,0.819,0.9128
+tendencies_alone,In-game tendencies alone,main_guard,0.8693,0.8288,0.9118
+even_split,Even split,main_guard,1.0163,0.9969,1.0359
+live,Live transformer,main_big,0.7632,0.7248,0.8031
+nohist_transformer,One-moment transformer,main_big,0.7686,0.7326,0.806
+nohist_logistic,One-moment logistic,main_big,0.8149,0.7746,0.8574
+previous_live,Previous live transformer (game-long tendencies),main_big,0.7653,0.7254,0.8072
+logistic_26_inputs,26-input logistic (until 2026-12-05),main_big,0.8384,0.8019,0.8752
+league_mix,League mix of the other games,main_big,1.0133,0.985,1.0431
+tendencies_alone,In-game tendencies alone,main_big,0.9799,0.9422,1.0197
+even_split,Even split,main_big,1.0163,0.9969,1.0359
+live,Live transformer,every_frame,1.0203,0.9928,1.048
+nohist_transformer,One-moment transformer,every_frame,1.023,0.9987,1.0489
+nohist_logistic,One-moment logistic,every_frame,1.1727,1.1489,1.1977
+previous_live,Previous live transformer (game-long tendencies),every_frame,1.0209,0.9937,1.0481
+logistic_26_inputs,26-input logistic (until 2026-12-05),every_frame,1.1869,1.1607,1.2111
+league_mix,League mix of the other games,every_frame,1.4598,1.4287,1.4946
+tendencies_alone,In-game tendencies alone,every_frame,1.4495,1.4135,1.4852
+even_split,Even split,every_frame,1.6094,1.6094,1.6094
+live,Live transformer,before,1.2449,1.2106,1.2812
+nohist_transformer,One-moment transformer,before,1.2493,1.2193,1.2833
+nohist_logistic,One-moment logistic,before,1.3202,1.2787,1.3582
+previous_live,Previous live transformer (game-long tendencies),before,1.2472,1.2126,1.2833
+logistic_26_inputs,26-input logistic (until 2026-12-05),before,1.336,1.2992,1.3698
+league_mix,League mix of the other games,before,1.4598,1.4287,1.4946
+tendencies_alone,In-game tendencies alone,before,1.4495,1.4135,1.4852
+even_split,Even split,before,1.6094,1.6094,1.6094
+live,Live transformer,after,0.5883,0.5614,0.611
+nohist_transformer,One-moment transformer,after,0.5878,0.5573,0.6152
+nohist_logistic,One-moment logistic,after,0.8889,0.8527,0.9248
+previous_live,Previous live transformer (game-long tendencies),after,0.5857,0.5611,0.6074
+logistic_26_inputs,26-input logistic (until 2026-12-05),after,0.9003,0.8692,0.9301
+league_mix,League mix of the other games,after,1.4598,1.4287,1.4946
+tendencies_alone,In-game tendencies alone,after,1.4495,1.4135,1.4852
+even_split,Even split,after,1.6094,1.6094,1.6094

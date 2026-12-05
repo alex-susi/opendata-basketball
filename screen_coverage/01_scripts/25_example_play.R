@@ -100,8 +100,8 @@ inputs <- setNames(lapply(shown, four), shown)
 ctx <- S$ctx[rows, ]
 screen <- list(tta = round(X$tta_now, 1), d_hs = round(X$d_hs, 1), closeness = round(X$closeness, 2),
                hs_min = round(ctx[, "hs_min"], 1), since_hs_min = round(ctx[, "since_hs_min"], 2),
-               n_so_far = as.integer(X$n_so_far))
-probs <- list(live = round(100 * SQ$prob[rows, ], 1), baseline = round(100 * L$prob[["no timing, + closeness"]][rows, ], 1))
+               n_so_far = as.integer(attr(load_tendencies(root, L), "n_counted")[rows]))
+probs <- list(live = round(100 * SQ$prob[rows, ], 1), baseline = round(100 * load_baseline(root, L)[rows, ], 1))
 stopifnot(!anyNA(probs$live), !anyNA(probs$baseline))
 
 out <- list(screen = SCREEN, game = 188630, call = X$call[1], calls = L$calls, offs = X$off,

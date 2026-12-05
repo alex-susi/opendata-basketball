@@ -47,7 +47,7 @@ CALLS <- L$calls
 SQ <- load_seqheads(root)
 TF <- "live transformer"
 LB <- "logistic baseline"
-prob <- list(SQ$prob, L$prob[["no timing, + closeness"]])
+prob <- list(SQ$prob, load_baseline(root, L))
 names(prob) <- c(TF, LB)
 stopifnot(!anyNA(unlist(prob)))
 

@@ -13,9 +13,12 @@
 #      always the handler, 0 = always the screener), and the handler's three-point attempt rate from the shots
 #      aggregates. The model is never given these. Season aggregates cover 293 games including these 10, so this is
 #      descriptive only
+#   5  The screener's defender's position group · the group the live model's switch part reads (guard, wing or big,
+#      refitted without the graded game, 28_fold_positions.R), with each group's switch share, the model's average
+#      main-curve P(Switch) and the main-curve switch recall of the top call
 #
 # Writes screen_coverage/03_outputs/call_diagnostics/: recall_by_time.csv, prior_corrected.csv, switch_by_team.csv,
-# switch_by_habit.csv, by_roles.csv, recall_by_time.png.
+# switch_by_habit.csv, by_roles.csv, switch_by_screener_defender.csv, recall_by_time.png.
 ## ═════════════════════════════════════════════════════════════════════════════
 
 suppressPackageStartupMessages({
@@ -42,6 +45,8 @@ options(width = 200)
 
 L <- load_logistic(root)
 X <- copy(L$X)
+# How many earlier readable screens count in the in-game tendencies (earlier possessions only since 2026-12-05).
+X[, n_so_far := attr(load_tendencies(root, L), "n_counted")]
 P <- copy(L$P)
 CALLS <- L$calls
 SQ <- load_seqheads(root)
@@ -191,4 +196,34 @@ setcolorder(br, c("grouping", "group", "group_screens", "call", "share_of_group"
 fwrite(br[, lapply(.SD, function(v) if (is.numeric(v)) round(v, 4) else v)], file.path(out_dir, "by_roles.csv"))
 cat("\nCall shares and recall by who is in the screen:\n")
 print(br[, .(grouping, group, n = group_screens, call, share = round(share_of_group, 3), recall = round(recall, 3), precision = round(precision, 3))])
+
+
+
+
+
+## ═════════════════════════════════════════════════════════════════════════════
+## 06 - THE SCREENER'S DEFENDER'S POSITION GROUP -------------------------------
+## ═════════════════════════════════════════════════════════════════════════════
+
+# Each screen's screener's defender in his own held-out fold's groups (aliases tried when the raw id is absent).
+PB <- readRDS(file.path(root, "screen_coverage", "02_cache", "experiments", "personnel", "positions_by_fold.rds"))
+sd_group <- vapply(seq_len(nrow(P)), function(i) {
+  fo <- PB$folds[[as.character(P$game_id[i])]]
+  j <- match(P$SD[i], fo$pid)
+  if (is.na(j)) j <- match(canon(P$SD[i]), fo$pid)
+  if (is.na(j)) NA_character_ else fo$pos[j]
+}, "")
+k_sw <- match("switch", CALLS)
+p_sw <- X[w_main > 0, .(p = sum(w_main * SQ$prob[.I, k_sw])), by = idx]
+sg <- rbindlist(lapply(c("guard", "wing", "big"), function(g) {
+  s <- which(sd_group == g)
+  rr <- X$idx %in% s & X$call == "switch" & X$w_main > 0
+  data.table(group = g, screens = length(s), switched = mean(P$call[s] == "switch"),
+             mean_p_switch = mean(p_sw$p[match(s, p_sw$idx)]),
+             switch_recall = sum(X$w_main[rr & top == k_sw]) / sum(X$w_main[rr]))
+}))
+fwrite(sg[, lapply(.SD, function(v) if (is.numeric(v) && !is.integer(v)) round(v, 4) else v)],
+       file.path(out_dir, "switch_by_screener_defender.csv"))
+cat("\nSwitch read by the screener's defender's position group (main curve):\n")
+print(sg)
 cat("\nWrote", out_dir, "\n")

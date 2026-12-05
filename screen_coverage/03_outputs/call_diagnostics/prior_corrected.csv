@@ -1,11 +1,11 @@
 rule,call,actual_screens,read_screens,recall,precision,accuracy
-largest probability,over + show,497,574.5562,0.6921,0.5987,0.5665
-largest probability,over + drop,483,601.5297,0.7147,0.5739,0.5665
-largest probability,under + drop,163,100.3056,0.3687,0.5992,0.5665
-largest probability,under + show,109,56.8849,0.2269,0.4348,0.5665
-largest probability,switch,211,129.7236,0.2597,0.4224,0.5665
-largest probability / call share,over + show,497,368.539,0.5077,0.6847,0.5071
-largest probability / call share,over + drop,483,398.6845,0.5402,0.6544,0.5071
-largest probability / call share,under + drop,163,210.2191,0.5329,0.4132,0.5071
-largest probability / call share,under + show,109,220.4851,0.4803,0.2375,0.5071
-largest probability / call share,switch,211,265.0722,0.4239,0.3374,0.5071
+largest probability,over + show,497,573.5284,0.69,0.5979,0.5645
+largest probability,over + drop,483,603.7379,0.716,0.5728,0.5645
+largest probability,under + drop,163,99.0345,0.3632,0.5978,0.5645
+largest probability,under + show,109,55.7779,0.2185,0.427,0.5645
+largest probability,switch,211,130.9213,0.2562,0.413,0.5645
+largest probability / call share,over + show,497,365.3312,0.5044,0.6862,0.5063
+largest probability / call share,over + drop,483,397.2474,0.5369,0.6527,0.5063
+largest probability / call share,under + drop,163,208.9249,0.5299,0.4135,0.5063
+largest probability / call share,under + show,109,214.0832,0.4676,0.2381,0.5063
+largest probability / call share,switch,211,277.4133,0.4429,0.3369,0.5063

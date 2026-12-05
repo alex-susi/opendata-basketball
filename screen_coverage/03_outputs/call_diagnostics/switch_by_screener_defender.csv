@@ -1,0 +1,4 @@
+group,screens,switched,mean_p_switch,switch_recall
+guard,60,0.3167,0.2993,0.4771
+wing,274,0.1934,0.2153,0.3687
+big,1129,0.1231,0.1232,0.1831
