@@ -3276,3 +3276,15 @@ The owner asked to rerun the six-setting history grid on the live model, since i
 - **Fixes** · `R/nohist_logistic.R` keeps one-row designs 2-D (42 failed on them). `66_promote_prior.R` quotes paths with spaces and skips the blend and exports once the release exists
 - **Reruns** · 04, 15, 22, 23, 25, 26, 42, 65, 67
 - **Pages** · model page (both copies, artifact) · chip, intro, Model Inputs, Why a Transformer (the 0.104 split into network and history, replacing the "more input" point of the entry above), Results table and gains, accuracy chart, each-defender and each-coverage tables, rare-coverage evidence, Example Play, past-only table, limits, shapes (5 moments, about 46,100 numbers), Under the Hood and the logistic fold (245 inputs, importance and coefficients from `67_baseline_importance.R`). Checked in the browser. Reads page (artifact) · status, key terms, release, baseline, past-only, clock, feature list, change log
+
+## 2026-12-05 — Model page · writing-style pass and site copy (owner's request)
+
+- **Site copy** · `web/public/docs/screen_coverage_model.html` was older than the revised-model commit, so the site's Model tab showed the 2026-12-01 page. Now a byte copy of `screen_coverage/04_docs/` again, artifact republished from the same file
+- **30 approved fixes** (alex-writing-style), one scripted pass with each match count checked
+  - Lede rewritten from the owner's draft (concrete hook, 67% "always over", "This page tests whether…"), unfinished second lede removed
+  - Screen Coverage Importance · typo and capitals fixed, bullets made active, a one-line point added, table Defender column reads Ballhandler's / Screener's, "jump shots"
+  - Why a Transformer · the one-line point now states the finding (most of the gain is the network, history adds little)
+  - Human verbs for the model removed (see, saw and said, is told, look at, sees, saying) and "forecast" → "prediction"
+  - "Ballhandler's defender" capitalized at the start of items, cells and matrix titles. Permutation intervals as [lo, hi] with "95% CI". US spelling. Title case on fold and step headings
+  - One new derived number · the 0.104 log-loss gain read as about 11% more probability on the coverage the defense played (e^0.104 = 1.11)
+- **Checked** · page text rescanned (no semicolons, questions, "X, not Y", lowercase line starts, British spellings or "forecast"), no console errors on the site tab
