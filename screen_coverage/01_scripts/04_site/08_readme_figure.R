@@ -3,8 +3,8 @@
 #   Rscript screen_coverage/01_scripts/04_site/08_readme_figure.R
 #
 # Fall's screen for Marcos (pick-188630-1-12), from the file 04_site/06_example_play.R writes.
-# Left, the half court at -0.4 s with the four screen players' last 1.6 s
-#   (one dot every 0.2 s) and the screener's level.
+# Left, the half court at -0.4 s with the four screen players' last 0.8 s, the live model's history
+#   (one dot every 0.2 s), and the screener's level.
 # Right, the live transformer's five held-out probabilities from -2 s to +1 s, with the main curve's weight shaded.
 #
 # Reads  screen_coverage/03_outputs/example_play/example_play.json
@@ -67,10 +67,10 @@ pos <- rbindlist(lapply(seq_along(EX$pos), function(o) {
 pos[, name := unlist(EX$names)[j]]
 pos[, side := fifelse(j %in% 1:2, "attack", fifelse(j %in% 3:4, "defense", "other"))]
 
-# The still, and each screen player's trail over the last 1.6 s, one dot every 0.2 s.
+# The still, and each screen player's trail over the last 0.8 s, one dot every 0.2 s.
 now <- pos[off == STILL]
-trail <- pos[j <= 4 & off < STILL & off >= STILL - 40L & (STILL - off) %% 5L == 0L]
-stopifnot(nrow(now) == 10L, nrow(trail) == 32L)
+trail <- pos[j <= 4 & off < STILL & off >= STILL - 20L & (STILL - off) %% 5L == 0L]
+stopifnot(nrow(now) == 10L, nrow(trail) == 16L)
 
 # The screener's level: a circle around the hoop at his distance from it at the still.
 offs <- unlist(EX$offs)
@@ -128,11 +128,11 @@ court <- ggplot() +
   scale_colour_manual(values = c(attack = OFFENSE, defense = DEFENSE), guide = "none") +
   scale_y_reverse() +
   coord_fixed(xlim = c(14, 506), ylim = c(402, 14), expand = FALSE) +
-  labs(title = "On the court at −0.4 s",
-       subtitle = "Dots trail each screen player's last 1.6 s") +
+  labs(title = "On the Court at −0.4 s",
+       subtitle = "Dots Trail Each Screen Player's Last 0.8 s") +
   theme_void(base_size = 11) +
-  theme(plot.title = element_text(face = "bold"),
-        plot.subtitle = element_text(colour = MUTED, margin = margin(2, 0, 6, 0)))
+  theme(plot.title = element_text(face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(colour = MUTED, hjust = 0.5, margin = margin(2, 0, 6, 0)))
 
 
 
@@ -163,21 +163,21 @@ probs <- ggplot(live, aes(t, p, colour = call)) +
   scale_colour_manual(values = COLS, name = NULL) +
   scale_x_continuous(breaks = seq(-2, 1, 0.5), labels = function(x) sprintf("%+.1f s", x)) +
   scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 25), labels = function(y) paste0(y, "%")) +
-  labs(title = "What the live model said",
-       subtitle = sprintf("Held-out probabilities. Recorded coverage %s", EX$call),
-       x = "Time from the pick frame", y = NULL) +
+  labs(title = "Live Model's Held-Out Probabilities",
+       subtitle = sprintf("Recorded Coverage · %s", gsub("\\b([a-z])", "\\U\\1", EX$call, perl = TRUE)),
+       x = "Time From the Pick Frame", y = NULL) +
   theme_minimal(base_size = 11) +
-  theme(plot.title = element_text(face = "bold"),
-        plot.subtitle = element_text(colour = MUTED, margin = margin(2, 0, 6, 0)),
+  theme(plot.title = element_text(face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(colour = MUTED, hjust = 0.5, margin = margin(2, 0, 6, 0)),
         legend.position = "bottom",
         panel.grid.minor = element_blank())
 
 # Both panels side by side, saved
 fig <- court + probs +
   plot_layout(widths = c(1, 1.15)) +
-  plot_annotation(title = "Fall's screen for Marcos, Barcelona vs Gran Canaria",
+  plot_annotation(title = "Fall's Screen for Marcos, Barcelona vs Gran Canaria",
                   caption = "SkillCorner tracking, Liga ACB 2025-26, game 188630. Hoop at the top.",
-                  theme = theme(plot.title = element_text(face = "bold", size = 14),
+                  theme = theme(plot.title = element_text(face = "bold", size = 14, hjust = 0.5),
                                 plot.caption = element_text(colour = MUTED)))
 ggsave(file.path(out_dir, "example_play.png"), fig, width = 11, height = 5.2, dpi = 160, bg = "white")
 

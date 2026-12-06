@@ -3345,3 +3345,18 @@ The owner asked to rerun the six-setting history grid on the live model, since i
 - Applications (6 bullets) · Scout tab filters by players, position groups and P(Coverage) at a fixed moment, Predict mode in film sessions, the prediction-card cues as a short list of positions to check, per-defender probabilities for a coach's own screens (teaching or disguising a coverage), the accuracy curve as lead time (57% at −0.4 s, 70% at the pick frame, 34% for always over + show), confident misses worth a film check
 - Future Work (6 bullets) · more tracked games for the rare coverages, a step that predicts the screen itself, linking coverages to the counter and points per chance, the accuracy curve by defense, recalibration before −0.6 s, same-possession history
 - Site copy `web/public/docs/screen_coverage_model.html` updated to match
+
+## 2026-12-06 — README updated to the live model, release live_2026-12-05_prior (owner's request)
+
+- README.md had described the 2026-11-30 model (1.6 s history, 9 moments, 23 measures, 26-number logistic, gain 0.118)
+- Now · 0.8 s history at 5 moments, 44 measures, in-game tendencies from earlier possessions, about 46,100 weights, one-moment ridge logistic (245 numbers) and the no-history transformer as comparisons
+- Numbers from 03_outputs/model_comparison/ and logistic_nohist/importance/ · gain 0.104, 95% CI [0.092, 0.115], history 0.007 [−0.001, 0.017], before-screen 68.2% / 58.9%, top coverage 70.0% vs 63.8% at the pick frame, switch recall 26%, guard on the screener 48%, calibration within 3 points from −0.6 s
+- Key finding on importance now names the ball defender's gaps (0.101 at −0.4 s) first, level fourth
+- 04_site/08_readme_figure.R · trail shortened to the model's 0.8 s, titles in title case and centered, panel title "Live Model's Held-Out Probabilities". Figure rerun, its curves now match the live model (over + drop 50% at −0.4 s)
+- Prose 997 words without tables, code and headings
+
+## 2026-12-06 — README · "no metaphors" pass (owner's request)
+
+- Model, data and metrics no longer get human verbs: "gives" → "contains", "gets ... right" → "top coverage ... is right", "feed" → "are the input to", "leads" → "is the top coverage", "stated probabilities" → "predicted probabilities", "screens lose tracking" → "have a screen player untracked", "tendencies leave out on purpose" → "I left out", "points it gave up" → "points that followed"
+- Finding 4 now has the model as subject (the defender itself did not "beat" anything), finding 6 states recall plainly in place of "mostly missed", the overview tests "a model of" the players' movement
+- Small trims to stay at 1,000 prose words (without tables, code and headings)
