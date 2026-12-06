@@ -206,12 +206,13 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
 <div class="shell">
   <nav class="toc" id="toc" aria-label="Contents">
     <ul>
-      <li class="toc-sec"><a href="#question">The Question</a>
+      <li class="toc-sec"><a href="#question">Introduction</a>
         <ul class="toc-sub"><li><a href="#coverages">Screen Coverage Importance</a></li><li><a href="#terms">Key Terms</a></li></ul></li>
       <li class="toc-sec"><a href="#inputs">Model Inputs</a>
         <ul class="toc-sub">
+          <li><a href="#what-transformer">What a Transformer Is</a></li>
           <li><a href="#why-transformer">Why a Transformer</a></li>
-          <li><a href="#clock">Past-Only on the Clock</a></li>
+          <li><a href="#clock">Past-Only Inputs on a Timeline</a></li>
           <li><a href="#features">Full Feature List</a></li>
         </ul></li>
       <li class="toc-sec"><a href="#grading">Grading</a>
@@ -233,30 +234,27 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
 <main class="page">
   <header>
     <h1>Screen Coverage Model</h1>
-    <p class="lede">The pick-and-roll is one of the oldest and most common actions in basketball. An on-ball screen forces the defense to pick a coverage on the fly, and each coverage leaves the ballhandler a different opening (a mismatch, a pull-up, a slip). If the ballhandler knows the coverage early, he can pick his counter sooner. Over + show and over + drop are 67% of ball screens in these ten games, so "always over" is right two times in three. This page tests whether the ten players' movement predicts the coverage before the screen is set.</p>
+    <p class="lede">The pick-and-roll is one of the oldest and most common actions in basketball. An on-ball screen forces the defense to react quickly, and the ballhandler must respond quickly to create an advantage. If the ballhandler can read the coverage early, he can pick his counter sooner. This project builds a model that uses the ten players' movement and positions to predict the screen coverage before the screen is set.</p>
     <ul class="tight">
-      <li>A probability for each of five coverages every 0.04 s, from 2 s before the screen to 1.5 s after, built only from what has already happened</li>
-      <li>I compare it throughout with a logistic baseline and the same transformer without history</li>
+      <li>The live model returns a probability for each of five coverages every 0.04 s, from 2 s before the screen to 1.5 s after</li>
+      <li>I compare it throughout with a logistic baseline and the same transformer without player movement history</li>
     </ul>
     <div class="meta">
       <span class="chip">10 tracked games</span>
-      <span class="chip">1,463 screens graded</span>
+      <span class="chip">1,463 on-ball screens</span>
       <span class="chip">5 coverages</span>
-      <span class="chip">held out by game</span>
-      <span class="chip ok">past-only inputs, tested</span>
-      <span class="chip live">live since 2026-12-05</span>
     </div>
   </header>
 
   <!-- ═══ 1. The question ═══ -->
   <section id="question">
     <div class="head">
-      <h2>The Question</h2>
+      <h2>Introduction</h2>
     </div>
     <ul class="tight">
-      <li>SkillCorner's picks table labels both screen defenders on every ball screen (<code>bhrDefType</code>, <code>scrDefType</code>), and the pair forms one of five coverages</li>
+      <li>SkillCorner provides a coverage for both defenders on every ball screen (<code>bhrDefType</code>, <code>scrDefType</code>)</li>
       <li>Ice (14 screens) and blitz (4) are too rare to model</li>
-      <li>A useful prediction tells a ballhandler or scout how the screen will be defended, and how early the defense gives it away</li>
+      <li>A useful prediction tells a ballhandler or scout how the screen will be defended, and how early the coverage can be predicted from the players' positions</li>
     </ul>
     <div class="split">
       <div class="tablewrap">
@@ -300,8 +298,8 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
     <div class="block" id="coverages">
       <h3>Screen Coverage Importance</h3>
       <ul class="tight">
-        <li>A ball screen is a game-theory problem. Each coverage limits one option and concedes another</li>
-        <li>A defense picks its coverage from its own personnel and its scouting of the ballhandler and screener</li>
+        <li>A ball screen can be thought of as a game-theory problem. Each coverage limits one option and concedes another</li>
+        <li>A defense decides its coverage from its own personnel and its scouting of the ballhandler and screener</li>
         <li>If the ballhandler can read the coverage early, he can make a faster decision</li>
       </ul>
       <div class="tablewrap">
@@ -311,8 +309,8 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
             <tr><td class="lead"><span class="swatch" style="background:var(--p-over)"></span>over</td><td>Ballhandler's</td><td>Fights over the screen and trails the ballhandler</td><td>Pull-up jump shots</td><td>Driving lanes</td><td>The ballhandler is a shooting threat</td><td>The ballhandler is a driving threat</td></tr>
             <tr><td class="lead"><span class="swatch" style="background:var(--p-under)"></span>under</td><td>Ballhandler's</td><td>Goes under the screen on the rim side and meets the ballhandler past it</td><td>Driving lanes</td><td>Pull-up jump shots</td><td>The ballhandler rarely shoots pull-up threes, or the screen is set well above the arc</td><td>The ballhandler shoots off the dribble, or the screener re-screens closer to the rim</td></tr>
             <tr><td class="lead"><span class="swatch" style="background:var(--p-drop)"></span>drop</td><td>Screener's</td><td>Sits back near the rim to contain the drive and keep the roller in front</td><td>The layup and the roll</td><td>The pull-up, the floater and the pick-and-pop</td><td>There is a rim protector and the screener rolls</td><td>The ballhandler hits floaters and pull-ups, or the screener pops</td></tr>
-            <tr><td class="lead"><span class="swatch" style="background:var(--p-show)"></span>show</td><td>Screener's</td><td>Jumps out to slow the ballhandler, then recovers to the screener (a hedge)</td><td>The ballhandler's first step and turning the corner</td><td>The slip and the hard roll while he recovers</td><td>The ballhandler turns the corner or pulls up, and the big moves well</td><td>The screener slips early, the big recovers slowly, or shooters punish the help</td></tr>
-            <tr><td class="lead"><span class="swatch" style="background:var(--p-switch)"></span>switch</td><td>Both</td><td>The two defenders trade assignments</td><td>Any space off the screen. The other three stay home</td><td>A mismatch, a big on a quick guard or a guard on a big</td><td>The defenders are close in size, or the shot clock is low</td><td>The offense hunts the mismatch, or the screener seals the smaller defender</td></tr>
+            <tr><td class="lead"><span class="swatch" style="background:var(--p-show)"></span>show</td><td>Screener's</td><td>Jumps out to slow the ballhandler, then recovers to the screener</td><td>The ballhandler's first step and turning the corner</td><td>The slip and the hard roll while he recovers</td><td>The ballhandler turns the corner or pulls up, and the big moves well</td><td>The screener slips early, the big recovers slowly, or shooters punish the help</td></tr>
+            <tr><td class="lead"><span class="swatch" style="background:var(--p-switch)"></span>switch</td><td>Both</td><td>The two defenders trade matchups</td><td>Any space off the screen. The other three stay home</td><td>A possible mismatch</td><td>The defenders are close in size, or the shot clock is low</td><td>The offense hunts the mismatch, or the screener seals the smaller defender</td></tr>
             <tr><td class="lead">ice<small>not in the model</small></td><td>Both</td><td>On a side screen, the ball defender jumps to the screen side and sends the ballhandler to the sideline. The big waits below</td><td>The middle of the floor</td><td>The baseline drive, and room for the screener to pop</td><td>The screen is on the wing and the big can contain baseline</td><td>The screen is in the middle, or the screener shoots</td></tr>
             <tr><td class="lead">blitz<small>not in the model</small></td><td>Both</td><td>Both defenders trap the ballhandler</td><td>The ballhandler's shot, and often his dribble</td><td>A 4-on-3 after a clean pass out of the trap</td><td>The ball has to come out of a scorer's hands and the screener struggles on the short roll</td><td>The ballhandler passes well out of traps and the screener makes plays on the short roll</td></tr>
           </tbody>
@@ -330,7 +328,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
           <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td class="lead">Pick frame</td><td>The frame SkillCorner marks for the screen (<code>picks.frame</code>). Time 0 on every chart</td></tr>
-            <tr><td class="lead">Level</td><td>A defender's distance from the hoop minus the screener's. + is above the screen (over / show), − below it (under / drop)</td></tr>
+            <tr><td class="lead">Level</td><td>A defender's distance from the hoop minus the screener's distance from the hoop</td></tr>
             <tr><td class="lead">Closest approach</td><td>The moment ballhandler and screener are nearest, a median +0.24 s after the pick frame, as the ballhandler comes off the screener's shoulder</td></tr>
             <tr><td class="lead">Main curve</td><td>Fixed time weights that grade the model on the moments a ballhandler can still use a prediction (see Grading)</td></tr>
             <tr><td class="lead">Log loss</td><td>Minus the log of the probability on the real coverage, averaged over frames. Lower is better, 1.609 for an even 20% guess</td></tr>
@@ -348,30 +346,72 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
       <h2>Model Inputs</h2>
     </div>
     <ul class="tight">
-      <li>All ten players' movement over the last 0.8 s, with speeds over the last 0.08 s so a plant step or a hip turn shows within a few frames</li>
+      <li>All ten players' movement over the last 0.8 s, with speeds over the last 0.08 s so a stop or a change of direction appears within a few frames</li>
       <li>For the screen's two defenders, how far each is from the ballhandler and from the screener, and how fast each gap is closing</li>
       <li>Nine numbers about the screen itself, among them the defense's in-game tendencies from its earlier possessions</li>
       <li>For the switch decision only, whether each of the four screen players is a guard, a wing or a big</li>
       <li>From SkillCorner's screen frame on, that the screen has been set, and every player's level and position measured from where it was set</li>
     </ul>
 
+    <div class="block" id="what-transformer">
+      <h3>What a Transformer Is</h3>
+      <ul class="tight">
+        <li>A transformer is a neural network built around attention, a layer that updates each item in a set with a weighted average of the other items. It was introduced in 2017 for translating text (Vaswani et al., "Attention Is All You Need")</li>
+        <li>The weights are computed fresh for every input, so the weight between two items depends on their values, with the maps that set it fitted on the training data. A regression gives each input one fixed weight</li>
+        <li>Attention treats its items as an unordered set, so order and identity enter as learned vectors added to each item</li>
+        <li>This model is small, about 46,100 learned numbers. Large language models have billions</li>
+      </ul>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td class="lead">Token</td><td>One input vector to the network. Here, one player's 44 measures at one moment, 10 players × 5 moments = 50 tokens per prediction</td></tr>
+            <tr><td class="lead">Embedding</td><td>A learned linear map from a token's measures to a fixed-width vector. Here, 44 measures to 32 numbers</td></tr>
+            <tr><td class="lead">Query, key, value</td><td>Three learned linear maps of each token. The query of one token and the key of another set the weight between them, and the values are what gets averaged</td></tr>
+            <tr><td class="lead">Attention</td><td>softmax([query] · [key] ÷ √8) gives each token weights that sum to 1 across the tokens. The token's update is that weighted average of the values</td></tr>
+            <tr><td class="lead">Head</td><td>One set of query, key and value maps. This model runs 4 heads side by side and combines their outputs</td></tr>
+            <tr><td class="lead">Layer</td><td>Attention, then a small two-layer network on each token, each added back onto its input. This model has 3, 1 along time and 2 across players</td></tr>
+            <tr><td class="lead">Step and role vectors</td><td>Learned vectors added to each token to mark its moment (now, 0.2 s ago …) and its role (ballhandler, screener …)</td></tr>
+            <tr><td class="lead">Read-out</td><td>The final layers that turn the network's vectors into the five coverage probabilities</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="tight">
+        <li>Common applications
+          <ul>
+            <li>Language · chat assistants (ChatGPT, Claude), machine translation, search ranking (BERT in Google Search)</li>
+            <li>Images · the Vision Transformer splits a picture into patches and treats each patch as a token</li>
+            <li>Speech · transcription (OpenAI's Whisper)</li>
+            <li>Biology · protein structure prediction (AlphaFold 2 is built on attention)</li>
+            <li>Sports tracking · trajectory and play-value models in the NFL, soccer and basketball, with each player at each frame as a token</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
     <div class="block" id="why-transformer">
       <h3>Why a Transformer</h3>
       <ul class="tight">
-        <li>The input is a grid. Each prediction gets 10 players × 5 moments (0.2 s apart) × 44 measures. The logistic baseline gets the same measures at the current frame only, laid out as 245 numbers in fixed player slots</li>
-        <li>Attention along time compares each player's moments. A big sliding back toward the paint looks like drop, a big stepping up to the ballhandler's level looks like show, and a ball defender chasing over the top looks like over. Each player's last 0.8 s becomes one row, so the prediction uses how he got to his spot as well as where he is</li>
-        <li>Attention across players weighs each matchup. A coverage depends on where players stand against each other (the ball defender against the screener, the big against the ballhandler, the low man against the roll). Two layers let each player's row take in the other nine, with weights that change from screen to screen. The three off-ball attackers share one role and the three off-ball defenders share another, so swapping two corner shooters gives the same prediction</li>
-        <li>Combinations come from the data. The baseline gives each number one weight per coverage, so a big 3 ft above the level counts the same 15 ft from the ballhandler as at the screen. The transformer's layers fit such combinations from the training screens</li>
-        <li>The live transformer beats the baseline by 0.104 log loss on the main curve, in all 10 games. The same transformer on the current moment alone beats it by 0.097, so most of the gain comes from the network (see Results)</li>
+        <li>A ball screen is ten players moving against each other, so each prediction is a grid of 10 players × 5 moments (0.2 s apart) × 44 measures</li>
+        <li>The logistic baseline gets the same measures at the current frame only, as 245 numbers in fixed player slots. Each number gets one weight per coverage, so a big 3 ft above the level counts the same 15 ft from the ballhandler as at the screen</li>
+        <li>I chose a transformer because attention fits these interactions from the training screens
+          <ul>
+            <li>Along time, each player's 5 moments are combined into one row. A big sliding back toward the paint matches drop, a big stepping up to the ballhandler's level matches show, and a ball defender chasing over the top matches over</li>
+            <li>Across players, two layers update each player's row with weights over the other nine, and the weights change from screen to screen. A coverage depends on where players stand against each other (the ball defender against the screener, the big against the ballhandler, the low man against the roll)</li>
+          </ul>
+        </li>
+        <li>The three off-ball attackers share one role vector and the three off-ball defenders share another, so swapping two corner shooters gives the same prediction</li>
+        <li>About 46,100 learned numbers from about 1,200 training screens per held-out game is a lot, so I used dropout, weight decay, early stopping and 4 averaged random starts (Under the Hood)</li>
+        <li>The live transformer beats the baseline by 0.104 log loss on the main curve, in all 10 games. The same transformer at the current moment alone beats it by 0.097, so most of the gain comes from the network at a single moment and the 0.8 s of history adds 0.007 (see Results)</li>
       </ul>
     </div>
 
     <div class="block" id="clock">
-      <h3>Past-Only on the Clock</h3>
+      <h3>Past-Only Inputs on a Timeline</h3>
       <div class="play" id="clock-player">
         <figure class="figure">
           <p class="fig-title">What a Prediction Can Use at Each Moment</p>
-          <svg id="clock-svg" viewBox="0 0 640 236" role="img" aria-label="Timeline for one prediction moment. The model takes each player's last 0.8 seconds of movement and 2 seconds of closest-approach memory. A re-screen 1.2 seconds before the pick frame is in the same possession and never counts. Screens from earlier possessions count 1 second after their pick frame. Everything after the prediction moment is never used">
+          <svg id="clock-svg" viewBox="0 0 640 236" role="img" aria-label="Timeline for one prediction moment. The model takes each player's last 0.8 seconds of movement and the closest approach over the last 2 seconds. A re-screen 1.2 seconds before the pick frame is in the same possession and never counts. Screens from earlier possessions count 1 second after their pick frame. Everything after the prediction moment is never used">
             <defs>
               <pattern id="clock-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                 <line x1="0" y1="0" x2="0" y2="8" stroke="var(--line)" stroke-width="3"/>
@@ -412,9 +452,9 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
         </div>
         <ul class="tight">
           <li>Movement used from <span id="clock-m0">−1.20 s</span> to <span id="clock-m1">−0.40 s</span> for each player</li>
-          <li>Closest-approach memory reaches back to <span id="clock-c0">−2.40 s</span></li>
-          <li>A coverage joins the in-game tendencies 1 s after its pick frame, from earlier possessions only</li>
-          <li>Nothing right of the red line enters. <span class="file">42_test_past_only_episodes.R</span> checks this by scrambling it (see Checks)</li>
+          <li>Closest approach taken over <span id="clock-c0">−2.40 s</span> to <span id="clock-c1">−0.40 s</span></li>
+          <li>A coverage counts in the in-game tendencies from 1 s after its pick frame, earlier possessions only</li>
+          <li>Nothing right of the red line enters. <span class="file">02_models/03_test_past_only_episodes.R</span> checks this by scrambling it (see Checks)</li>
         </ul>
       </div>
     </div>
@@ -426,34 +466,34 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
           <thead><tr><th>Feature</th><th>Description</th></tr></thead>
           <tbody>
             <tr class="group"><td colspan="2">Each player, at each of 5 moments (now, 0.2 s ago … 0.8 s ago)</td></tr>
-            <tr><td class="fname">Role</td><td>Ballhandler, ballhandler's defender, screener, screener's defender, another offensive player or another defensive player.</td></tr>
-            <tr><td class="fname">Court position · distance from the hoop</td><td>Where he is (ft). Court flipped so the screener is always on the same side. Within 1 ft of the middle the play is predicted both ways and blended</td></tr>
-            <tr><td class="fname">Position relative to screener</td><td>How far in front of, behind or beside the screen</td></tr>
-            <tr><td class="fname">Position relative to ballhandler</td><td>Where he is compared with the ball. For the screener, the path of his approach</td></tr>
+            <tr><td class="fname">Role</td><td>One of 6 (ballhandler, ballhandler's defender, screener, screener's defender, other attacker, other defender), each with its own learned vector</td></tr>
+            <tr><td class="fname">Court position · distance from the hoop</td><td>(x, y) in ft, court flipped so the screener's y ≥ 0. √((40.8 − x)² + y²)</td></tr>
+            <tr><td class="fname">Position relative to screener</td><td>[Position] − [screener's position]</td></tr>
+            <tr><td class="fname">Position relative to ballhandler</td><td>[Position] − [ballhandler's position]</td></tr>
             <tr><td class="fname">Level</td><td>[Distance from hoop] − [screener's distance from hoop]</td></tr>
-            <tr><td class="fname">Level changing</td><td>How fast he moves up toward the screen or sinks toward the hoop (ft/s)</td></tr>
-            <tr><td class="fname">Held his level for</td><td>How long on the same side of the screener's level (up to 1.6 s). Frozen from the screen frame on, so a rolling screener cannot reset it</td></tr>
-            <tr><td class="fname">Velocity · speed</td><td>Direction and pace over the last 0.08 s (ft/s)</td></tr>
-            <tr><td class="fname">Speeding up or slowing</td><td>Change in speed against 0.16 s earlier. A defender gathering to jump the screen, or settling</td></tr>
-            <tr><td class="fname">Present</td><td>Whether the player is tracked at that moment</td></tr>
+            <tr><td class="fname">Level changing</td><td>([Level] − [level 0.08 s ago]) ÷ 0.08 s</td></tr>
+            <tr><td class="fname">Held his level for</td><td>Time on the same side of the screener's level (above, within 0.5 ft, below), up to 1.6 s. Frozen at the pick frame</td></tr>
+            <tr><td class="fname">Velocity</td><td>([Position] − [position 0.08 s ago]) ÷ 0.08 s, capped at 35 ft/s</td></tr>
+            <tr><td class="fname">Acceleration</td><td>([Speed] − [speed 0.16 s ago]) ÷ 0.16 s, capped at ±40 ft/s²</td></tr>
+            <tr><td class="fname">Tracking Available</td><td>1 if tracked now and 0.08, 0.16 and 0.24 s ago, else 0 with his inputs set to 0</td></tr>
             <tr class="group"><td colspan="2">The two screen defenders, at each of 5 moments</td></tr>
-            <tr><td class="fname">Gap · distance to the ballhandler and the screener</td><td>Where the ballhandler and the screener are from each screen defender, and how far away (ft). Court flipped as above</td></tr>
-            <tr><td class="fname">Relative speed</td><td>The ballhandler's and the screener's velocity minus the defender's over the last 0.08 s (ft/s)</td></tr>
-            <tr><td class="fname">Closing speed</td><td>How fast each gap is shrinking (ft/s), positive when the two are getting closer. A show closes on the ballhandler, a drop holds off him</td></tr>
-            <tr><td class="fname">Pair present</td><td>Whether both players were tracked. A pair with either player missing is set to zeros</td></tr>
+            <tr><td class="fname">Gap · distance to the ballhandler and the screener</td><td>[Attacker's position] − [defender's position], and its length (ft)</td></tr>
+            <tr><td class="fname">Relative speed</td><td>[Attacker's velocity] − [defender's velocity] (ft/s)</td></tr>
+            <tr><td class="fname">Closing speed</td><td>([Distance 0.08 s ago] − [distance]) ÷ 0.08 s, + when closing</td></tr>
+            <tr><td class="fname">Pair present</td><td>1 if both are present, else 0 with the pair's inputs set to 0</td></tr>
             <tr class="group"><td colspan="2">Once the screen is set, at each of 5 moments</td></tr>
-            <tr><td class="fname">Screen set</td><td>1 from SkillCorner's screen frame on, 0 before it. The input marks that the screen has happened. No input gives when it will happen</td></tr>
-            <tr><td class="fname">Level · position from the screen spot</td><td>The screen spot is where the screener stood at the screen frame. After it, level, level changing and position are also measured from the spot, so the roll does not drag a defender's level with the screener. Before it they equal the screener-based ones</td></tr>
-            <tr><td class="fname">Highest and lowest level since the screen</td><td>The highest and lowest level from the spot since the screen frame. A show big who retreats with the drive keeps the height he reached at the screen</td></tr>
-            <tr><td class="fname">Depth against the ballhandler</td><td>Distance from the hoop minus the ballhandler's, every moment. Up with the ball (+) or sitting back below it (−)</td></tr>
-            <tr><td class="fname">Gap to the screen spot</td><td>For the two screen defenders, gap, distance, relative speed and closing speed to the screen spot after the screen, to the screener before it</td></tr>
+            <tr><td class="fname">Screen set</td><td>1 if [time] ≥ [pick frame], else 0</td></tr>
+            <tr><td class="fname">Level · position from the screen spot</td><td>Level, level changing and position with [screen spot] in place of the screener, where [screen spot] = [screener's position at the pick frame]. Equal to the screener-based values before it</td></tr>
+            <tr><td class="fname">Highest and lowest level since the screen</td><td>max and min of [level from the spot] since the pick frame. The current level before it</td></tr>
+            <tr><td class="fname">Depth against the ballhandler</td><td>[Distance from hoop] − [ballhandler's distance from hoop]</td></tr>
+            <tr><td class="fname">Gap to the screen spot</td><td>The four pair measures with [screen spot] in place of the screener after the pick frame</td></tr>
             <tr class="group"><td colspan="2">The screen as a whole (9 numbers, at the prediction moment)</td></tr>
-            <tr><td class="fname">Time to act</td><td>Shot clock or game clock, whichever runs out first (at most 24 s)</td></tr>
-            <tr><td class="fname">In-game tendencies (5)</td><td>This defense's share of each coverage on readable screens from earlier possessions of this game, blended with 20% each early in a game</td></tr>
-            <tr><td class="fname">Closeness</td><td>Ballhandler-to-screener distance on a 0-1 scale. About 1 at the screen, 0.25 at 15 ft</td></tr>
-            <tr><td class="fname">Closest-approach memory (2)</td><td>The closest the ballhandler and screener have been in the last 2 s, and how long ago</td></tr>
+            <tr><td class="fname">Time to act</td><td>min([shot clock], [game clock], 24 s)</td></tr>
+            <tr><td class="fname">In-game tendencies (5)</td><td>log(([screens with this coverage] + 1) ÷ ([readable screens] + 5)), over this defense's screens from earlier possessions, readable 1 s after their pick frame</td></tr>
+            <tr><td class="fname">Closeness</td><td>1 ÷ (1 + [ballhandler-to-screener distance] ÷ 5 ft)</td></tr>
+            <tr><td class="fname">Closest approach, last 2 s (2)</td><td>min [ballhandler-to-screener distance] over the last 2 s, and [time] − [time of that minimum]</td></tr>
             <tr class="group"><td colspan="2">The switch decision only (12 numbers, fixed for the screen)</td></tr>
-            <tr><td class="fname">Position group</td><td>Guard, wing or big (0 or 1 each) for the ballhandler, the screener and their two defenders, from offensive archetypes refitted without the graded game</td></tr>
+            <tr><td class="fname">Position group</td><td>[Guard], [wing], [big] as 0 or 1 for the ballhandler, the screener and their two defenders (4 × 3), from offensive archetypes refitted without the graded game</td></tr>
             <tr class="group"><td colspan="2">Not used as features</td></tr>
             <tr><td colspan="2"><ul>
               <li>When the screen will be set. From SkillCorner's screen frame on, the screen-set input is 1</li>
@@ -510,7 +550,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
             <text x="506" y="258">+0.5 s · reaction time used up</text>
           </g>
         </svg>
-        <figcaption class="caption">Anchors are medians over the 1,463 screens, measured from tracking and event timing only (<span class="file">13_window_anchors.R</span>). Set 2026-11-15 and never tuned (<span class="file">R/window_weights.R</span>)</figcaption>
+        <figcaption class="caption">Anchors are medians over the 1,463 screens, measured from tracking and event timing only (<span class="file">01_inputs/03_window_anchors.R</span>). Set 2026-11-15 and never tuned (<span class="file">R/window_weights.R</span>)</figcaption>
       </figure>
       <ul class="tight">
         <li>A plain average over −2 s to +1 s gives full weight to frames where a prediction is no use. Early frames come before anyone could read the coverage, late frames after it is visible in the tracking</li>
@@ -543,20 +583,20 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
         </table>
       </div>
       <ul class="tight">
-        <li>Main curve · the live model beats the baseline by 0.104, 95% CI [0.092, 0.115] (resampling games), in all 10 games. On average it puts about 11% more probability on the coverage the defense played (e<sup>0.104</sup> = 1.11)
+        <li>Main curve · the live model beats the baseline by 0.104, 95% CI [0.092, 0.115] (resampling games), in all 10 games. On average it assigns about 11% more probability to the coverage the defense played (e<sup>0.104</sup> = 1.11)
           <ul>
             <li>Ballhandler's defender 0.065, 95% CI [0.051, 0.077]. Screener's defender 0.052, 95% CI [0.036, 0.069]</li>
           </ul>
         </li>
         <li>Before the screen (−2.0 to −0.04 s) · better by 0.075, 95% CI [0.056, 0.097], in all 10 games</li>
         <li>After the screen (0 to +1.0 s) · better by 0.301, 95% CI [0.272, 0.331], in all 10</li>
-        <li>The one-moment transformer splits that gain
+        <li>Comparing with the one-moment transformer splits that gain
           <ul>
             <li>Network · the one-moment transformer beats the baseline by 0.097, 95% CI [0.089, 0.106], in all 10 games. 0.071 before the screen and 0.301 after it</li>
             <li>History · the live model beats the one-moment transformer by 0.007, 95% CI [−0.001, 0.017], in 7 of 10 games. 0.004 before the screen, 95% CI [−0.002, 0.011], and 0.000 after it, 95% CI [−0.013, 0.014]</li>
           </ul>
         </li>
-        <li>Files <span class="file">03_outputs/model_comparison/</span> (<span class="file">scores.csv</span>, <span class="file">paired_gains.csv</span>, <span class="file">65_compare_models.R</span>)</li>
+        <li>Files <span class="file">03_outputs/model_comparison/</span> (<span class="file">scores.csv</span>, <span class="file">paired_gains.csv</span>, <span class="file">03_evaluation/01_compare_models.R</span>)</li>
       </ul>
     </div>
 
@@ -628,7 +668,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
     <div class="block" id="per-coverage">
       <h3>Each Coverage</h3>
       <ul class="tight">
-        <li>Accuracy hides the rare coverages. Over coverages are 67% of screens, switch 14%, under + show 7%</li>
+        <li>Accuracy is driven by the common coverages. Over coverages are 67% of screens, switch 14%, under + show 7%</li>
         <li>Recall rows show what each real coverage was predicted as, precision columns show what each prediction really was. Both sum to 100%</li>
         <li>Brackets count screens</li>
       </ul>
@@ -636,7 +676,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
       <div class="cm-player" data-parts="joint" data-stack="1"></div>
       <h4>Each Defender on His Own</h4>
       <ul class="tight">
-        <li>On the main curve, switch is caught less often here (19% for the ballhandler's defender and 21% for the screener's) than for the full coverage (26%). Over + show and over + drop add up to over, which usually beats a switch</li>
+        <li>On the main curve, switch recall is lower here (19% for the ballhandler's defender and 21% for the screener's) than for the full coverage (26%). Over + show and over + drop add up to over, which is usually larger than switch</li>
         <li>The ballhandler's defender is predicted over on almost everything. 54% of unders and 71% of switches are predicted as over</li>
         <li>The screener's defender is predicted more evenly. Switches split between show (45%) and drop (34%)</li>
       </ul>
@@ -655,20 +695,20 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
       </div>
       <ul class="tight small">
         <li>Recall, precision and baseline recall on the main curve. Accuracy 56%, average recall over the five coverages 45%</li>
-        <li>Files in <span class="file">03_outputs/confusion/</span> (<span class="file">22_confusion_matrices.R</span>) and <span class="file">03_outputs/call_diagnostics/</span> (<span class="file">23_call_diagnostics.R</span>)</li>
+        <li>Files in <span class="file">03_outputs/confusion/</span> (<span class="file">03_evaluation/04_confusion_matrices.R</span>) and <span class="file">03_outputs/call_diagnostics/</span> (<span class="file">03_evaluation/05_call_diagnostics.R</span>)</li>
       </ul>
       <h4>Why the Rare Coverages Are Missed</h4>
       <div class="tablewrap">
         <table>
           <thead><tr><th>Reason</th><th>Evidence</th></tr></thead>
           <tbody>
-            <tr><td class="lead">A switch looks like over<br>until the screen</td><td><ul>
+            <tr><td class="lead">Before the screen, a switch<br>is positioned like over</td><td><ul>
               <li>65% of switches are predicted as an over coverage</li>
-              <li>Switch caught 14% at −2 s, 26% at −0.4 s, 35% at the pick frame, 73% at +1 s</li>
-              <li>The hand-over to the screener's defender lands a median 0.6 to 0.9 s after the pick frame (Screen Coverage EDA)</li>
+              <li>Switch recall 14% at −2 s, 26% at −0.4 s, 35% at the pick frame, 73% at +1 s</li>
+              <li>The hand-over to the screener's defender happens a median 0.6 to 0.9 s after the pick frame (Screen Coverage EDA)</li>
             </ul></td></tr>
-            <tr><td class="lead">The top-coverage rule<br>favors common coverages</td><td><ul>
-              <li>Dividing each probability by its coverage's share in the other nine games catches 44% of switches (was 26%) and 47% of under + show (was 22%)</li>
+            <tr><td class="lead">Taking the largest probability<br>rarely selects a rare coverage</td><td><ul>
+              <li>Dividing each probability by its coverage's share in the other nine games raises switch recall to 44% (was 26%) and under + show recall to 47% (was 22%)</li>
               <li>Precision falls to 34% and 24% and accuracy to 51% (was 56%), so part of the miss is the rule and the rest is a weak signal</li>
             </ul></td></tr>
             <tr><td class="lead">A weak signal</td><td><ul>
@@ -679,11 +719,11 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
             <tr><td class="lead">Game plans vary</td><td><ul>
               <li>Switch share by defending team runs from 1% (Valencia) to 33% (Murcia)</li>
               <li>The same team changes between games · Zaragoza 11% and 23%, Breogan 3% and 17%</li>
-              <li>In-game tendencies help a little · switch caught 17% while fewer than 10 of the defense's earlier screens count, 29% once 30 or more do</li>
+              <li>In-game tendencies help a little · switch recall 17% while fewer than 10 of the defense's earlier screens count, 29% once 30 or more do</li>
             </ul></td></tr>
             <tr><td class="lead">Personnel, partly<br>covered now</td><td><ul>
               <li>The switch part takes whether each screen player is a guard, a wing or a big</li>
-              <li>With a guard guarding the screener (60 screens), 32% switch. The model averages 30% there and catches 48% of those switches, against 18% with a big</li>
+              <li>With a guard guarding the screener (60 screens), 32% switch. The model averages 30% there, with switch recall 48% on those screens, against 18% with a big</li>
             </ul></td></tr>
           </tbody>
         </table>
@@ -754,7 +794,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
         <li>Tobey (on the screener) stays below the level throughout, 10 ft below at −2 s and 4.6 ft at −0.4 s as he steps up. Drop leads for him except from −0.9 to −0.6 s, when show is higher</li>
         <li>Jefferson (on the ball) climbs from 2.2 ft below the level to 1 ft above by −0.6 s, so over leads before the screen (over + drop 50% at −0.4 s)</li>
         <li>He slides under around the pick frame, and under + drop leads from −0.2 s through +1 s (83% at the pick frame), the recorded coverage. Switch stays at 22% or less from −0.4 to +0.4 s with a big, Tobey, on the screener</li>
-        <li>Data <span class="file">03_outputs/example_play/example_play.json</span> (<span class="file">25_example_play.R</span>)</li>
+        <li>Data <span class="file">03_outputs/example_play/example_play.json</span> (<span class="file">04_site/06_example_play.R</span>)</li>
       </ul>
     </div>
   </section>
@@ -769,7 +809,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
       <ul class="tight">
         <li>30 screens (20 re-screens, the hardest case) at seven moments from −2 s to +1.5 s</li>
         <li>Every input rebuilt from raw data twice, as delivered and with everything after the prediction moment scrambled (later positions moved up to 12 ft or deleted, later clocks replaced, not-yet-readable and same-possession coverages replaced at random)</li>
-        <li>The live model's saved networks and the baseline's saved fits rerun on both (<span class="file">42_test_past_only_episodes.R</span>)</li>
+        <li>The live model's saved networks and the baseline's saved fits rerun on both (<span class="file">02_models/03_test_past_only_episodes.R</span>)</li>
       </ul>
       <div class="tablewrap">
         <table>
@@ -778,7 +818,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
             <tr><td>Rebuilt inputs equal the ones used in training and scoring</td><td class="num">199 / 199</td><td class="num">199 / 199</td></tr>
             <tr><td>Inputs identical after scrambling the future</td><td class="num">199 / 199</td><td class="num">199 / 199</td></tr>
             <tr><td>Predictions identical after scrambling, and equal to the saved held-out ones</td><td class="num">199 / 199</td><td class="num">199 / 199</td></tr>
-            <tr class="group"><td colspan="3">Control the test must catch</td></tr>
+            <tr class="group"><td colspan="3">Controls the test must detect</td></tr>
             <tr><td>Scrambling the prediction moment itself changes the inputs</td><td class="num" colspan="2">199 / 199</td></tr>
             <tr><td>Scrambling the prediction moment itself changes the pair numbers, where a pair is tracked</td><td class="num" colspan="2">199 / 199</td></tr>
             <tr class="group"><td colspan="3">Same possession (since 2026-12-05)</td></tr>
@@ -817,10 +857,10 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
       <li>The coverages and positions come from SkillCorner, and a coaching staff might label some screens differently</li>
       <li>The four players in the screen are an input, so a live system would also need to detect the screen coming</li>
       <li>In-game tendencies count a coverage 1 s after its pick frame, and only from earlier possessions. Both are my judgment calls. A bench may read a re-screen's coverage within the possession, which the model has no input for</li>
-      <li>The model is trained to +1.5 s, so the prediction holds after the screen (log loss 0.60 at +0.4 s and 0.51 at +1 s). Each prediction covers one screen until the ballhandler passes, the next screen comes or the ball is dead</li>
-      <li>The probabilities are calibrated within about 3 points from −0.6 s on, and the leading coverage is stated too high earlier (8 points at −2 s, 5 at −1 s). A confident switch prediction, P(Switch) ≥ 60%, before the pick frame comes true about 55% of the time (<span class="file">15_calibration.R</span>)</li>
+      <li>The model is trained to +1.5 s, so predictions continue after the screen (log loss 0.60 at +0.4 s and 0.51 at +1 s). Each prediction covers one screen until the ballhandler passes, the next screen comes or the ball is dead</li>
+      <li>The probabilities are calibrated within about 3 points from −0.6 s on, and the leading coverage is stated too high earlier (8 points at −2 s, 5 at −1 s). A confident switch prediction, P(Switch) ≥ 60%, before the pick frame comes true about 55% of the time (<span class="file">03_evaluation/03_calibration.R</span>)</li>
       <li>The position groups are refitted without the graded game's tracking, but the season files behind the archetypes include it (about 1 of 33 games per team)</li>
-      <li>The model spreads its attention almost evenly across the ten players, so attention shows little about which player drives a prediction</li>
+      <li>The attention weights are close to even across the ten players, so they show little about which player's inputs change a prediction most</li>
     </ul>
   </section>
 
@@ -834,53 +874,53 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
       <div class="fold-body">
         <ol class="steps">
           <li><div><h3>Screens, Frame Rows and the Logistic Baseline</h3><ul class="tight">
-            <li><span class="file">01_logistic_baseline.R</span></li>
+            <li><span class="file">01_inputs/01_logistic_baseline.R</span></li>
             <li>The 1,463 screens with all four players tracked from −2 s to +1 s</li>
             <li>One row per screen and frame, with the four-player measures and the in-game tendencies</li>
             <li>The 26-input logistic, the baseline until 2026-12-05, kept for comparison</li>
           </ul></div></li>
           <li><div><h3>Movement Histories</h3><ul class="tight">
-            <li><span class="file">02_build_sequences.R</span></li>
+            <li><span class="file">01_inputs/02_build_sequences.R</span></li>
             <li>The ten players' measures at every frame from −3.6 s to +1 s, past-only</li>
           </ul></div></li>
           <li><div><h3>Position Groups</h3><ul class="tight">
-            <li><span class="file">28_fold_positions.R</span> · the offensive archetypes refitted once per held-out game without that game's tracking, grouped into guard, wing or big</li>
-            <li><span class="file">29_build_personnel.R</span> · each screen player's group for every fold</li>
+            <li><span class="file">01_inputs/05_fold_positions.R</span> · the offensive archetypes refitted once per held-out game without that game's tracking, grouped into guard, wing or big</li>
+            <li><span class="file">01_inputs/06_build_personnel.R</span> · each screen player's group for every fold</li>
           </ul></div></li>
           <li><div><h3>Episode Rows and Pair Distances</h3><ul class="tight">
-            <li><span class="file">39_episode_predictions.R</span> · every five-coverage screen from −2 s to +1.5 s, stopped at the ballhandler's pass, the next screen or a dead ball (rules in <span class="file">R/episode_eligibility.R</span>)</li>
-            <li><span class="file">41_coverage_experiments.R</span> · adds the pair channels (<span class="file">R/pair_geometry.R</span>) and checks them against raw tracking</li>
-            <li><span class="file">46_trailing_motion.R</span> · rebuilds every speed over the shorter trailing spans on the same raw positions (<span class="file">sequence_base(motion = "trailing")</span> in <span class="file">R/past_only.R</span>) and checks them against raw tracking</li>
-            <li><span class="file">57_screen_spot_cache.R</span> · adds the screen-set inputs measured from the screen spot (<span class="file">R/screen_spot.R</span>), checked against raw tracking by the past-only test</li>
+            <li><span class="file">01_inputs/07_episode_predictions.R</span> · every five-coverage screen from −2 s to +1.5 s, stopped at the ballhandler's pass, the next screen or a dead ball (rules in <span class="file">R/episode_eligibility.R</span>)</li>
+            <li><span class="file">01_inputs/08_coverage_experiments.R</span> · adds the pair channels (<span class="file">R/pair_geometry.R</span>) and checks them against raw tracking</li>
+            <li><span class="file">01_inputs/09_trailing_motion.R</span> · rebuilds every speed over the shorter trailing spans on the same raw positions (<span class="file">sequence_base(motion = "trailing")</span> in <span class="file">R/past_only.R</span>) and checks them against raw tracking</li>
+            <li><span class="file">01_inputs/10_screen_spot_cache.R</span> · adds the screen-set inputs measured from the screen spot (<span class="file">R/screen_spot.R</span>), checked against raw tracking by the past-only test</li>
           </ul></div></li>
           <li><div><h3>In-Game Tendencies</h3><ul class="tight">
-            <li><span class="file">62_prior_tendencies.R</span> · each defense's coverage shares from its screens in earlier possessions only, readable 1 s after each pick frame (<span class="file">so_far_shares(scope = "prior_possessions")</span> in <span class="file">R/past_only.R</span>)</li>
+            <li><span class="file">01_inputs/11_prior_tendencies.R</span> · each defense's coverage shares from its screens in earlier possessions only, readable 1 s after each pick frame (<span class="file">so_far_shares(scope = "prior_possessions")</span> in <span class="file">R/past_only.R</span>)</li>
           </ul></div></li>
           <li><div><h3>One-Moment Logistic Baseline</h3><ul class="tight">
-            <li><span class="file">63_logistic_nohist.R</span> · the live model's inputs at the frame (<span class="file">R/nohist_logistic.R</span>), ridge multinomial, penalty chosen on the validation game, on the eligible episode rows</li>
+            <li><span class="file">02_models/01_logistic_nohist.R</span> · the live model's inputs at the frame (<span class="file">R/nohist_logistic.R</span>), ridge multinomial, penalty chosen on the validation game, on the eligible episode rows</li>
           </ul></div></li>
           <li><div><h3>Train the Live Model</h3><ul class="tight">
-            <li><span class="file">03_train_transformer.R --data=episodes_v2 --personnel --positions=hard --pos-into=switch --memory=no --pairs --motion=trailing --drop=turn --spot --tendencies=prior --spacing=5 --moments=5</span>, once per held-out game, on the eligible episode rows</li>
-            <li>The next game validates, eight train</li>
+            <li><span class="file">02_models/02_train_transformer.R --data=episodes_v2 --personnel --positions=hard --pos-into=switch --memory=no --pairs --motion=trailing --drop=turn --spot --tendencies=prior --spacing=5 --moments=5</span>, once per held-out game, on the eligible episode rows</li>
+            <li>The next game is the validation game, the other eight are for training</li>
             <li>Stops on the validation game's main-curve score, four random starts averaged</li>
-            <li>Saves its predictions, the validation game's predictions and the networks. <span class="file">66_promote_prior.R</span> makes them the live folds, blended as below, and freezes them as release live_2026-12-05_prior</li>
+            <li>Saves its predictions, the validation game's predictions and the networks. <span class="file">02_models/05_promote_prior.R</span> makes them the live folds, blended as below, and freezes them as release live_2026-12-05_prior</li>
             <li>The one-moment transformer · the same command with <span class="file">--history=none</span> in place of <span class="file">--spacing=5 --moments=5</span>, blended into <span class="file">02_cache/nohist_2026-12-05/tf/</span></li>
           </ul></div></li>
           <li><div><h3>Predict Both Ways Near the Middle</h3><ul class="tight">
-            <li><span class="file">55_orientation_blend.R</span> · reruns the networks on every row with the court as turned for the attack and mirrored, and picks the blend width (1 ft) by a rule set before running</li>
-            <li><span class="file">56_promote_blend.R</span> first put the blend live on 2026-11-29. <span class="file">64_blend_run.R</span> applies it to the live networks and to the one-moment transformer, and reruns it from the frozen release to check it</li>
+            <li><span class="file">03_evaluation/06_orientation_blend.R</span> · reruns the networks on every row with the court as turned for the attack and mirrored, and picks the blend width (1 ft) by a rule set before running</li>
+            <li><span class="file">zz_Archive/56_promote_blend.R</span> first put the blend live on 2026-11-29. <span class="file">02_models/04_blend_run.R</span> applies it to the live networks and to the one-moment transformer, and reruns it from the frozen release to check it</li>
           </ul></div></li>
           <li><div><h3>Evaluate</h3><ul class="tight">
-            <li><span class="file">65_compare_models.R</span> · scores against the baseline, the one-moment transformer and the previous live model, paired gains, accuracy by frame and each defender (<span class="file">03_outputs/model_comparison/</span>)</li>
-            <li><span class="file">04_evaluate.R</span> · the left-out screens</li>
+            <li><span class="file">03_evaluation/01_compare_models.R</span> · scores against the baseline, the one-moment transformer and the previous live model, paired gains, accuracy by frame and each defender (<span class="file">03_outputs/model_comparison/</span>)</li>
+            <li><span class="file">03_evaluation/07_evaluate.R</span> · the left-out screens</li>
             <li>Probability strips for the film-check screens (<span class="file">03_outputs/evaluation/</span>)</li>
           </ul></div></li>
           <li><div><h3>Past-Only Test</h3><ul class="tight">
-            <li><span class="file">42_test_past_only_episodes.R</span>, details in Checks</li>
+            <li><span class="file">02_models/03_test_past_only_episodes.R</span>, details in Checks</li>
           </ul></div></li>
           <li><div><h3>Export to the Play Viewer</h3><ul class="tight">
-            <li><span class="file">06_export_live.R</span> · export schema 2 (since 2026-11-28), all 1,496 screens from −2 s to +1.5 s, each frame's status and each screen's stop, the recorded coverage kept apart</li>
-            <li>The card says why a frame has no prediction · tracking too thin, a screen player missing, or the prediction ended (ballhandler passed, next screen, dead ball, chance over)</li>
+            <li><span class="file">04_site/01_export_live.R</span> · export schema 2 (since 2026-11-28), all 1,496 screens from −2 s to +1.5 s, each frame's status and each screen's stop, the recorded coverage kept apart</li>
+            <li>The card shows why a frame has no prediction · tracking too thin, a screen player missing, or the prediction ended (ballhandler passed, next screen, dead ball, chance over)</li>
             <li>Screen Coverage Prediction · the selected screen's prediction (five coverages, each defender's part) and a probability strip up to the current moment, drawn like the film-check strips. Combined shows the five coverages, By defender shows over / under / switch and show / drop / switch side by side</li>
             <li>Classic look · the card used until 2026-11-21 (each defender's bars, Expected / Actual table with marks)</li>
             <li>Predict mode (default) hides the recorded coverage until Reveal. Full review shows it throughout. No automatic right or wrong marks</li>
@@ -891,11 +931,11 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
 
         <h4>Also Behind This Page</h4>
         <ul class="tight">
-          <li><span class="file">R/window_weights.R</span> and <span class="file">13_window_anchors.R</span> · the main curve and how its anchors were measured</li>
-          <li><span class="file">40_evaluate_horizons.R</span> · scores on the episode rows to +1.5 s, alerts and the promotion conditions</li>
-          <li><span class="file">15_calibration.R</span> · whether the percentages match how often coverages happen</li>
-          <li><span class="file">22_confusion_matrices.R</span> and <span class="file">23_call_diagnostics.R</span> · recall, precision and why rare coverages are missed</li>
-          <li><span class="file">25_example_play.R</span> and <span class="file">26_matrices_by_frame.R</span> · the Example Play data and the coverage matrices by frame</li>
+          <li><span class="file">R/window_weights.R</span> and <span class="file">01_inputs/03_window_anchors.R</span> · the main curve and how its anchors were measured</li>
+          <li><span class="file">03_evaluation/08_evaluate_horizons.R</span> · scores on the episode rows to +1.5 s, alerts and the promotion conditions</li>
+          <li><span class="file">03_evaluation/03_calibration.R</span> · whether the percentages match how often coverages happen</li>
+          <li><span class="file">03_evaluation/04_confusion_matrices.R</span> and <span class="file">03_evaluation/05_call_diagnostics.R</span> · recall, precision and why rare coverages are missed</li>
+          <li><span class="file">04_site/06_example_play.R</span> and <span class="file">04_site/07_matrices_by_frame.R</span> · the Example Play data and the coverage matrices by frame</li>
         </ul>
       </div>
     </details>
@@ -922,7 +962,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
               <li>The two screen defenders' pair measures to the ballhandler, the screener and the screen spot</li>
               <li>Screen set, time to act, the five log in-game tendencies and closeness</li>
               <li>The four screen players' position groups (12 numbers), used by every coverage</li>
-              <li>Left out, as in the one-moment transformer · turn, held his level for, highest and lowest level since the screen and the closest-approach memory, which all sum up earlier frames</li>
+              <li>Left out, as in the one-moment transformer · turn, held his level for, highest and lowest level since the screen and the closest approach over the last 2 s, which are all built from earlier frames</li>
             </ul>
             <h4>Fitting</h4>
             <ul class="tight">
@@ -936,12 +976,12 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
         </details>
 
         <details class="step" open>
-          <summary>Which Inputs It Relies On</summary>
+          <summary>Input Importance</summary>
           <div class="step-body">
             <ul class="tight">
               <li>Each held-out game predicted twice, as is and with one input group shuffled across the game's rows</li>
               <li>Shuffling breaks that input's link to the coverage while keeping its values realistic</li>
-              <li>Rise in log loss = how much the model relies on that input</li>
+              <li>Rise in log loss = how much the predictions depend on that input</li>
               <li>Groups follow the players and the kind of measure. The other three attackers are one group, as are the other three defenders. Each screen defender's pair measures are one group</li>
               <li>Five shuffles per group, averaged. Mean over the 10 games, 95% CI from resampling games (first column). The 15 largest of 25 groups</li>
             </ul>
@@ -968,11 +1008,11 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
               </table>
             </div>
             <ul class="tight">
-              <li>Rise in held-out log loss when the group is shuffled, higher = relied on more</li>
+              <li>Rise in held-out log loss when the group is shuffled, higher = more important</li>
               <li>The two screen defenders' gaps to the ballhandler, the screener and the screen spot lead, each mostly for its own defender's coverage
                 <ul>
-                  <li>The ball defender's gaps drive the guard's prediction (0.091 at −0.4 s, the big's 0.036)</li>
-                  <li>The big's level, level changing and speed drive the big's (0.040 to 0.044 at −0.4 s, the guard's under 0.01)</li>
+                  <li>The ball defender's gaps change the guard's prediction most (0.091 at −0.4 s, the big's 0.036)</li>
+                  <li>The big's level, level changing and speed change the big's most (0.040 to 0.044 at −0.4 s, the guard's under 0.01)</li>
                 </ul>
               </li>
               <li>The other six players matter too. Shuffling the three off-ball defenders costs as much as the big's gaps (0.058)</li>
@@ -981,8 +1021,8 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
             </ul>
             <h4>Reading It Carefully</h4>
             <ul class="tight">
-              <li>The rises show what this model uses. They say nothing about why a defense picks a coverage</li>
-              <li>A defender's gaps, level and position describe the same spot in different ways, so correlated inputs share credit. Shuffling one leaves the others in place, so each group's rise is smaller than its share of the information</li>
+              <li>The rises show what this model uses. They do not explain why a defense picks a coverage</li>
+              <li>A defender's gaps, level and position describe the same spot in different ways, so the importance is split among correlated inputs. Shuffling one leaves the others in place, so each group's rise is smaller than its share of the information</li>
               <li>Shuffling makes unusual combinations (a big at the level while far from the ballhandler), so the rises are larger than what dropping a group and refitting would cost</li>
             </ul>
             <details class="step">
@@ -1025,12 +1065,12 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
                   <li>A ball defender farther from the ballhandler makes a switch more likely than over + show (0.54), likely as he hands the ballhandler to the big</li>
                   <li>A big moving faster or farther from the screener makes the drop coverages less likely (−0.39 and −0.51 for speed, −0.36 and −0.45 for distance), likely the big jumping out to show</li>
                   <li>As the ballhandler nears the screen (closeness) the unders and switch become more likely against over + show</li>
-                  <li>The in-game switch share pushes toward another switch (0.36). A big setting the screen makes a switch less likely (−0.34)</li>
+                  <li>A higher in-game switch share raises the log-odds of a switch (0.36). A big setting the screen makes a switch less likely (−0.34)</li>
                 </ul>
               </div>
             </details>
             <ul class="tight small">
-              <li>Code in <span class="file">67_baseline_importance.R</span> (it replaces <span class="file">12_baseline_importance.R</span>, which read the 26-input baseline)</li>
+              <li>Code in <span class="file">03_evaluation/02_baseline_importance.R</span> (it replaces <span class="file">zz_Archive/12_baseline_importance.R</span>, which read the 26-input baseline)</li>
               <li>Results in <span class="file">03_outputs/logistic_nohist/importance/</span>. <span class="file">permutation_importance.csv</span> also has −0.4 s and after-pick-frame intervals and the number of games hurt</li>
             </ul>
           </div>
@@ -1058,7 +1098,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
                 <thead><tr><th>Step</th><th>Tensor</th><th>Shape</th></tr></thead>
                 <tbody>
                   <tr><td>Player histories in</td><td>standardized measures</td><td class="shape">[B, 10, 5, 44]</td></tr>
-                  <tr><td>Screen-level context in</td><td>time to act, 5 log shares, closeness, closest-approach memory (2)</td><td class="shape">[B, 9]</td></tr>
+                  <tr><td>Screen-level context in</td><td>time to act, 5 log shares, closeness, closest approach over the last 2 s (2)</td><td class="shape">[B, 9]</td></tr>
                   <tr><td>Embedding</td><td>one 32-wide vector per player and step</td><td class="shape">[B, 10, 5, 32]</td></tr>
                   <tr><td>Attention along time</td><td>each player's 5 steps, separately</td><td class="shape">[B·10, 5, 32]</td></tr>
                   <tr><td>Keep "now"</td><td>step 1 of each player, after attention along time</td><td class="shape">[B, 10, 32]</td></tr>
@@ -1089,7 +1129,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
             </div>
             <ul class="tight">
               <li><math><msub><mi>μ</mi><mi>f</mi></msub></math> and <math><msub><mi>σ</mi><mi>f</mi></msub></math> taken over present player-frames of the eight training games</li>
-              <li>Mirrored columns keep <math><msub><mi>μ</mi><mi>f</mi></msub><mo>=</mo><mn>0</mn></math> so their sign survives</li>
+              <li>Mirrored columns keep <math><msub><mi>μ</mi><mi>f</mi></msub><mo>=</mo><mn>0</mn></math> so their sign is kept</li>
               <li>"Present" keeps <math><mi>μ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>σ</mi><mo>=</mo><mn>1</mn></math></li>
               <li>A missing player has raw zeros and present = 0</li>
               <li>Pair measures are standardized the same way, then set to 0 wherever their pair is missing</li>
@@ -1132,8 +1172,8 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
               <li>Each row's query vector is compared with every row's key vector (dot product)</li>
               <li>The softmax of their dot products gives weights that sum to 1 across the rows</li>
               <li>The row receives that weighted average of the rows' values</li>
-              <li>Each of the 4 heads has its own weights. <b>W</b><sup>O</sup> (32 × 32) mixes them back together</li>
-              <li>A small two-layer network then works on each row alone</li>
+              <li>Each of the 4 heads has its own weights. <b>W</b><sup>O</sup> (32 × 32) combines them</li>
+              <li>A small two-layer network is then applied to each row separately</li>
               <li>During training, dropout (rate 0.2) zeroes a random fifth of the attention weights and of each part's output</li>
             </ul>
           </div>
@@ -1150,7 +1190,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
             <ul class="tight">
               <li>One layer with its own weights, shared by all ten players</li>
               <li>Each player's 5 steps attend to each other, a 5 × 5 weight matrix per head</li>
-              <li>Only his "now" row is kept. It now carries a summary of his last 0.8 s (sliding, turning, holding a level)</li>
+              <li>Only his "now" row is kept. It depends on all 5 of his steps, so it reflects his whole last 0.8 s (sliding, turning, holding a level)</li>
             </ul>
             <h4>Across Players</h4>
             <ul class="tight">
@@ -1184,7 +1224,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
               </table>
             </div>
             <ul class="tight">
-              <li>Uses only the four screen players' rows (which already took in the other six through attention) and the nine context numbers</li>
+              <li>Uses only the four screen players' rows (which already depend on the other six through attention) and the nine context numbers</li>
               <li>Two parts with their own hidden layer (since 2026-11-19). The switch part also takes <b>z</b>, guard, wing or big as 0 or 1 for the ballhandler, the screener and their two defenders. The under and show part never uses <b>z</b></li>
               <li>Three scores for three yes/no outcomes · a switch, then (without a switch) the ball defender going under and the big showing</li>
               <li>The five probabilities always sum to 1</li>
@@ -1219,7 +1259,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
               <table>
                 <thead><tr><th>Setting</th><th>Value</th></tr></thead>
                 <tbody>
-                  <tr><td>Split, per held-out game</td><td>8 games train, the next game in order validates, the held-out game is predicted</td></tr>
+                  <tr><td>Split, per held-out game</td><td>8 games for training, the next game in order for validation, the held-out game predicted</td></tr>
                   <tr><td>Rows per epoch</td><td>3 random frames per training screen (about 3,500), shuffled into batches of 128</td></tr>
                   <tr><td>Optimizer</td><td>AdamW, learning rate 5 × 10<sup>−4</sup>, weight decay 0.05</td></tr>
                   <tr><td>Stopping</td><td><ul>
@@ -1580,7 +1620,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
 </script>
 <script>
 (function () {
-  /* Past-Only on the Clock · the windows a prediction reads, redrawn for any prediction moment from −2 s to +1.5 s */
+  /* Past-Only Inputs on a Timeline · the windows a prediction reads, redrawn for any prediction moment from −2 s to +1.5 s */
   var root = document.getElementById("clock-player");
   if (!root) return;
   var NS = "http://www.w3.org/2000/svg";
@@ -1657,6 +1697,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
     document.getElementById("clock-m0").textContent = fmt(t - 0.8);
     document.getElementById("clock-m1").textContent = fmt(t);
     document.getElementById("clock-c0").textContent = fmt(t - 2);
+    document.getElementById("clock-c1").textContent = fmt(t);
   }
 
   var idx = 40, timer = null;

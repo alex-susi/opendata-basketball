@@ -1,7 +1,7 @@
 // The screen defenders' observed cues, shown beside each defender's options on the Screen Coverage Prediction card
 // (CoveragePanel.svelte, coverage product plan Phase 7, 2026-11-28).
 //
-// coverage_cues.json is written by screen_coverage/01_scripts/44_export_cues.R. For every five-coverage screen, at
+// coverage_cues.json is written by screen_coverage/01_scripts/04_site/02_export_cues.R. For every five-coverage screen, at
 // every frame from 2 s before the pick frame to 1.5 s after it, it holds for the ball handler's defender (bd) and the
 // screener's defender (sd):
 //   lvl   depth, feet farther from the rim than the screener (+ higher, − deeper)
@@ -34,7 +34,7 @@ export function loadCues(): Promise<CuesFile | null> {
     .then((r) => (r.ok ? (r.json() as Promise<CuesFile>) : null))
     .then((f) => {
       if (f && f.schema_version !== CUES_SCHEMA) {
-        console.error(`coverage_cues.json has schema ${f.schema_version}, the viewer reads ${CUES_SCHEMA}: rerun 44_export_cues.R`);
+        console.error(`coverage_cues.json has schema ${f.schema_version}, the viewer reads ${CUES_SCHEMA}: rerun screen_coverage/01_scripts/04_site/02_export_cues.R`);
         return null;
       }
       return f;

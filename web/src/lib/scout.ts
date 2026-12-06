@@ -1,6 +1,6 @@
 // The Scout tab's screens, filters and tendencies (Screen Coverage > Scout, coverage product plan Phase 7, 2026-11-28).
 //
-// coverage_scout.json is written by screen_coverage/01_scripts/45_export_scout.R: one row per five-coverage screen of
+// coverage_scout.json is written by screen_coverage/01_scripts/04_site/03_export_scout.R: one row per five-coverage screen of
 // the ten games with its context, its four players (names and guard / wing / big groups), the live model's held-out
 // forecast at six fixed moments around the pick frame (tenths of a percent, null where the moment has none) and the
 // recorded coverage in its own field. Everything here counts screens, never frames.
@@ -52,7 +52,7 @@ export function loadScout(): Promise<ScoutFile | null> {
     .then((r) => (r.ok ? (r.json() as Promise<ScoutFile>) : null))
     .then((f) => {
       if (f && f.schema_version !== SCOUT_SCHEMA) {
-        console.error(`coverage_scout.json has schema ${f.schema_version}, the Scout tab reads ${SCOUT_SCHEMA}: rerun 45_export_scout.R`);
+        console.error(`coverage_scout.json has schema ${f.schema_version}, the Scout tab reads ${SCOUT_SCHEMA}: rerun screen_coverage/01_scripts/04_site/03_export_scout.R`);
         return null;
       }
       return f;

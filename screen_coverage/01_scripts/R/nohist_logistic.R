@@ -1,29 +1,31 @@
-# The one-moment logistic baseline's inputs (owner, 2026-12-05; 63_logistic_nohist.R).
+# The one-moment logistic baseline's inputs (owner, 2026-12-05; 02_models/01_logistic_nohist.R).
 #
 # The live transformer's own inputs at the prediction frame only, laid out as one row of numbers per prediction:
-#   players   every player's measures at the frame, in fixed slots: handler, screener, the handler's defender, the
-#             screener's defender, then the other three attackers and the other three defenders, each trio ordered by
-#             distance to the screener at the frame (absent players last). Speeds and speed changes are the trailing
-#             ones the live model reads (over the last 0.08 s, and against 0.16 s earlier)
-#   pairs     the two screen defenders' pair measures (to the handler, the screener and the screen spot) with their
-#             present flags
-#   screen    screen set (0 / 1), and the context the transformer reads: time to act, the five log in-game tendencies
-#             and closeness
+#   players   every player's measures at the frame, in fixed slots: handler, screener, the handler's defender,
+#               the screener's defender, then the other three attackers and the other three defenders,
+#               each trio ordered by distance to the screener at the frame (absent players last).
+#             Speeds and speed changes are the trailing ones the live model reads (over the last 0.08 s,
+#               and against 0.16 s earlier)
+#   pairs     the two screen defenders' pair measures (to the handler,
+#               the screener and the screen spot) with their present flags
+#   screen    screen set (0 / 1), and the context the transformer reads: time to act,
+#               the five log in-game tendencies and closeness
 #   switch    the four screen players' position groups (guard, wing, big as 0 / 1)
-# Left out, as in the one-moment transformer (03_train_transformer.R --history=none): turn (dropped from the live model
-# on 2026-11-29), level hold, highest and lowest level since the screen, and the closest-approach memory, which all
-# summarise earlier frames.
+# Left out, as in the one-moment transformer (02_models/02_train_transformer.R --history=none): turn
+#   (dropped from the live model on 2026-11-29), level hold, highest and lowest level since the screen,
+#   and the closest-approach memory, which all summarise earlier frames.
 
 LOGIT_VERSION <- "one-moment logistic v1 (2026-12-05): live inputs at the frame, off-ball trios by distance to the screener, ridge multinomial, penalty on the validation game"
 LOGIT_DROP <- c("turn", "lvl_hold", "lvl_max", "lvl_min")
 LOGIT_CTX <- c("tta_now", paste0("lsf_", 1:5), "closeness")
 LOGIT_SLOTS <- c("h", "s", "bd", "sd", "o1", "o2", "o3", "d1", "d2", "d3")
 
-#' Design matrix [rows, inputs] from one-moment histories `h` [rows, 10, 1, features] (feature names `feats`, as
-#' stored, NOT mirrored), the context `ctx` [rows, LOGIT_CTX] and the switch-part groups `sw` [rows, 12]. `flip` names
-#' the mirrored features. Returns list(turned, flip_cols, absent, pair_ok) where turned is the design as stored,
-#' flip_cols the columns that change sign when the court is mirrored, absent a [rows, 10] flag per slot and pair_ok
-#' the pair columns' present flags by column (for zeroing after standardising).
+#' Design matrix [rows, inputs] from one-moment histories `h` [rows, 10, 1, features] (feature names `feats`, as stored,
+#'   NOT mirrored), the context `ctx` [rows, LOGIT_CTX] and the switch-part groups `sw` [rows, 12].
+#' `flip` names the mirrored features.
+#' Returns list(turned, flip_cols, absent, pair_ok) where turned is the design as stored,
+#'   flip_cols the columns that change sign when the court is mirrored, absent a [rows,
+#'   10] flag per slot and pair_ok the pair columns' present flags by column (for zeroing after standardising).
 logistic_design <- function(h, feats, ctx, sw, flip) {
   stopifnot(length(dim(h)) == 4L, dim(h)[3] == 1L, identical(dim(h)[4], length(feats)), all(LOGIT_CTX %in% colnames(ctx)))
   n <- dim(h)[1]
@@ -77,9 +79,10 @@ logistic_mirror_rule <- function(D, flip_cols, scr_y) {
   D
 }
 
-#' Standardise a design with means and spreads from training rows `tr`: flip columns keep mean 0 so their sign
-#' survives mirroring, flags (present, ok, screen set, groups) stay 0 / 1, an absent player's columns and a missing
-#' pair's columns are set to 0 after scaling. Returns list(mu, sdv, keep) where keep drops columns constant in training.
+#' Standardise a design with means and spreads from training rows `tr`:
+#'   flip columns keep mean 0 so their sign survives mirroring, flags (present, ok, screen set, groups) stay 0 / 1,
+#'   an absent player's columns and a missing pair's columns are set to 0 after scaling.
+#' Returns list(mu, sdv, keep) where keep drops columns constant in training.
 logistic_scaler <- function(D, tr, flip_cols) {
   flags <- grepl("[.](present|screen_set)$|_ok$|^switch[.]", colnames(D))
   mu <- colMeans(D[tr, , drop = FALSE])

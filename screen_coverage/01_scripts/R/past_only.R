@@ -1,22 +1,25 @@
 ## ═════════════════════════════════════════════════════════════════════════════
 # Past-only inputs for the screen-coverage models (added 2026-11-12).
 #
-# Every input of a prediction at frame t must be computable from what had happened by frame t. This file holds the
-# pieces that read tracking or event labels, so that 01_logistic_baseline.R (logistic baseline),
-# 02_build_sequences.R (live transformer) and the check in 05_test_past_only.R all use the same rules:
-#   pos_past()             a player's position at a frame, or if that frame is missing the latest of the MAX_GAP
-#                          frames BEFORE it (never after); `gap` says how far back it came from, NA = missing
-#   so_far_shares()        the defense's earlier calls in this game, counted only once readable (KNOWN_AFTER frames
-#                          after their tag) by the prediction frame, shrunk toward an even split worth PRIOR_W screens
-#                          (no other game's calls are used). scope = "prior_possessions" (live since 2026-12-05)
-#                          also leaves out screens from the row's own possession
+# Every input of a prediction at frame t must be computable from what had happened by frame t.
+# This file holds the pieces that read tracking or event labels, so that 01_inputs/01_logistic_baseline.R
+#   (logistic baseline), 01_inputs/02_build_sequences.R
+#   (live transformer) and the check in zz_Archive/05_test_past_only.R all use the same rules:
+#   pos_past()             a player's position at a frame, or if that frame is missing the latest of the MAX_GAP frames
+#                            BEFORE it (never after); `gap` says how far back it came from, NA = missing
+#   so_far_shares()        the defense's earlier calls in this game, counted only once readable
+#                            (KNOWN_AFTER frames after their tag) by the prediction frame,
+#                            shrunk toward an even split worth PRIOR_W screens
+#                            (no other game's calls are used). scope = "prior_possessions"
+#                            (live since 2026-12-05) also leaves out screens from the row's own possession
 #   four_player_features() the logistic models' four-player measures at a frame
 #   other_six()            the other three attackers and three defenders in the screen's possession at a frame
 #   ten_player_positions(), sequence_base(), contact_memory(), seq_history()
 #                          the live transformer's movement histories
 #
-# One premise is NOT past-only and is kept on purpose: the screen itself (which four players, and that it happens)
-# comes from the tag. Every result reads "given that this screen is coming, with these four players".
+# One premise is NOT past-only and is kept on purpose: the screen itself (which four players,
+#   and that it happens) comes from the tag.
+# Every result reads "given that this screen is coming, with these four players".
 ## ═════════════════════════════════════════════════════════════════════════════
 
 suppressPackageStartupMessages(library(data.table))
@@ -27,8 +30,9 @@ FPS <- 25
 MAX_GAP <- 2L                  # frames a missing position may be filled from, looking back only (0.08 s)
 KNOWN_AFTER <- 25L             # frames after its tag before a screen's call counts as known (1 s)
 PRIOR_W <- 5                   # weight of the even-split prior, in screens
-# In-game tendencies from earlier possessions only (owner, 2026-12-05): a screen earlier in the same possession no
-# longer counts. Stored with every cache and network built under it (62_prior_tendencies.R, 03 --tendencies=prior).
+# In-game tendencies from earlier possessions only (owner, 2026-12-05):
+#   a screen earlier in the same possession no longer counts.
+# Stored with every cache and network built under it (01_inputs/11_prior_tendencies.R, 03 --tendencies=prior).
 SO_FAR_PRIOR_VERSION <- "so far v2 (2026-12-05): same defense, same game, earlier possessions only, readable 1 s after tag, even-split prior"
 HOOP_X <- (14 - 1.575) * 3.28084
 hoop_dist <- function(x, y) sqrt((HOOP_X - x)^2 + y^2)
@@ -41,8 +45,9 @@ hoop_dist <- function(x, y) sqrt((HOOP_X - x)^2 + y^2)
 ## 01 - POSITIONS AND THE DEFENSE'S CALLS SO FAR -------------------------------
 ## ═════════════════════════════════════════════════════════════════════════════
 
-#' Position of each (frame, player) pair from the bundle's tracking table B$P: the exact frame, else the latest of the
-#' `max_gap` frames before it. Returns x, y, poss and gap (0 = exact, 1..max_gap = frames back, NA = missing).
+#' Position of each (frame, player) pair from the bundle's tracking table B$P: the exact frame,
+#'   else the latest of the `max_gap` frames before it.
+#' Returns x, y, poss and gap (0 = exact, 1..max_gap = frames back, NA = missing).
 pos_past <- function(B, frames, ids, max_gap = MAX_GAP) {
   out <- data.table(x = rep(NA_real_, length(frames)), y = NA_real_, poss = NA_character_, gap = NA_integer_)
   # Look at the frame itself, then one frame back, then two.
@@ -58,14 +63,18 @@ pos_past <- function(B, frames, ids, max_gap = MAX_GAP) {
   out
 }
 
-#' The defense's "so far" shares at each prediction row. `screens`: every five-call screen (game_id, def_team, f0,
-#' call, and poss for scope = "prior_possessions"), tracked or not. `rows`: prediction rows (game_id, def_team, f0
-#' of the row's own screen, frame, and poss of the row's screen for scope = "prior_possessions"). A screen counts for
-#' a row when it is the same defense in the same game, was tagged before the row's screen, and its call was readable
-#' by the row's frame (tag + known_after <= frame). With scope = "prior_possessions" (live since 2026-12-05,
-#' SO_FAR_PRIOR_VERSION) it must also belong to an earlier possession, so a screen earlier in the row's own
-#' possession never counts. Returns a [rows x calls] matrix: (counts + prior_w / n_calls) / (screens counted +
-#' prior_w), with the screens counted per row as attribute "n_counted".
+#' The defense's "so far" shares at each prediction row.
+#' `screens`: every five-call screen (game_id, def_team, f0, call, and poss for scope = "prior_possessions"),
+#'   tracked or not.
+#' `rows`: prediction rows (game_id, def_team, f0 of the row's own screen, frame,
+#'   and poss of the row's screen for scope = "prior_possessions").
+#' A screen counts for a row when it is the same defense in the same game, was tagged before the row's screen,
+#'   and its call was readable by the row's frame (tag + known_after <= frame).
+#' With scope = "prior_possessions" (live since 2026-12-05,
+#'   SO_FAR_PRIOR_VERSION) it must also belong to an earlier possession,
+#'   so a screen earlier in the row's own possession never counts.
+#' Returns a [rows x calls] matrix: (counts + prior_w / n_calls) / (screens counted + prior_w),
+#'   with the screens counted per row as attribute "n_counted".
 so_far_shares <- function(screens, rows, calls, known_after = KNOWN_AFTER, prior_w = PRIOR_W,
                           scope = c("game", "prior_possessions")) {
   scope <- match.arg(scope)
@@ -99,9 +108,11 @@ so_far_shares <- function(screens, rows, calls, known_after = KNOWN_AFTER, prior
 ## 02 - THE LOGISTIC MODELS' FOUR-PLAYER MEASURES ------------------------------
 ## ═════════════════════════════════════════════════════════════════════════════
 
-#' The four players' measures for screens `p` (id, poss, H, S, BD, SD) at frames `at` (one per screen): positions at
-#' the frame and `vlag` frames earlier. `tracked` is TRUE when all eight positions exist in the screen's possession;
-#' `n_filled` counts how many of the eight came from an earlier frame. Clocks come from the exact frame only.
+#' The four players' measures for screens `p` (id, poss, H, S, BD, SD) at frames `at` (one per screen):
+#'   positions at the frame and `vlag` frames earlier.
+#' `tracked` is TRUE when all eight positions exist in the screen's possession;
+#'   `n_filled` counts how many of the eight came from an earlier frame.
+#' Clocks come from the exact frame only.
 four_player_features <- function(B, p, at, vlag) {
   roles <- c(H = "H", S = "S", BD = "BD", SD = "SD")
   now <- lapply(roles, function(r) pos_past(B, at, p[[r]]))
@@ -122,9 +133,9 @@ four_player_features <- function(B, p, at, vlag) {
 }
 
 #' The other three attackers and three defenders in each screen's possession at frames `at` (one per screen of `p`:
-#' poss, H, S, BD, SD), from the exact frame or the latest of the MAX_GAP frames before it that has all six. Each
-#' group is ordered by distance to the screener. Returns a [screens x 6] id matrix (attackers, then defenders; NA if
-#' not found).
+#'   poss, H, S, BD, SD), from the exact frame or the latest of the MAX_GAP frames before it that has all six.
+#' Each group is ordered by distance to the screener.
+#' Returns a [screens x 6] id matrix (attackers, then defenders; NA if not found).
 other_six <- function(B, p, at, max_gap = MAX_GAP) {
   ids <- matrix(NA_integer_, nrow(p), 6L)
   S0 <- pos_past(B, at, p$S)
@@ -166,9 +177,10 @@ SEQ_FEATS <- c("x", "y", "rel_x", "rel_y", "rel_h_x", "rel_h_y", "hoop_dist", "l
                "turn", "lvl_v", "lvl_hold", "present")
 SEQ_FLIP <- c("y", "rel_y", "rel_h_y", "vy")
 
-# Trailing motion (experiment, 2026-11-28): the site's speed and acceleration rules (web/src/lib/motion.ts) made
-# past-only, on raw positions. Velocity over the last 2 frames (0.08 s), acceleration and turn between that velocity
-# and the one 4 frames (0.16 s) earlier, speed capped at 35 ft/s and acceleration at 40 ft/s².
+# Trailing motion (experiment, 2026-11-28): the site's speed and acceleration rules
+#   (web/src/lib/motion.ts) made past-only, on raw positions.
+# Velocity over the last 2 frames (0.08 s), acceleration and turn between that velocity and the one 4 frames
+#   (0.16 s) earlier, speed capped at 35 ft/s and acceleration at 40 ft/s².
 SEQ_MOTION <- c("step", "trailing")
 TRAIL_VLAG <- 2L
 TRAIL_ALAG <- 4L
@@ -176,8 +188,9 @@ TRAIL_MAX_SPEED <- 35
 TRAIL_MAX_ACCEL <- 40
 TRAIL_VERSION <- "trailing motion v1 (2026-11-28): raw positions, velocity over 2 frames, accel and turn vs 4 frames back, caps 35 ft/s and 40 ft/s2"
 
-#' Positions [screens, offsets, players] for screens `p` (f0, poss) and their ten-player `roster` [screens x 10], at
-#' every offset of `pos_offs`. A position counts only while the player is in the screen's possession.
+#' Positions [screens, offsets, players] for screens `p` (f0, poss) and their ten-player `roster` [screens x 10],
+#'   at every offset of `pos_offs`.
+#' A position counts only while the player is in the screen's possession.
 ten_player_positions <- function(B, p, roster, pos_offs = SEQ_POS_OFFS) {
   ns <- nrow(p)
   PX <- PY <- array(NA_real_, c(ns, length(pos_offs), 10L))
@@ -189,12 +202,13 @@ ten_player_positions <- function(B, p, roster, pos_offs = SEQ_POS_OFFS) {
   list(PX = PX, PY = PY)
 }
 
-#' Per-frame movement features [screens, base_offs, 10, SEQ_FEATS] from positions. With motion = "step" (live) each
-#' is built from the positions at that frame, 0.2 s and 0.4 s earlier. With motion = "trailing" the positions and
-#' every position-only feature are the same, and velocity, speed, acceleration, turn, level speed and the present
-#' flag follow the trailing rules above (positions at that frame, 2, 4 and 6 frames earlier). lvl_hold carries over
-#' from frame to frame, so frames are visited in order; nothing at a frame depends on a later one. Values of absent
-#' players are zero, with present = 0.
+#' Per-frame movement features [screens, base_offs, 10, SEQ_FEATS] from positions.
+#' With motion = "step" (live) each is built from the positions at that frame, 0.2 s and 0.4 s earlier.
+#' With motion = "trailing" the positions and every position-only feature are the same, and velocity, speed,
+#'   acceleration, turn, level speed and the present flag follow the trailing rules above (positions at that frame, 2,
+#'   4 and 6 frames earlier).
+#' lvl_hold carries over from frame to frame, so frames are visited in order; nothing at a frame depends on a later one.
+#' Values of absent players are zero, with present = 0.
 sequence_base <- function(PX, PY, pos_offs = SEQ_POS_OFFS, base_offs = SEQ_BASE_OFFS, step = SEQ_STEP,
                           motion = "step") {
   motion <- match.arg(motion, SEQ_MOTION)
@@ -220,8 +234,9 @@ sequence_base <- function(PX, PY, pos_offs = SEQ_POS_OFFS, base_offs = SEQ_BASE_
     sy <- y[, 2]
     hx <- x[, 1]
     hy <- y[, 1]
-    # Velocity over the last `lag` frames, and the same velocity `gap` frames earlier, for the speed change and the
-    # turning angle. In the step rules lag = gap = 0.2 s, so the earlier velocity is the 0.2 s just before.
+    # Velocity over the last `lag` frames, and the same velocity `gap` frames earlier,
+    #   for the speed change and the turning angle.
+    # In the step rules lag = gap = 0.2 s, so the earlier velocity is the 0.2 s just before.
     vx <- (x - x1) / (lag / FPS)
     vy <- (y - y1) / (lag / FPS)
     vx1 <- (xa - xb) / (lag / FPS)
@@ -263,8 +278,9 @@ sequence_base <- function(PX, PY, pos_offs = SEQ_POS_OFFS, base_offs = SEQ_BASE_
   base
 }
 
-#' Memory of contact for prediction rows (screen index `idx` into PX/PY, offset `off`): the closest the handler and
-#' screener have been over the last `window` frames up to and including the row's frame, and how many seconds ago.
+#' Memory of contact for prediction rows (screen index `idx` into PX/PY, offset `off`):
+#'   the closest the handler and screener have been over the last `window` frames up to and including the row's frame,
+#'   and how many seconds ago.
 #' NA when neither was tracked in that span.
 contact_memory <- function(PX, PY, idx, off, pos_offs = SEQ_POS_OFFS, window = 50L) {
   dhs <- matrix(sqrt((PX[, , 1] - PX[, , 2])^2 + (PY[, , 1] - PY[, , 2])^2), dim(PX)[1])     # [screens, offsets]
@@ -277,11 +293,12 @@ contact_memory <- function(PX, PY, idx, off, pos_offs = SEQ_POS_OFFS, window = 5
   }, numeric(2)))
 }
 
-#' Model input [rows, 10, k_steps, features] for prediction rows (screen `idx`, offset `off`): each player's stored
-#' features at the row's frame, 0.2 s earlier, ..., (k_steps - 1) x 0.2 s earlier, mirrored so the screener is on the
-#' y >= 0 side at the row's frame. `flat` is matrix(base, nrow = screens x frames) and `ns` the number of screens.
-#' `feats` names the feature axis of `base` (the lane experiments append channels after SEQ_FEATS; mirrored columns
-#' are looked up by name in it).
+#' Model input [rows, 10, k_steps, features] for prediction rows (screen `idx`, offset `off`):
+#'   each player's stored features at the row's frame, 0.2 s earlier, ..., (k_steps - 1) x 0.2 s earlier,
+#'   mirrored so the screener is on the y >= 0 side at the row's frame.
+#' `flat` is matrix(base, nrow = screens x frames) and `ns` the number of screens.
+#' `feats` names the feature axis of `base` (the lane experiments append channels after SEQ_FEATS;
+#'   mirrored columns are looked up by name in it).
 seq_history <- function(flat, ns, idx, off, k_steps, base_offs = SEQ_BASE_OFFS, step = SEQ_STEP, feats = SEQ_FEATS,
                         flip = SEQ_FLIP) {
   nf <- ncol(flat) / 10L

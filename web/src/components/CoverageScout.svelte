@@ -102,7 +102,7 @@
   </ul>
 
   {#if missing}
-    <p class="sc-empty">The screen table has not been exported. Run <code>screen_coverage/01_scripts/45_export_scout.R</code>.</p>
+    <p class="sc-empty">The screen table has not been exported. Run <code>screen_coverage/01_scripts/04_site/03_export_scout.R</code>.</p>
   {:else if !file || !tend || !outside}
     <p class="sc-empty">Loading screens…</p>
   {:else}
@@ -231,7 +231,7 @@
           <p class="sc-more"><button type="button" class="link" onclick={() => { shown += PAGE; }}>Show {Math.min(PAGE, list.length - shown)} more</button> · {shown} of {list.length.toLocaleString("en-US")} shown</p>
         {/if}
       {/if}
-      <p class="meta">Screens, forecasts and recorded coverages from <code>coverage_scout.json</code> (<code>45_export_scout.R</code>), live model release <code>{file.release}</code>, built {file.generated}. Data from SkillCorner open data, Liga ACB.</p>
+      <p class="meta">Screens, forecasts and recorded coverages from <code>coverage_scout.json</code> (<code>04_site/03_export_scout.R</code>), live model release <code>{file.release}</code>, built {file.generated}. Data from SkillCorner open data, Liga ACB.</p>
     </section>
   {/if}
 </div>

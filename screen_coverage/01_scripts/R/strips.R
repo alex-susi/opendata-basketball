@@ -1,8 +1,10 @@
-# Probability strips for single screens: how a model's probability of each coverage call moves frame by frame, each
-# defender's part of it, and the two defenders' raw positions underneath. Used by 04_evaluate.R for the live model
-# (the archived models in zz_Archive/ used it too). One PNG per screen, five panels in three rows:
-#   row 1  the ball handler's defender alone: over / under / switch (sums of the joint calls, e.g. over = over + show
-#          + over + drop), smoothed | the screener's defender alone: show / drop / switch, smoothed
+# Probability strips for single screens: how a model's predicted probability for each coverage moves frame by frame,
+#   each defender's part of it, and the two defenders' raw positions underneath.
+# Used by 03_evaluation/07_evaluate.R for the live model (the archived models in zz_Archive/ used it too).
+# One PNG per screen, five panels in three rows:
+#   row 1  the ball handler's defender alone: over / under / switch (sums of the joint calls,
+#            e.g. over = over + show + over + drop), smoothed | the screener's defender alone: show / drop / switch,
+#            smoothed
 #   row 2  the five joint calls, smoothed | the five joint calls, raw, frame by frame
 #   row 3  the raw positions: both defenders' level against the screener (full width)
 

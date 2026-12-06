@@ -3301,3 +3301,39 @@ The owner asked to rerun the six-setting history grid on the live model, since i
   - Accuracy caption, Each Defender, Each Coverage, Rare Coverages table (Few Examples folded into A Weak Signal), example bullets 5 → 3, example input table drops position from the ballhandler, velocity x/y and the tracking row
   - Checks · Past-Only Test bullets 6 → 3, Screens Left Out 4 → 2. What to Keep in Mind 10 → 8 (rare-coverage recall and history bullets repeat Results)
 - **Checked** · no console errors, both play sliders, trace click and the clock still work. Site copy is a byte copy of `screen_coverage/04_docs/`
+
+## 2026-12-06 — Screen coverage scripts regrouped and archived (owner's request)
+
+- **Layout** · the 32 scripts that build the live model or the site moved into `screen_coverage/01_scripts/01_inputs/` (11), `02_models/` (5), `03_evaluation/` (8) and `04_site/` (8), numbered in run order. Helpers stay in `R/`
+- **Archived** · the other 35 moved to `screen_coverage/01_scripts/zz_Archive/` under their old names (earlier promotions, the roll-lane and screen-timing experiments, input comparisons, replaced scripts, one-off jobs). Reasons in `zz_Archive/README.md`
+- **Fresh rebuild** · `screen_coverage/01_scripts/README.md` lists every command from the raw data to the site, with the old-to-new names. Three transformer runs (live, one-moment, previous live) of about 3.5 hours each
+- **Two guarded skips** so a fresh rebuild trains no retired models
+  - `01_inputs/07_episode_predictions.R` leaves the old release's forecast empty (NA) when `02_cache/releases/live_2026-11-19_switch_positions` is missing. Nothing on the site reads it
+  - `01_inputs/08_coverage_experiments.R` skips the B4 and B5 checks when the matched baseline is missing. The B2 cache the live model needs is still built
+- **Code** · unchanged apart from the repository root (one folder deeper), script paths in `run_step` and stop messages, and the two guards. Labels saved inside data files keep the old names (`source = "28_fold_positions.R"`, the release manifest's `promotion_script`) so reruns write the same files
+- **Comments** · every live script reworked for a first-time reader, with blank lines between steps and short one-line comments about every 8–16 lines. `parse()` identical before and after each pass
+- **Comment style** (owner's rules) · each sentence starts its own line and breaks only when longer than 120 characters, at a comma or similar break where possible, with later lines indented one step. 55 signed-off rewordings across 21 files: questions rewritten as statements, no human verbs for the models ("told", "sees", "honest"), the model's "read" renamed "prediction", no "X, not Y" contrasts, P(...) notation. "Call" kept for a coverage in comments
+- **Docs** · README section 07 now points to the run guide (package list adds glmnet, mclust, lpSolve, scales and digest). Model page (both copies) and comments and messages in `web/src` use the new paths. The reads page and older notes keep the old names as history
+- **Checked** · all 79 scripts and helpers parse, every `source()` and `run_step` path exists. Reruns of `04_site/01`–`08`, `03_evaluation/03`–`04` and the explore coverage build match the pre-change outputs (13 byte-identical, 6 differ only in time fields), committed outputs restored afterwards
+
+## 2026-12-06 — Model page · feature list as formulas (owner's request)
+
+- Every Full Feature List row now gives a short formula in the style of Level, taken from the live input code (`01_inputs/02_build_sequences.R`, `01_inputs/09_trailing_motion.R`, `R/pair_geometry.R`, `R/screen_spot.R`, `R/past_only.R`)
+- Newly stated · level hold has a within-0.5 ft band, speed capped at 35 ft/s and change in speed at ±40 ft/s², hoop at x = 40.8 ft, in-game tendencies enter as log((count + 1) ÷ (readable + 5))
+- Moved out · the both-ways blend note (still in Under the Hood) and three basketball examples (show closes, defender gathering, show big keeps his height)
+- The owner's 2026-12-06 edits to the page were kept, and the site copy refreshed from them
+
+## 2026-12-06 — Model page · What a Transformer Is, and Why a Transformer rewritten (owner's request)
+
+- New block before Why a Transformer · what a transformer is (attention, weights computed per input, order through added vectors, 46,100 numbers against billions in a language model), a key-terms table (token, embedding, query/key/value, attention, head, layer, step and role vectors, read-out, each tied to this model's sizes) and common applications (language, images, speech, biology, sports tracking)
+- Why a Transformer rewritten in the owner's writing style · the grid, what the baseline cannot fit, the decision ("I chose a transformer because…") with attention along time and across players as sub-points, role sharing, the regularization the model size called for, and the result (0.104 gain, 0.097 from the network, 0.007 from history)
+- Every number taken from the page's own Under the Hood and Results. Contents sidebar has the new entry. The owner's renamed feature rows (Velocity, Acceleration, Tracking Available) kept
+
+## 2026-12-06 — Model page · "no metaphors" pass (owner's request)
+
+- Whole page checked (text, chart labels, folds, script-drawn labels) for models, metrics, rules or data doing human things, and for coined images. Basketball language about players and standard field terms (attention, signal, borrow strength) kept
+- 32 approved rewrites (all proposed except reframing "game-theory problem"), among them
+  - Token "the network reads" → "one input vector to the network". "Caught / catches" → recall (5 places). "Relies on" → importance wording, heading "Input Importance". "Drive", "pushes", "share credit", "carries a summary", "took in", "spreads its attention", "hides", "favors", "looks like", "lands", "validates", "says", "survives", "mixes"
+  - "Closest-approach memory" renamed "closest approach, last 2 s" everywhere. "Past-Only on the Clock" → "Past-Only Inputs on a Timeline". The timeline caption now gives both ends of the closest-approach window (new `clock-c1` span)
+  - Model Inputs · "a hip turn" → "a change of direction", since tracking has one point per player
+- Lede · "leverages" → "uses", "in order to" → "to"

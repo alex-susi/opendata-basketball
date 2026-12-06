@@ -1,6 +1,6 @@
 // Live screen-coverage forecasts for the Screen Coverage Prediction card (CoveragePanel.svelte).
 //
-// coverage_frames.json is written by screen_coverage/01_scripts/06_export_live.R in export schema 2 (coverage product
+// coverage_frames.json is written by screen_coverage/01_scripts/04_site/01_export_live.R in export schema 2 (coverage product
 // plan Phase 7, 2026-11-28). For every five-coverage screen it keeps three things apart:
 //   forecast   the live model's held-out probability of each joint coverage (over + show, over + drop, under + drop,
 //              under + show, switch) at every frame from 2 s before the pick frame to 1.5 s after it, null where the
@@ -62,7 +62,7 @@ export function loadCoverage(): Promise<CoverageFile | null> {
     .then((r) => (r.ok ? (r.json() as Promise<CoverageFile>) : null))
     .then((f) => {
       if (f && !coverageSchemaOk(f)) {
-        console.error(`coverage_frames.json has schema ${f.schema_version ?? 1}, the viewer reads ${COVERAGE_SCHEMA}: rerun 06_export_live.R`);
+        console.error(`coverage_frames.json has schema ${f.schema_version ?? 1}, the viewer reads ${COVERAGE_SCHEMA}: rerun screen_coverage/01_scripts/04_site/01_export_live.R`);
         return null;
       }
       return f;
@@ -166,7 +166,7 @@ export function favorite(calls: string[], pct: number[]): { top: number; second:
 }
 
 // ---- the live model's attention (the Display panel's Model Attention toggle) -----------------------------------
-// coverage_attention.json (06_export_live.R): for each screen, its players (r, the four of the screen first) and, at
+// coverage_attention.json (04_site/01_export_live.R): for each screen, its players (r, the four of the screen first) and, at
 // every frame of the window, which roster player sits in token rows 5-10 (k, indices into r) and the whole-percent
 // share of the four screen players' attention going to each of the ten rows (w). Attention says which players' rows
 // the model mixed in, not which players caused the call.
@@ -200,7 +200,7 @@ export function attentionAt(att: AttentionFile, possession: string, frame: numbe
 }
 
 // ---- the roll-lane experiment (the Display panel's Roll Lanes toggle) ---------------------------------------
-// coverage_lanes.json (screen_coverage/01_scripts/09_lane_figures.R): for each screen, its screener (s), its three
+// coverage_lanes.json (screen_coverage/01_scripts/04_site/04_lane_figures.R): for each screen, its screener (s), its three
 // off-ball defenders (r) and, at every frame of the window, each defender's gap to the screener-to-rim lane (d) and
 // how fast that gap closed over the last 0.2 s (c), both in tenths and null when not valid. These are the inputs of
 // the experimental variant B, not the live model.

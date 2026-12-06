@@ -95,49 +95,17 @@ The transformer beats the baseline at every stage. Held-out log loss on 1,463 sc
 Requires R 4.4 and the SkillCorner data in `data/` from [SkillCorner/opendata-basketball](https://github.com/SkillCorner/opendata-basketball).
 
 ```r
-install.packages(c("data.table", "jsonlite", "nnet", "shiny", "xgboost",
-                   "ggplot2", "patchwork", "torch"))
+install.packages(c("data.table", "jsonlite", "shiny", "nnet", "xgboost", "glmnet", "mclust", "lpSolve",
+                   "ggplot2", "patchwork", "scales", "digest", "torch"))
 torch::install_torch()
 ```
 
-Build the inputs from the repository root.
+[`screen_coverage/01_scripts/README.md`](screen_coverage/01_scripts/README.md) lists every command in order, from the repository root.
 
-```bash
-Rscript play_viewer/01_app/build_cache.R
-Rscript web/scripts/explore/build.R --bundles
-Rscript screen_coverage/01_scripts/01_logistic_baseline.R
-Rscript screen_coverage/01_scripts/02_build_sequences.R
-Rscript screen_coverage/01_scripts/28_fold_positions.R
-Rscript screen_coverage/01_scripts/29_build_personnel.R
-Rscript screen_coverage/01_scripts/39_episode_predictions.R
-Rscript screen_coverage/01_scripts/41_coverage_experiments.R
-Rscript screen_coverage/01_scripts/46_trailing_motion.R
-Rscript screen_coverage/01_scripts/57_screen_spot_cache.R
-```
-
-Train one model per held-out game (about 25 minutes each on one CPU thread).
-
-```r
-for (g in jsonlite::fromJSON("data/matches.json")$id) {
-  system2("Rscript", c("screen_coverage/01_scripts/03_train_transformer.R", paste0("--fold=", g),
-                       "--data=episodes_v2", "--personnel", "--positions=hard", "--pos-into=switch",
-                       "--memory=no", "--seeds=1,2,3,4", "--pairs", "--motion=trailing", "--drop=turn", "--spot",
-                       "--out-dir=02_cache/experiments/coverage_product/b2_trailing_noturn_spot_s1-4"))
-}
-```
-
-Test, make live, score and draw.
-
-```bash
-Rscript screen_coverage/01_scripts/42_test_past_only_episodes.R --run=b2_trailing_noturn_spot_s1-4
-Rscript screen_coverage/01_scripts/58_promote_spot.R
-Rscript screen_coverage/01_scripts/04_evaluate.R
-Rscript screen_coverage/01_scripts/14_weighted_scores.R
-Rscript screen_coverage/01_scripts/15_calibration.R
-Rscript screen_coverage/01_scripts/22_confusion_matrices.R
-Rscript screen_coverage/01_scripts/25_example_play.R
-Rscript screen_coverage/01_scripts/27_readme_figure.R
-```
+* `01_inputs/` builds the rows, movement histories and in-game tendencies
+* `02_models/` trains one transformer per held-out game (about 20 minutes each on one CPU thread), tests it and makes it live
+* `03_evaluation/` scores it against the comparison models
+* `04_site/` writes the site's data and this README's figure
 
 <br>
 

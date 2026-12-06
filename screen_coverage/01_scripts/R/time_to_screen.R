@@ -1,15 +1,17 @@
 # Step 1 of the two-step coverage model (owner, 2026-11-15): how long until the screen, from past frames only.
-# Used by 17_time_to_screen.R. The target is the time until the pick frame (picks.frame, the dashed Pick line), in
-# seconds; negative once the pick frame has passed.
+# Used by zz_Archive/17_time_to_screen.R.
+# The target is the time until the pick frame (picks.frame, the dashed Pick line), in seconds;
+#   negative once the pick frame has passed.
 #
-# Inputs at a prediction frame use the cached movement array (02_build_sequences.R) at that frame, 0.2 s and 0.4 s
-# earlier, for the ball handler (row 1) and the screener (row 2), plus the context columns already given to the live
-# model (time to act, contact memory). Two physics estimates:
-#   stop   time for the screener to stop if he keeps slowing at the same rate: speed / deceleration. 0 when he is
-#          already nearly still; capped (and flagged 0) when he is moving and not slowing.
-#   meet   time for the handler-screener gap to close to the typical gap at the pick frame, solving
-#          gap - contact gap = closing speed x t + 1/2 x closing acceleration x t^2 for the first positive t; capped
-#          (and flagged 0) when there is no positive solution (not closing, or already past).
+# Inputs at a prediction frame use the cached movement array (01_inputs/02_build_sequences.R) at that frame,
+#   0.2 s and 0.4 s earlier, for the ball handler (row 1) and the screener (row 2),
+#   plus the context columns already given to the live model (time to act, contact memory).
+# Two physics estimates:
+#   stop   time for the screener to stop if he keeps slowing at the same rate: speed / deceleration.
+#          0 when he is already nearly still; capped (and flagged 0) when he is moving and not slowing.
+#   meet   time for the handler-screener gap to close to the typical gap at the pick frame,
+#            solving gap - contact gap = closing speed x t + 1/2 x closing acceleration x t^2 for the first positive t;
+#            capped (and flagged 0) when there is no positive solution (not closing, or already past).
 
 suppressPackageStartupMessages(library(data.table))
 
@@ -20,8 +22,9 @@ TTS_QUANTILES <- c(0.1, 0.5, 0.9)
 TTS_PHYSICS <- c("t_stop", "stop_ok", "t_meet", "meet_ok")
 TTS_LEARNED <- c("t_q50", "t_spread")
 
-#' Per-row inputs for step 1 (rows of X: screen `idx`, frame offset `off`), from the sequence cache SQ. Physics
-#' estimates are added separately (tts_physics), since the meet equation needs a contact gap set from training games.
+#' Per-row inputs for step 1 (rows of X: screen `idx`, frame offset `off`), from the sequence cache SQ.
+#' Physics estimates are added separately (tts_physics),
+#'   since the meet equation needs a contact gap set from training games.
 tts_inputs <- function(SQ, idx, off) {
   B <- SQ$base
   bo <- SQ$base_offs
@@ -87,7 +90,7 @@ tts_physics <- function(D, contact_ft) {
 }
 
 #' Fit the learned step 1 (xgboost, three quantiles of the time until the pick frame) on rows `tr` of the input table
-#' `F` with targets `y`; returns a function predicting [n x 2]: the median and the 10-90% spread.
+#'   `F` with targets `y`; returns a function predicting [n x 2]: the median and the 10-90% spread.
 tts_fit <- function(F, y, tr, nrounds = 300L) {
   d <- xgboost::xgb.DMatrix(as.matrix(F[tr]), label = y[tr], missing = NA)
   m <- xgboost::xgb.train(params = list(objective = "reg:quantileerror", quantile_alpha = TTS_QUANTILES, max_depth = 4,

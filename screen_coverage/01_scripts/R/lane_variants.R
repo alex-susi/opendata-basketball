@@ -8,7 +8,7 @@
 # Every variant keeps the live screens, frame rows, context, folds, settings and two-head output.
 #
 # Files: screen_coverage/02_cache/experiments/lanes/<variant>/sequences.rds and tf_s<seeds>/seqheads_<game>.rds
-# (plus networks); results in screen_coverage/03_outputs/experiments/lanes/.
+#   (plus networks); results in screen_coverage/03_outputs/experiments/lanes/.
 ## ═════════════════════════════════════════════════════════════════════════════
 
 LANE_VARIANTS <- list(A = character(0),

@@ -1,9 +1,11 @@
 ## ═════════════════════════════════════════════════════════════════════════════
-# Screen-set channels measured from where the screen was set (owner, 2026-11-30). Used by 57_screen_spot_cache.R
-# (the cache) and 42_test_past_only_episodes.R (rebuilt from the raw bundle).
+# Screen-set channels measured from where the screen was set (owner, 2026-11-30).
+# Used by 01_inputs/10_screen_spot_cache.R (the cache) and 02_models/03_test_past_only_episodes.R
+#   (rebuilt from the raw bundle).
 #
-# SkillCorner's pick frame (offset 0) is taken as when the screen was set. The screen spot is the screener's position
-# at it (his last tracked position before it if he is untracked then). Added per player and stored frame:
+# SkillCorner's pick frame (offset 0) is taken as when the screen was set.
+# The screen spot is the screener's position at it (his last tracked position before it if he is untracked then).
+# Added per player and stored frame:
 #   screen_set        1 from the pick frame on, else 0
 #   lvl_s             level from the spot after the screen, level from the screener before it (equal at the pick frame)
 #   lvl_v_s           how fast lvl_s changes (ft/s, over the trailing velocity span)
@@ -11,9 +13,10 @@
 #   lvl_max, lvl_min  highest and lowest lvl_s since the pick frame after the screen, the current level before it
 #   lvl_h             distance from the hoop minus the handler's, every frame
 #   to_p_*            on the two screen defender rows, the to_s_* pair channels with the spot in place of the screener
-#                     after the screen (x, y, d, vx, vy, close, ok), a copy of to_s_* before it
-# and lvl_hold is frozen at its pick-frame value from then on. A value at a frame reads only that frame, earlier
-# frames and the pick frame when it is not later, so before the screen nothing depends on where the screen will be.
+#                       after the screen (x, y, d, vx, vy, close, ok), a copy of to_s_* before it
+# and lvl_hold is frozen at its pick-frame value from then on.
+# A value at a frame reads only that frame, earlier frames and the pick frame when it is not later,
+#   so before the screen nothing depends on where the screen will be.
 ## ═════════════════════════════════════════════════════════════════════════════
 
 SPOT_VERSION <- "screen spot v1 (2026-11-30): pick frame = screen set, spot = screener at it, lvl_s rel_s lvl_v_s lvl_max lvl_min lvl_h to_p_*, lvl_hold frozen"
@@ -23,8 +26,9 @@ SPOT_FLIP <- c("rel_sy", "to_p_y", "to_p_vy")
 SPOT_MASKED <- setNames(rep("to_p_ok", 6), paste0("to_p_", PAIR_STEMS))
 
 #' Add the screen-set channels to a stored history `base` [screens, frames, 10, features] (with x, y, vx, vy, present,
-#' lvl, lvl_v, lvl_hold, rel_x, rel_y and the to_s_* pair channels) whose frames are `base_offs` from the pick frame,
-#' velocities taken over `vlag` frames. Returns list(base, spot) with base [.., features + SPOT_FEATS].
+#'   lvl, lvl_v, lvl_hold, rel_x, rel_y and the to_s_* pair channels) whose frames are `base_offs` from the pick frame,
+#'   velocities taken over `vlag` frames.
+#' Returns list(base, spot) with base [.., features + SPOT_FEATS].
 spot_channels <- function(base, base_offs, vlag) {
   stopifnot(!any(SPOT_FEATS %in% dimnames(base)[[4]]), 0L %in% base_offs)
   ns <- dim(base)[1]

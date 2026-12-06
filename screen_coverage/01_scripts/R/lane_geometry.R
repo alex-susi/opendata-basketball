@@ -1,24 +1,27 @@
 ## ═════════════════════════════════════════════════════════════════════════════
 # Lane geometry for the screen-coverage experiments (added 2026-11-15, runbook "Roll, pop, and drive lanes").
 #
-# Pure functions: no tracking reads, no web code. 07_test_lane_geometry.R checks them on hand-made cases; the
-# sequence builder (02_build_sequences.R --variant=B|C) and the past-only test call the same code.
-#   segment_distances()   distance from points to a finite segment, and the raw projection along it
-#                         (0 = segment start, 1 = segment end). The same math as seg_dist() in
-#                         web/scripts/explore/common.R, but NA for an unusable segment instead of a tiny floor.
-#   roll_lane_features()  for each stored frame and each of the three off-ball defenders (roster rows 8-10): his gap
-#                         to the screener-to-rim segment at that frame, how much that gap shrank over the last 0.2 s
-#                         (both gaps measured against the CURRENT segment), validity, and the audit values
-#                         (projection, nearest point)
+# Pure functions: no tracking reads, no web code.
+# zz_Archive/07_test_lane_geometry.R checks them on hand-made cases; the sequence builder
+#   (01_inputs/02_build_sequences.R --variant=B|C) and the past-only test call the same code.
+#   segment_distances()   distance from points to a finite segment, and the raw projection along it (0 = segment start,
+#                           1 = segment end).
+#                         The same math as seg_dist() in web/scripts/explore/common.R,
+#                           but NA for an unusable segment instead of a tiny floor.
+#   roll_lane_features()  for each stored frame and each of the three off-ball defenders (roster rows 8-10):
+#                           his gap to the screener-to-rim segment at that frame,
+#                           how much that gap shrank over the last 0.2 s
+#                           (both gaps measured against the CURRENT segment), validity, and the audit values
+#                           (projection, nearest point)
 #   roll_lane_base()      the model channels [screens, frames, 10, k]: raw values, 0 where not valid
 #   pop_option()          the screener's best pop spot beyond the arc at one frame: move, catch gap, pass gap
-#   drive_options()       the handler's direct lane and the screen-side / reject routes at one frame: the on-ball
-#                         defender's gap and the nearest off-ball defender's gap on each
+#   drive_options()       the handler's direct lane and the screen-side / reject routes at one frame:
+#                           the on-ball defender's gap and the nearest off-ball defender's gap on each
 ## ═════════════════════════════════════════════════════════════════════════════
 
 # The three roll-lane channels, in the order they are appended to the movement features.
 ROLL_FEATS <- c("roll_distance_ft", "roll_closing_fps", "roll_lane_valid")
-ROLL_ROWS <- 8:10                 # off-ball defenders in the ten-player roster of 02_build_sequences.R
+ROLL_ROWS <- 8:10                 # off-ball defenders in the ten-player roster of 01_inputs/02_build_sequences.R
 ROLL_MIN_LEN2 <- 1e-12            # squared segment length below which the segment counts as unusable
 
 
@@ -30,8 +33,9 @@ ROLL_MIN_LEN2 <- 1e-12            # squared segment length below which the segme
 ## ═════════════════════════════════════════════════════════════════════════════
 
 #' Distance from points (point_x, point_y) to the finite segment (start)-(end), the raw projection u along it
-#' (unclipped: below 0 is behind the start, above 1 beyond the end) and the nearest point on the segment. Scalars or
-#' equal-length vectors. NA wherever an input is missing or the segment has (near) zero length.
+#'   (unclipped: below 0 is behind the start, above 1 beyond the end) and the nearest point on the segment.
+#' Scalars or equal-length vectors.
+#' NA wherever an input is missing or the segment has (near) zero length.
 segment_distances <- function(point_x, point_y, start_x, start_y, end_x, end_y) {
   segment_x <- end_x - start_x
   segment_y <- end_y - start_y
@@ -61,14 +65,15 @@ segment_distances <- function(point_x, point_y, start_x, start_y, end_x, end_y) 
 ## 02 - ROLL LANE PER STORED FRAME ---------------------------------------------
 ## ═════════════════════════════════════════════════════════════════════════════
 
-#' Roll-lane values from the positions PX, PY [screens, pos_offs, 10] (ten_player_positions) and the movement
-#' features' `present` flag [screens, base_offs, 10] (sequence_base). At each stored frame o the segment runs from the
-#' screener (row 2) at o to the rim (HOOP_X, 0). For each off-ball defender (rows 8-10):
+#' Roll-lane values from the positions PX, PY [screens, pos_offs, 10]
+#'   (ten_player_positions) and the movement features' `present` flag [screens, base_offs, 10] (sequence_base).
+#' At each stored frame o the segment runs from the screener (row 2) at o to the rim (HOOP_X, 0).
+#' For each off-ball defender (rows 8-10):
 #'   distance   his gap to that segment at o (ft)
 #'   closing    (gap of his position `step` frames earlier - gap now) / (step / FPS), both against the segment at o:
-#'              + = he moved toward the current lane
+#'                + = he moved toward the current lane
 #'   valid      TRUE when he is present (tracked at o and the two 0.2 s steps before), the screener is tracked at o,
-#'              and both gaps exist
+#'                and both gaps exist
 #'   projection raw u of his position at o (0 = screener, 1 = rim), nearest_x / nearest_y the closest lane point
 #' Returns a list of [screens, base_offs, 10] arrays (NA outside rows 8-10 and wherever not valid).
 roll_lane_features <- function(PX, PY, present, pos_offs = SEQ_POS_OFFS, base_offs = SEQ_BASE_OFFS, step = SEQ_STEP,
@@ -85,7 +90,8 @@ roll_lane_features <- function(PX, PY, present, pos_offs = SEQ_POS_OFFS, base_of
     y <- at(PY, o)
     x1 <- at(PX, o - step)
     y1 <- at(PY, o - step)
-    # The current segment: screener at o to the rim. Both gaps use it.
+    # The current segment: screener at o to the rim.
+    # Both gaps use it.
     for (j in rows) {
       now <- segment_distances(x[, j], y[, j], x[, 2], y[, 2], HOOP_X, 0)
       before <- segment_distances(x1[, j], y1[, j], x[, 2], y[, 2], HOOP_X, 0)
@@ -102,8 +108,9 @@ roll_lane_features <- function(PX, PY, present, pos_offs = SEQ_POS_OFFS, base_of
 }
 
 #' The variant's channels `extra` appended after the movement features of `base` [screens, frames, 10, SEQ_FEATS]
-#' (sequence_base), from the same positions PX, PY. Returns the extended base and the roll_lane_features() values
-#' (NULL when `extra` is empty, in which case `base` is returned untouched).
+#'   (sequence_base), from the same positions PX, PY.
+#' Returns the extended base and the roll_lane_features() values (NULL when `extra` is empty,
+#'   in which case `base` is returned untouched).
 append_lane_channels <- function(base, PX, PY, extra) {
   if (!length(extra)) return(list(base = base, rl = NULL))
   present <- array(base[, , , "present"], dim(base)[1:3])
@@ -116,9 +123,9 @@ append_lane_channels <- function(base, PX, PY, extra) {
   list(base = full, rl = rl)
 }
 
-#' Model channels [screens, base_offs, 10, length(feats)] from roll_lane_features() output `rl`: distance, closing
-#' and the validity flag, raw (standardisation happens in training), 0 wherever the slot is not valid. `feats` picks
-#' the channels of the variant (B: all three; C: distance and validity).
+#' Model channels [screens, base_offs, 10, length(feats)] from roll_lane_features() output `rl`: distance,
+#'   closing and the validity flag, raw (standardisation happens in training), 0 wherever the slot is not valid.
+#' `feats` picks the channels of the variant (B: all three; C: distance and validity).
 roll_lane_base <- function(rl, feats = ROLL_FEATS) {
   d <- dim(rl$distance)
   arr <- array(0, c(d, length(feats)), dimnames = list(NULL, NULL, NULL, feats))
@@ -139,8 +146,9 @@ roll_lane_base <- function(rl, feats = ROLL_FEATS) {
 ## 03 - POP AND DRIVE OPTIONS AT ONE FRAME (runbook section 4) -----------------
 ## ═════════════════════════════════════════════════════════════════════════════
 
-# Court (site frame, offense attacking +x, ft) and the option settings. Roster rows as in 02_build_sequences.R:
-# 1 handler, 2 screener, 3 handler's defender, 4 screener's defender, 5-7 other attackers, 8-10 other defenders.
+# Court (site frame, offense attacking +x, ft) and the option settings.
+# Roster rows as in 01_inputs/02_build_sequences.R: 1 handler, 2 screener, 3 handler's defender, 4 screener's defender,
+#   5-7 other attackers, 8-10 other defenders.
 LANE_HALF_L <- 14 * 3.28084
 LANE_HALF_W <- 7.5 * 3.28084
 LANE_THREE_R <- 6.75 * 3.28084
@@ -153,7 +161,8 @@ DRIVE_STEP <- 5                    # ft toward the rim before a route bends
 DRIVE_OFFSET <- 3                  # ft to the side of the straight lane
 DRIVE_SIDE_MIN <- 1                # ft: below this the screener's side is unknown
 
-#' The four pop spots, 1 ft beyond the arc. Fixed points, checked once to be in bounds and beyond the arc.
+#' The four pop spots, 1 ft beyond the arc.
+#' Fixed points, checked once to be in bounds and beyond the arc.
 pop_spots <- function() {
   a <- POP_ANGLES * pi / 180
   s <- data.table(spot = seq_along(a), x = HOOP_X - (LANE_THREE_R + 1) * cos(a), y = (LANE_THREE_R + 1) * sin(a))
@@ -163,11 +172,13 @@ pop_spots <- function() {
   s
 }
 
-#' The screener's pop option at one frame for n rows, from positions px, py [n, 10] (NA = not tracked). Spots within
-#' POP_REACH ft of the screener and with no other attacker within POP_OCCUPIED ft are candidates; each gets the
-#' nearest of the five defenders to the spot (catch gap) and the smallest perpendicular gap of a defender strictly
-#' inside the pass from the handler to the spot (pass gap, POP_PASS_CAP when none). The kept spot has the largest
-#' min(catch, pass); ties go to the shorter move, then the larger catch gap. Unknown when any of the ten is missing.
+#' The screener's pop option at one frame for n rows, from positions px, py [n, 10] (NA = not tracked).
+#' Spots within POP_REACH ft of the screener and with no other attacker within POP_OCCUPIED ft are candidates;
+#'   each gets the nearest of the five defenders to the spot
+#'   (catch gap) and the smallest perpendicular gap of a defender strictly inside the pass from the handler to the spot
+#'   (pass gap, POP_PASS_CAP when none).
+#' The kept spot has the largest min(catch, pass); ties go to the shorter move, then the larger catch gap.
+#' Unknown when any of the ten is missing.
 pop_option <- function(px, py) {
   n <- nrow(px)
   sp <- pop_spots()
@@ -201,13 +212,16 @@ pop_option <- function(px, py) {
              pop_n_occupied = rowSums(known & move <= POP_REACH & occ, na.rm = TRUE))
 }
 
-#' The handler's drive options at one frame for n rows, from positions px, py [n, 10]. Direct lane: handler to rim;
-#' the handler's defender's gap (on-ball) and the smallest gap among the three off-ball defenders (help), plus the
-#' screener's defender's gap and the on-ball defender's projection for audits. Routes: from the handler H, DRIVE_STEP
-#' ft (at most half the way) toward the rim, then DRIVE_OFFSET ft to either side, then the rim. The route on the
-#' screener's side of the straight lane is screen-side, the other the reject; unknown when the screener is within
-#' DRIVE_SIDE_MIN ft of the lane's line. Per route: the on-ball defender's gap to the first leg and the smallest help
-#' gap to either leg; valid when the bend is in bounds and the needed players are tracked.
+#' The handler's drive options at one frame for n rows, from positions px, py [n, 10].
+#' Direct lane: handler to rim; the handler's defender's gap
+#'   (on-ball) and the smallest gap among the three off-ball defenders (help),
+#'   plus the screener's defender's gap and the on-ball defender's projection for audits.
+#' Routes: from the handler H, DRIVE_STEP ft (at most half the way) toward the rim, then DRIVE_OFFSET ft to either side,
+#'   then the rim.
+#' The route on the screener's side of the straight lane is screen-side, the other the reject;
+#'   unknown when the screener is within DRIVE_SIDE_MIN ft of the lane's line.
+#' Per route: the on-ball defender's gap to the first leg and the smallest help gap to either leg;
+#'   valid when the bend is in bounds and the needed players are tracked.
 drive_options <- function(px, py) {
   n <- nrow(px)
   need <- c(1, 3, 8, 9, 10)

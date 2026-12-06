@@ -1,6 +1,6 @@
 // The play-review panel's queue, answers and CSV export (coverage product plan, Phase 3, 2026-11-21).
 //
-// The queue is coverage_review_sample.json (screen_coverage/01_scripts/35_review_sample.R): about 50 screens in a
+// The queue is coverage_review_sample.json (screen_coverage/01_scripts/04_site/05_review_sample.R): about 50 screens in a
 // shuffled order, chosen before anyone looked at the model's results, with no coverage in the file. Each case is
 // reviewed in two stages:
 //   1. blind · the forecast and the recorded coverage stay hidden. The reviewer stamps moments from the court (the

@@ -19,7 +19,7 @@
   //   left    his three options as one stacked trace of the forecast from 2 s before the pick marker up to this frame
   //           (never past it), with the pick marker dashed and the current moment as a thin line. The bars and the
   //           Probability Trace switch were taken off on 2026-12-03 (owner), so the trace is the only display
-  //   right   his observed cues at this frame (coverage_cues.json, 44_export_cues.R) · Depth against the screener
+  //   right   his observed cues at this frame (coverage_cues.json, 04_site/02_export_cues.R) · Depth against the screener
   //           (+ higher, − deeper), then his distance to the handler and to the screener with how fast each gap
   //           changed over the last 0.08 s (+ opening, − closing). Faint where a player is off camera (an estimated position). The cues name no coverage
   // The separate Observed Cues card and its toggle were folded in here the same day.
@@ -112,7 +112,7 @@
     flush();
     return out;
   }
-  // Why a screen's forecast ended, in the card's words (the stop kinds of 37_audit_timing.R).
+  // Why a screen's forecast ended, in the card's words (the stop kinds of 01_inputs/04_audit_timing.R).
   const STOP_WORD: Record<string, string> = { "handler pass": "handler passed", "next screen": "next screen", "dead ball": "dead ball", "chance end": "chance over" };
 </script>
 

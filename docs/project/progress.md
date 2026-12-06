@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-05 (in-game tendencies from earlier possessions only made live, release `live_2026-12-05_prior` · one-moment logistic baseline and one-moment transformer added for comparison).
+Updated 2026-12-06 (screen coverage scripts regrouped by job, retired ones in `screen_coverage/01_scripts/zz_Archive/`, fresh-rebuild guide in `screen_coverage/01_scripts/README.md`).
 
 ## Current phase
 
@@ -29,14 +29,15 @@ Screen coverage product plan (`docs/project/Screen_Coverage_Product_Model_Dashbo
 - Phase 7 · Observed Cues card (`44_export_cues.R` writes `coverage_cues.json`, `web/src/lib/cues.ts`, `CuesPanel.svelte`, Display toggle Observed Cues). Each screen defender's depth, distances and closing speeds at the frame, the live model's own inputs, past-only. 121 web tests pass.
 - Phase 7 · Scout tab (`45_export_scout.R` writes `coverage_scout.json`, `web/src/lib/scout.ts`, `CoverageScout.svelte`, Screen Coverage menu · Scout, `#/coverage-scout`). Five filter groups, forecast at a chosen moment, recorded share with 95% intervals beside the average forecast, Open before screen pins and opens the play. 133 web tests pass.
 - Phase 7 · answer-leak audit (`docs/project/coverage_leakage_audit.md`). No forecast shows ahead of playback. The recorded coverage now waits for the pick frame on the court tags, the trace hover cards and the card's no-forecast reason. 136 web tests pass.
+- Scripts regrouped 2026-12-06 · 32 live scripts in `01_inputs/`, `02_models/`, `03_evaluation/` and `04_site/`, numbered in run order. 35 retired scripts in `zz_Archive/`. Comments and spacing reworked, code unchanged apart from paths. Guide and old-to-new names in `screen_coverage/01_scripts/README.md`.
 
 ## Next action
 
 - Owner · Pass 2 on the 12 marked plays about 2026-11-26, without opening `review_component_check.csv` or the strata file. Export to `screen_coverage/03_outputs/product_review/review_cases.csv` again.
-- Then rerun `36_review_summary.R` for pass agreement and close Phase 3.
-- Live model since 2026-12-05 · the screen-spot model with a 0.8 s history and in-game tendencies from earlier possessions only (release `live_2026-12-05_prior`, `66_promote_prior.R`). Main curve 1.064. Comparisons in `03_outputs/model_comparison/` · one-moment transformer 1.071 (history adds 0.007, interval crosses 0), one-moment logistic baseline 1.168 (`63_logistic_nohist.R`). Only coarser spacing (0.4 s) is untried
+- Then rerun `zz_Archive/36_review_summary.R` for pass agreement and close Phase 3.
+- Live model since 2026-12-05 · the screen-spot model with a 0.8 s history and in-game tendencies from earlier possessions only (release `live_2026-12-05_prior`, `02_models/05_promote_prior.R`). Main curve 1.064. Comparisons in `03_outputs/model_comparison/` · one-moment transformer 1.071 (history adds 0.007, interval crosses 0), one-moment logistic baseline 1.168 (`63_logistic_nohist.R`). Only coarser spacing (0.4 s) is untried
 - Owner · the card's clear-favorite rule (45% and 10 points right about 64% of the time, 60% and 20 points about 75%). The live model now reads to +1.5 s, so the card can show it after +0.5 s too.
 
 ## Blockers and dependencies
 
-- Pass 2 agreement closes Phase 3. The helpful-from check against the Pass 1 stamps waits for Pass 2. `42_test_past_only_episodes.R` runs before any promotion of a network trained on the episode rows.
+- Pass 2 agreement closes Phase 3. The helpful-from check against the Pass 1 stamps waits for Pass 2. `02_models/03_test_past_only_episodes.R` runs before any promotion of a network trained on the episode rows.
