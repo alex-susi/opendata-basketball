@@ -3360,3 +3360,15 @@ The owner asked to rerun the six-setting history grid on the live model, since i
 - Model, data and metrics no longer get human verbs: "gives" → "contains", "gets ... right" → "top coverage ... is right", "feed" → "are the input to", "leads" → "is the top coverage", "stated probabilities" → "predicted probabilities", "screens lose tracking" → "have a screen player untracked", "tendencies leave out on purpose" → "I left out", "points it gave up" → "points that followed"
 - Finding 4 now has the model as subject (the defender itself did not "beat" anything), finding 6 states recall plainly in place of "mostly missed", the overview tests "a model of" the players' movement
 - Small trims to stay at 1,000 prose words (without tables, code and headings)
+
+## 2026-12-06 — Play viewer · Move Players switch on the prediction card (owner's request)
+
+- A Move Players switch sits right of the ball handler and screener names, below the time. With it on, the four screen players (ball handler, screener and their defenders) get a dashed ring and can be dragged on the court
+- A drag shifts the player's whole path by the same offset, so playing or scrubbing shows his own movement from the new spot. The other six players keep their tracked positions, and the ball moves with a moved ball handler
+- A faint dashed circle marks the real spot, joined to the moved player by a thin line. Each probability shows its change from the real prediction (+n / −n), and the depth, gap and closing-speed cues are recomputed from the moved positions
+- Reset puts the followed screen's players back. Turning the switch off puts every player back
+- The live model (release live_2026-12-05_prior) runs in the browser, `web/src/lib/coverageModel.ts`: the trailing-motion inputs, pair and spot channels, contact memory, closeness, the four held-out-game networks and the orientation blend, ported from R
+- `screen_coverage/01_scripts/04_site/09_export_move_players.R` writes `web/public/data/coverage_model_<game>.json` (10 files, about 3 MB each, 31 MB in all) with the fold's networks, the input scaling, each screen's ten-player positions from −4 s to +2 s, and the saved forecasts. It rebuilds the live history cache from the exported positions and stops on any difference (largest 0)
+- `web/tests/coverage_model.test.ts` checks the browser forecast against the saved live forecast with nobody moved (within 1e-4, three screens per game, `COVERAGE_MODEL_FULL=1` checks every screen) and that a moved defender changes it
+- The every-screen check first found one screen off by 0.0012 (178442, pick 4-123, two frames). The handler-screener distance used `Math.hypot`, which rounds apart from R's `sqrt(dx² + dy²)` in the last digit and flipped a near tie for the closest frame. The browser now uses R's formula
+- Checked in the browser on possession 114243-1-1: dragging #35 Hankins (screener's defender) about 8 ft toward the rim moved his forecast from Show 49% to Drop 69% (+28)

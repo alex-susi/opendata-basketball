@@ -7,6 +7,7 @@
   import { drawScene, GROUP_OF_ARCHETYPE, type PlayerGroup } from "../lib/draw";
   import Annotations from "./Annotations.svelte";
   import { selectedPickFrame } from "../lib/coverageView.svelte";
+  import { moveTarget, moveView, movesOf, setMove, type MoveTarget } from "../lib/movePlayers.svelte";
   import { FPS } from "../lib/sequence";
   import type { Play } from "../lib/types";
   import { live, season, viewer } from "../lib/viewer.svelte";
@@ -23,6 +24,13 @@
   let framed = false;   // the canvas carries its own header: from the start of a recording until its last frame is flushed
   let pointer = $state(false);   // the pointer is over a player
   let hits: { id: number; x: number; y: number; r: number }[] = [];   // player dots last drawn, for clicks
+  // Move Players: the screen whose players can be dragged at the frame last drawn, the drawing's scale, and the drag
+  // under way (pointer start in page pixels, the player's offset when it began).
+  let target: MoveTarget | null = null;
+  let scale = { s: 1, f: 1 as 1 | -1 };
+  let drag: { pid: number; key: string; x0: number; y0: number; d0: [number, number]; moved: boolean } | null = null;
+  let swallowClick = false;
+  let grab = $state(false);   // the pointer is over a player that can be dragged
   // The live coverage model's attention, fetched the first time the Model Attention toggle is on.
   let att: AttentionFile | null = null;
   $effect(() => { if (viewer.ann.attention && !att) loadCoverageAttention().then((a) => { att = a; }); });
@@ -72,8 +80,10 @@
     const f0 = (viewer.ann.attention || viewer.ann.lanes) && play && seq.length ? selectedPickFrame(play, play.frames[seq[k]]) : null;
     const attention = viewer.ann.attention && att && play && seq.length ? attentionAt(att, play.id, play.frames[seq[k]], f0) : null;
     const laneFrame = viewer.ann.lanes && lanes && play && seq.length ? lanesAt(lanes, play.id, play.frames[seq[k]], f0) : null;
+    target = play && seq.length ? moveTarget(play, play.frames[seq[k]]) : null;
+    const moves = target ? { by: movesOf(target.key), movable: target.movable } : null;
     const info = drawScene(ctx, stage.clientWidth, stage.clientHeight, window.devicePixelRatio || 1, play, seq, viewer.pos,
-                           { ...viewer, focusPid, sample: season.sample, attention, lanes: laneFrame, groups }, framed);
+                           { ...viewer, focusPid, sample: season.sample, attention, lanes: laneFrame, groups, moves }, framed);
     if (!info) return;
     if (info.gameClock !== live.gameClock) live.gameClock = info.gameClock;
     if (info.shotClock !== live.shotClock) live.shotClock = info.shotClock;
@@ -83,6 +93,7 @@
     const had = live.control;
     if ((ctl?.court !== had?.court || ctl?.half !== had?.half) && (drawn % 6 === 0 || !viewer.playing)) live.control = ctl;
     hits = info.hits;
+    scale = info.scale;
     const b = info.box, was = live.box;
     if (!was || was.left !== b.left || was.top !== b.top || was.w !== b.w || was.h !== b.h || was.backLeft !== b.backLeft || was.floorRight !== b.floorRight) live.box = b;
     // The cards and rosters follow the frame a few times a second while playing (every frame when paused).
@@ -108,12 +119,47 @@
   }
 
   function onClick(ev: MouseEvent): void {
+    // A drag ends with a click on the same spot: it moved the player and does not also follow him.
+    if (swallowClick) { swallowClick = false; return; }
     const pid = playerAt(ev);
     if (pid == null) return;
     const same = viewer.trace === "player" && viewer.focusPid === pid && viewer.showTrace;
     viewer.focusPid = same ? null : pid;
     viewer.trace = "player";
     viewer.showTrace = true;
+  }
+
+  // Move Players: pressing on one of the screen's four players starts a drag (and pauses the play); moving the pointer
+  // moves him by the same distance in feet, at every frame.
+  function onPointerDown(ev: PointerEvent): void {
+    const pid = target ? playerAt(ev) : null;
+    if (!target || pid == null || !target.movable.has(pid)) return;
+    const d0 = moveView.moves[target.key]?.[pid] ?? [0, 0];
+    drag = { pid, key: target.key, x0: toPage(ev.clientX), y0: toPage(ev.clientY), d0: [d0[0], d0[1]], moved: false };
+    moveView.dragging = pid;
+    viewer.playing = false;
+    canvas.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+  }
+  function onPointerMove(ev: PointerEvent): void {
+    if (!drag) {
+      const pid = playerAt(ev);
+      pointer = pid != null;
+      grab = pid != null && !!target?.movable.has(pid);
+      return;
+    }
+    const dx = toPage(ev.clientX) - drag.x0, dy = toPage(ev.clientY) - drag.y0;
+    if (Math.hypot(dx, dy) > 2) drag.moved = true;
+    // Pixels to feet: x runs with the drawing's direction, y against the screen's.
+    const k = 1 / (scale.f * scale.s);
+    setMove(drag.key, drag.pid, drag.d0[0] + dx * k, drag.d0[1] - dy * k);
+  }
+  function onPointerUp(ev: PointerEvent): void {
+    if (!drag) return;
+    swallowClick = drag.moved;
+    drag = null;
+    moveView.dragging = null;
+    if (canvas.hasPointerCapture(ev.pointerId)) canvas.releasePointerCapture(ev.pointerId);
   }
 
   // Record the canvas while the play runs once from the start, then hand the file to the browser.
@@ -186,7 +232,9 @@
 <div class="stage" class:half={viewer.view === "half"} bind:this={stage}>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
   <canvas bind:this={canvas} aria-label="Animated court view of the selected possession. Click a player to follow his nearest opponent."
-          class:pointer={pointer} onclick={onClick} onmousemove={(ev) => (pointer = playerAt(ev) != null)} onmouseleave={() => (pointer = false)}></canvas>
+          class:pointer={pointer} class:grab={grab} class:grabbing={moveView.dragging != null} onclick={onClick}
+          onpointerdown={onPointerDown} onpointermove={onPointerMove} onpointerup={onPointerUp} onpointercancel={onPointerUp}
+          onmouseleave={() => { pointer = false; grab = false; }}></canvas>
   <Annotations {play} {seq} />
   {#if note}
     <div class="stage-note">{note}</div>

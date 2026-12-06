@@ -44,6 +44,9 @@ export interface DrawOptions {
   lanes?: LaneFrame | null;
   /** Player Groups: each player's position group by player id (G guard, F forward, C center), or null. */
   groups?: Map<number, PlayerGroup> | null;
+  /** Move Players (lib/movePlayers.svelte.ts): feet added to each moved player, and the players that can be dragged
+   * (ringed), or null with the switch off. */
+  moves?: { by: Map<number, [number, number]> | null; movable: Set<number> } | null;
 }
 
 export type PlayerGroup = "G" | "F" | "C";
@@ -189,12 +192,17 @@ export interface FrameInfo {
   i0: number;
   /** With court control on: the offense's share of the whole court and of its attacking half, or null. */
   control: { court: number; half: number } | null;
+  /** Pixels per foot and the drawing's direction (-1 when the play is rotated to the camera's view), to turn a drag on
+   * the canvas into feet. */
+  scale: { s: number; f: 1 | -1 };
 }
 
 interface Dot {
   p: PlayerTrack;
   x: number;
   y: number;
+  /** Move Players: how far the dot was moved from the tracked position (feet), when it was. */
+  moved?: [number, number];
 }
 
 // Archetype colours are the roster tags' (--arch-<slot> in app.css); each is read from the page once.
@@ -312,6 +320,29 @@ function drawPlayer(ctx: CanvasRenderingContext2D, L: Layout, d: Dot, r: number,
   if (o.hoverPid === d.p.id) drawRing(ctx, x, y, r, kit.edge, 2.5);
 }
 
+// Move Players: where a moved player really was, as a faint dashed circle joined to his moved dot by a thin line.
+function drawGhost(ctx: CanvasRenderingContext2D, L: Layout, d: Dot, r: number, kit: TeamColors): void {
+  if (!d.moved) return;
+  const x = px(L, d.x), y = py(L, d.y), gx = px(L, d.x - d.moved[0]), gy = py(L, d.y - d.moved[1]);
+  ctx.beginPath();
+  ctx.moveTo(gx, gy);
+  ctx.lineTo(x, y);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(11, 14, 20, .55)";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(gx, gy, r, 0, 2 * Math.PI);
+  ctx.globalAlpha = 0.3;
+  ctx.fillStyle = kit.fill;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.setLineDash([3, 2]);
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = "rgba(11, 14, 20, .7)";
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
 // A small dark label centred on (x, cy). "\n" in the text stacks lines on one plate.
 function drawTag(ctx: CanvasRenderingContext2D, x: number, cy: number, text: string, color: string, size: number): void {
   ctx.font = `700 ${size}px ${font()}`;
@@ -380,8 +411,9 @@ function trailPoints(play: Play, d: Dot, c: Cursor): Point[] {
   let prev: Point | null = null;
   for (let i = c.i0; i >= 0; i--) {
     if (i < c.i0 && play.frames[i + 1] - play.frames[i] !== 1) break;
-    const q = smoothAt(play, d.p, i, c.i0);
-    if (!q) break;
+    const q0 = smoothAt(play, d.p, i, c.i0);
+    if (!q0) break;
+    const q: Point = d.moved ? [q0[0] + d.moved[0], q0[1] + d.moved[1]] : q0;
     const age = c.i0 - i + c.t;
     if (age > TRAIL_FRAMES) {
       if (prev) {
@@ -552,7 +584,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, d
   const dots: Record<"off" | "def", Dot[]> = { off: [], def: [] };
   for (const p of play.players) {
     const x = blend(p.x, c), y = blend(p.y, c);
-    if (x != null && y != null) dots[p.role].push({ p, x, y });
+    const mv = o.moves?.by?.get(p.id);
+    if (x != null && y != null) dots[p.role].push(mv ? { p, x: x + mv[0], y: y + mv[1], moved: mv } : { p, x, y });
   }
   const r = clamp(1.2 * DOT_GROWTH * L.s, 9 * DOT_GROWTH, 22 * DOT_GROWTH), handler = ballHandler(play, frame);
 
@@ -584,7 +617,14 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, d
     if (a && b && got?.v != null) drawPairLine(ctx, L, a, b);
     if (a) pair = { a, b, dist: b ? got?.v ?? null : null };
   }
+  if (o.moves) for (const d of all) if (d.moved) drawGhost(ctx, L, d, r, play.colors[d.p.role]);
   for (const d of all) drawPlayer(ctx, L, d, r, play.colors[d.p.role], d.p.id === handler, o, o.ann.quality && d.p.d[c.i0] === 0);
+  // Move Players: a dashed light ring round each player that can be dragged.
+  if (o.moves) {
+    ctx.setLineDash([4, 3]);
+    for (const d of all) if (o.moves.movable.has(d.p.id)) drawRing(ctx, px(L, d.x), py(L, d.y), r + 2, COLORS.ink, 1.5);
+    ctx.setLineDash([]);
+  }
   if (o.attention) drawAttention(ctx, L, all, r, o.attention);
   if (o.lanes) drawLanesOver(ctx, L, all, r, o.lanes);
   if (pair) {
@@ -604,7 +644,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, d
       drawScript(ctx, L, d, r, false, ARCH_ABBR[d.p.arch.name] ?? d.p.arch.short, COLORS.panel, tag, tag);
     }
   }
-  const bx = blend(play.ball.x, c), by = blend(play.ball.y, c), bz = blend(play.ball.z, c) ?? 0;
+  // A moved ball handler takes the ball with him.
+  const held = handler != null ? o.moves?.by?.get(handler) : undefined;
+  const bx0 = blend(play.ball.x, c), by0 = blend(play.ball.y, c), bz = blend(play.ball.z, c) ?? 0;
+  const bx = bx0 != null && held ? bx0 + held[0] : bx0, by = by0 != null && held ? by0 + held[1] : by0;
   if (bx != null && by != null) {
     // The ball grows linearly with its height: floor size at z = 0, twice that at BALL_Z_DOUBLE feet.
     const height = clamp(bz, 0, BALL_Z_MAX);
@@ -626,5 +669,5 @@ export function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, d
            hits: all.map((d) => ({ id: d.p.id, x: px(L, d.x), y: py(L, d.y), r })),
            box: { left: L.left, top: L.top, w: L.cw, h: L.ch, backLeft: L.f === 1,
                   floorRight: Math.min(Math.max(px(L, -HALF_L), px(L, HALF_L)), L.left + L.cw) }, i0: c.i0,
-           control: cc ? { court: cc.offShare, half: cc.offHalf } : null };
+           control: cc ? { court: cc.offShare, half: cc.offHalf } : null, scale: { s: L.s, f: L.f } };
 }

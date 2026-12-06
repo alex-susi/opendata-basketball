@@ -23,6 +23,14 @@
   //           (+ higher, − deeper), then his distance to the handler and to the screener with how fast each gap
   //           changed over the last 0.08 s (+ opening, − closing). Faint where a player is off camera (an estimated position). The cues name no coverage
   // The separate Observed Cues card and its toggle were folded in here the same day.
+  //
+  // Move Players (owner, 2026-12-06): a switch right of the two names, under the countdown, lets the four screen
+  // players be dragged on the court (Stage.svelte, lib/movePlayers.svelte.ts). Once any is moved the card shows the live
+  // model's prediction for the moved players, run in the browser (lib/coverageModel.ts): each option's % with its
+  // change from the real prediction beside it, the trace and the Expected column for the moved players, and the cues
+  // measured from the moved positions. Reset puts the screen's players back.
+  import { untrack } from "svelte";
+  import { moveTarget, movedCues, movedForecast, moveView, movesOf, resetMoves, setMoveSwitch, updateMoved } from "../lib/movePlayers.svelte";
   import { cuesAt, loadCues, type CuesFile, type DefenderCues } from "../lib/cues";
   import { defenderParts, partSeries, traceOf, loadCoverage, PART_COLORS, partOf, readAt, screenAt, stopFrames, type CoverageFile, type PartRow } from "../lib/coverage";
   import { covView, forecastVisible, rawCoverage, recordedVisible, selectedScreen, setStops } from "../lib/coverageView.svelte";
@@ -40,14 +48,39 @@
   const sel = $derived(selectedScreen(play, frame));
   const scored = $derived(sel && cov && play ? screenAt(cov, play.id, sel.pick.f) : null);
   const showForecast = $derived(!!(sel && play && forecastVisible(play.id, sel.pick.f)));
-  const read = $derived(scored && cov && showForecast ? readAt(cov, scored, frame) : null);
+  const real = $derived(scored && cov && showForecast ? readAt(cov, scored, frame) : null);
+  // Move Players: the screen whose players can be dragged, their moves, and the moved prediction so far.
+  const target = $derived(play && scored ? moveTarget(play, frame) : null);
+  const moves = $derived(target ? movesOf(target.key) : null);
+  const offNow = $derived(sel ? Math.round(frame - sel.pick.f) : 0);
+  $effect(() => {
+    const t = target, mv = moves, off = offNow;
+    if (t) untrack(() => updateMoved(t.model, t.screen, t.key, mv, off));
+  });
+  const moved = $derived(target ? movedForecast(target.key, moves) : null);
+  const lo = $derived(target?.model.file.offsets[0] ?? 0);
+  const movedPct = $derived(moved && real?.pct ? moved.p[offNow - lo]?.map((u) => 100 * u) ?? null : null);
+  // The card reads the moved prediction wherever one is computed, else the real one.
+  const read = $derived(real && movedPct ? { ...real, pct: movedPct } : real);
   const shown = $derived(!!(sel && play && recordedVisible(play.id, sel.pick.f)));
   // The Actual column shows once the pick frame has passed ("TBD" before it).
   const actualShown = $derived(!!(shown && read && read.t >= 0));
   const actual = $derived(scored?.recorded.call ?? "");
-  const cue = $derived(sel && cues && play ? cuesAt(cues, play.id, frame, sel.pick.f) : null);
+  const cue = $derived(target && moves ? movedCues(target, moves, offNow) : sel && cues && play ? cuesAt(cues, play.id, frame, sel.pick.f) : null);
   // The forecast so far, for the Probability Trace: [seconds, five percents] from -2 s up to this frame.
-  const trace = $derived(scored && cov && read ? traceOf(cov, scored, frame) : []);
+  const trace = $derived.by((): [number, number[]][] => {
+    if (!scored || !cov || !read) return [];
+    if (!moved) return traceOf(cov, scored, frame);
+    const out: [number, number[]][] = [];
+    for (let k = 0; k <= offNow - lo && k < moved.p.length; k++) {
+      const p = moved.p[k];
+      if (p) out.push([(k + lo) / 25, p.map((u) => 100 * u)]);
+    }
+    return out;
+  });
+  // Each option's change from the real prediction, in whole points as the card shows them (null with nothing moved).
+  const realParts = $derived(cov && real?.pct && movedPct ? defenderParts(cov.calls, real.pct) : null);
+  const deltaText = (d: number) => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "±0");
 
   // A player as the card names him: jersey number, then last name.
   const who = (id: number) => { const p = play?.players.find((q) => q.id === id); return p ? `#${p.jersey} ${p.last}` : "?"; };
@@ -120,8 +153,17 @@
   <div class="ann-card cov-card cp-classic">
     <span class="cov-title"><b>Screen Coverage Prediction</b>
       <i class="event-flag cov-flag" class:set={sel.t >= 0} title={sel.t >= 0 ? "Seconds since the screen was set" : "Seconds until the screen is set"}>{fmtT(sel.t)}</i></span>
-    <span class="card-line cp-who"><span>Ballhandler</span><span>{who(sel.pick.use)}</span></span>
-    <span class="card-line cp-who"><span>Screener</span><span>{who(sel.pick.scr)}</span></span>
+    <!-- The two names, with the Move Players switch and its Reset button on their right, under the countdown. -->
+    <div class="cp-head">
+      <span class="card-line cp-who"><span>Ballhandler</span><span>{who(sel.pick.use)}</span></span>
+      <span class="card-line cp-who"><span>Screener</span><span>{who(sel.pick.scr)}</span></span>
+      <label class="switch cp-move" title="Drag the four screen players to see how the prediction changes">
+        <input type="checkbox" role="switch" checked={moveView.on} onchange={(ev) => setMoveSwitch(ev.currentTarget.checked)} />
+        <span class="switch-track"></span><span>Move Players</span>
+      </label>
+      <button type="button" class="cp-reset" disabled={!moves} onclick={() => resetMoves(target?.key ?? null)}
+              title="Put the moved players back where they were">Reset</button>
+    </div>
     {#if sel.pinned && play}
       <!-- Pinned from the Scout tab (or the review panel): the card keeps this screen until let go. -->
       <span class="card-line cp-pin"><span>Pinned screen</span>
@@ -130,8 +172,8 @@
     {#if read?.pct && cov && scored}
       {@const top = read.pct.indexOf(Math.max(...read.pct))}
       {@const dp = defenderParts(cov.calls, read.pct)}
-      {@render section(`On Ball · ${who(scored.bd)}`, dp.ball, cue?.bd ?? null, scored.bd)}
-      {@render section(`On Screen · ${who(scored.sd)}`, dp.big, cue?.sd ?? null, scored.sd)}
+      {@render section(`On Ball · ${who(scored.bd)}`, dp.ball, cue?.bd ?? null, scored.bd, realParts?.ball ?? null)}
+      {@render section(`On Screen · ${who(scored.sd)}`, dp.big, cue?.sd ?? null, scored.sd, realParts?.big ?? null)}
       <!-- Expected (the model's leading option and its %) against Actual (the recorded coverage), with a mark. -->
       <span class="cov-table">
         <span></span><span></span><span class="cov-th">Expected</span><span></span><span class="cov-th">Actual</span>
@@ -155,16 +197,21 @@
   </div>
 {/if}
 
-{#snippet section(title: string, rows: PartRow[], c: DefenderCues | null, id: number)}
+{#snippet section(title: string, rows: PartRow[], c: DefenderCues | null, id: number, realRows: PartRow[] | null)}
   <span class="card-head">{title}</span>
-  <!-- One grid for the defender's three rows: colour square, option, %, then one stacked trace across all three rows,
-       then his cues. -->
-  <div class="cp-sec">
+  <!-- One grid for the defender's three rows: colour square, option, % (and, with Move Players on, its change from the
+       real prediction), then one stacked trace across all three rows, then his cues. -->
+  <div class="cp-sec" class:delta={moveView.on}>
     {#each rows as row, i (row.label)}
       {@const k = CUE_ROWS[i]}
       <span class="cp-sq" style:grid-row={i + 1} style:background={PART_COLORS[row.label]}></span>
       <span class="cov-label" class:top={row.top} style:grid-row={i + 1}>{cap(row.label)}</span>
       <span class="cov-pct" class:top={row.top} style:grid-row={i + 1}>{Math.round(row.pct)}%</span>
+      {#if moveView.on}
+        {@const d = realRows ? Math.round(row.pct) - Math.round(realRows[i].pct) : null}
+        <span class="cp-delta" class:zero={d === 0} style:grid-row={i + 1}
+              title="Change from the real prediction">{d == null ? "" : deltaText(d)}</span>
+      {/if}
       <span class="cp-cue-k" style:grid-row={i + 1} title={k.title}>{k.label}</span>
       {#if k.key === "depth"}
         <span class="cp-cue-v" style:grid-row={i + 1} class:faint={faint(id, scored?.s)}>{depthText(c?.depth ?? null)}</span>
@@ -265,6 +312,26 @@
   :global(:root[data-theme="light"]) .cp-trace-bg { fill: rgba(0, 0, 0, .07); }
   .cp-trace-pick { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
   .cp-trace-now { stroke: var(--ink); stroke-width: 1; opacity: .6; vector-effect: non-scaling-stroke; }
+  /* Move Players: the names on the left, the switch and Reset on the right under the countdown. */
+  .cp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
+  .cp-head > .cp-who { grid-column: 1; }
+  .cp-move { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; font-size: 11px; gap: 5px; }
+  .cp-move .switch-track { width: 24px; height: 14px; }
+  .cp-move .switch-track::after { width: 8px; height: 8px; }
+  .cp-move input:checked + .switch-track::after { transform: translateX(10px); }
+  .cp-reset {
+    grid-column: 2; grid-row: 2; justify-self: end; padding: 0 7px; border: 1px solid var(--line); border-radius: 5px;
+    background: var(--raised); color: var(--ink); font: inherit; font-size: 11px; line-height: 15px; cursor: pointer;
+  }
+  .cp-reset:disabled { color: var(--muted); opacity: .5; cursor: default; }
+  /* With Move Players on, each % is followed by its change: a column between the % and the trace. */
+  .cp-sec.delta { grid-template-columns: 8px 35px 27px 22px minmax(0, 1fr) 50px 32px 49px; }
+  .cp-sec.delta > .cp-trace { grid-column: 5; }
+  .cp-sec.delta > .cp-cue-k { grid-column: 6; }
+  .cp-sec.delta > .cp-cue-v { grid-column: 7; }
+  .cp-sec.delta > .cp-cue-m { grid-column: 8; }
+  .cp-delta { grid-column: 4; text-align: right; color: var(--ink); font-size: 10.5px; }
+  .cp-delta.zero { color: var(--muted); }
   .cp-pin button { padding: 0; border: 0; background: none; color: var(--off); font: inherit; cursor: pointer; text-decoration: underline; }
   /* cp-switch, so the site's global .switch toggle style never reaches a coverage name. */
   .cp-over { color: #2E86E8; } .cp-under { color: #7CBF2E; } .cp-switch { color: #A463E8; }
