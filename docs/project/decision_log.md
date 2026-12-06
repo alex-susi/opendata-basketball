@@ -3288,3 +3288,16 @@ The owner asked to rerun the six-setting history grid on the live model, since i
   - "Ballhandler's defender" capitalized at the start of items, cells and matrix titles. Permutation intervals as [lo, hi] with "95% CI". US spelling. Title case on fold and step headings
   - One new derived number · the 0.104 log-loss gain read as about 11% more probability on the coverage the defense played (e^0.104 = 1.11)
 - **Checked** · page text rescanned (no semicolons, questions, "X, not Y", lowercase line starts, British spellings or "forecast"), no console errors on the site tab
+
+## 2026-12-05 — Model page · layout clean-up and trims (owner's request)
+
+- **Removed** · all 15 gray subheaders under section and block titles and the 3 fold subtitles (they repeated what followed), and all 13 bold lead-ins. Two subheader facts kept by moving them (the 11% more probability onto the main-curve bullet, 70.0% vs 63.8% into the accuracy caption)
+- **Charts** · every figure has a centered title-case title. Matrix cells vertically centered, matrix titles centered
+- **Example play** · probabilities now drawn as the play viewer's stacked trace per defender (−2 s to +1 s, dashed pick line, click to jump). The actual coverage is shown under the court in each part's color. The baseline line left this panel (its comparison stays in the bullets)
+- **18 approved trims** (all proposed except dropping the Avoid When column)
+  - Header, The Question, Key Terms (Held Out by Game and Past-Only rows dropped), Model Inputs (8 → 5), Why a Transformer (the three Results repeats → 1)
+  - Full Feature List · "(since …)" dates out of the cells and groups, Distance merged into the gap row, four cells cut to one sentence
+  - Main Curve bullets 13 → 4. Probability Scores · the two "previous" rows and their bullets moved out (history lives on the reads page)
+  - Accuracy caption, Each Defender, Each Coverage, Rare Coverages table (Few Examples folded into A Weak Signal), example bullets 5 → 3, example input table drops position from the ballhandler, velocity x/y and the tracking row
+  - Checks · Past-Only Test bullets 6 → 3, Screens Left Out 4 → 2. What to Keep in Mind 10 → 8 (rare-coverage recall and history bullets repeat Results)
+- **Checked** · no console errors, both play sliders, trace click and the clock still work. Site copy is a byte copy of `screen_coverage/04_docs/`
