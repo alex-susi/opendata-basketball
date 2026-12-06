@@ -3337,3 +3337,11 @@ The owner asked to rerun the six-setting history grid on the live model, since i
   - "Closest-approach memory" renamed "closest approach, last 2 s" everywhere. "Past-Only on the Clock" → "Past-Only Inputs on a Timeline". The timeline caption now gives both ends of the closest-approach window (new `clock-c1` span)
   - Model Inputs · "a hip turn" → "a change of direction", since tracking has one point per player
 - Lede · "leverages" → "uses", "in order to" → "to"
+
+## 2026-12-06 — Model page · Limitations, Applications, and Future Work (owner's request)
+
+- "What to Keep in Mind" renamed "Limitations, Applications, and Future Work", with three subsections in the contents (Limitations, Applications, Future Work)
+- Limitations keeps the 8 existing bullets unchanged
+- Applications (6 bullets) · Scout tab filters by players, position groups and P(Coverage) at a fixed moment, Predict mode in film sessions, the prediction-card cues as a short list of positions to check, per-defender probabilities for a coach's own screens (teaching or disguising a coverage), the accuracy curve as lead time (57% at −0.4 s, 70% at the pick frame, 34% for always over + show), confident misses worth a film check
+- Future Work (6 bullets) · more tracked games for the rare coverages, a step that predicts the screen itself, linking coverages to the counter and points per chance, the accuracy curve by defense, recalibration before −0.6 s, same-possession history
+- Site copy `web/public/docs/screen_coverage_model.html` updated to match

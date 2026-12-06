@@ -226,7 +226,8 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
         </ul></li>
       <li class="toc-sec"><a href="#example">Example Play</a></li>
       <li class="toc-sec"><a href="#checks">Checks</a></li>
-      <li class="toc-sec"><a href="#limits">What to Keep in Mind</a></li>
+      <li class="toc-sec"><a href="#limits">Limitations, Applications, and Future Work</a>
+        <ul class="toc-sub"><li><a href="#limitations">Limitations</a></li><li><a href="#applications">Applications</a></li><li><a href="#future">Future Work</a></li></ul></li>
       <li class="toc-sec"><a href="#hood">Under the Hood</a></li>
     </ul>
   </nav>
@@ -850,9 +851,11 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
   <!-- ═══ 7. Limits ═══ -->
   <section id="limits">
     <div class="head">
-      <h2>What to Keep in Mind</h2>
+      <h2>Limitations, Applications, and Future Work</h2>
     </div>
-    <ul class="tight">
+    <div class="block" id="limitations">
+      <h3>Limitations</h3>
+      <ul class="tight">
       <li>Ten games is a small sample, about 1,200 training screens per held-out game</li>
       <li>The coverages and positions come from SkillCorner, and a coaching staff might label some screens differently</li>
       <li>The four players in the screen are an input, so a live system would also need to detect the screen coming</li>
@@ -861,7 +864,32 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
       <li>The probabilities are calibrated within about 3 points from −0.6 s on, and the leading coverage is stated too high earlier (8 points at −2 s, 5 at −1 s). A confident switch prediction, P(Switch) ≥ 60%, before the pick frame comes true about 55% of the time (<span class="file">03_evaluation/03_calibration.R</span>)</li>
       <li>The position groups are refitted without the graded game's tracking, but the season files behind the archetypes include it (about 1 of 33 games per team)</li>
       <li>The attention weights are close to even across the ten players, so they show little about which player's inputs change a prediction most</li>
-    </ul>
+      </ul>
+    </div>
+
+    <div class="block" id="applications">
+      <h3>Applications</h3>
+      <ul class="tight">
+        <li>A scout can pull every screen a defense played from the Scout tab, filtered by players, position groups and P(Coverage) at a fixed moment, e.g. every screen with a guard guarding the screener and P(Switch) ≥ 40% at −0.4 s</li>
+        <li>In film sessions, Predict mode hides the recorded coverage until Reveal. A coach can pause at −0.4 s, have the ballhandler call the coverage, then compare his call with the prediction and with what the defense played</li>
+        <li>The prediction card lists each screen defender's depth against the screener's level, his distance to the ballhandler and the screener, and how fast he is closing on each. The baseline's importance check ranks these gaps and levels highest, so they give a player a short list of positions to check as he comes off the screen</li>
+        <li>Each defender gets his own probabilities (over, under or switch for the ball defender, show, drop or switch for the big). A coach can run his own team's screens through the model, and screens where P(Called Coverage) stays low until the pick frame are screens where his defenders' early positions matched a different coverage. That is useful for teaching, or for disguising a coverage on purpose</li>
+        <li>The accuracy curve shows how early a coverage can be predicted. The top coverage is right 57% of the time at −0.4 s and 70% at the pick frame, against 34% for always over + show, so most of a ballhandler's usable lead time comes in the last half second before the screen</li>
+        <li>Confident misses are worth a film check. A switch with P(Over + Show) ≥ 60% at the pick frame likely started as over, and the hand-over to the big comes a median 0.6 to 0.9 s after the pick frame</li>
+      </ul>
+    </div>
+
+    <div class="block" id="future">
+      <h3>Future Work</h3>
+      <ul class="tight">
+        <li>More tracked games, mostly for the rare coverages. Ten games hold 211 switches and 109 under + show (about 11 per game), and ice (14) and blitz (4) are too rare to model at all</li>
+        <li>A step that predicts the screen itself, who screens for whom and when. A live system cannot take the four screen players from the picks table</li>
+        <li>Linking each coverage to what followed. The shots, passes and drives tables give the ballhandler's counter and the points per chance, so a coach could see which counters score against each coverage</li>
+        <li>The accuracy curve split by defense, to show which teams' coverages can be predicted earliest and which stay close to the league mix until the screen</li>
+        <li>Recalibrating the predictions before −0.6 s, where the leading coverage is stated 5 to 8 points too high</li>
+        <li>Same-possession history. After an earlier switch in the possession 28% of screens switch, and the in-game tendencies leave those screens out on purpose. A version that counts them once a bench could read them is the next test</li>
+      </ul>
+    </div>
   </section>
 
   <!-- ═══ 8. Under the hood ═══ -->
