@@ -31,7 +31,7 @@ COMPONENT_NOTES <- list(offense = list(list(anchor = "t_zero_drib_share", contex
                                             plus = c("Perimeter spacer", "Lives beyond the arc, especially in the corners, shoots off the catch or off movement and attacks closeouts."),
                                             minus = c("Interior scorer", "Scores in the paint with layups, floaters and post moves, and spends his off-ball time at the top of the floor as a screener.")),
                                        list(anchor = "s_layup_share", context = "How a player gets his points, with volume jump shooting at one end and occasional rim attacks at the other.",
-                                            plus = c("Low-usage rim attacker", "Shoots little, and mostly layups. His drives end at the rim and he stands still off the ball."),
+                                            plus = c("Low-usage rim finisher", "Shoots little, and mostly layups. His drives end at the rim and he stands still off the ball."),
                                             minus = c("High-volume jump-shot scorer", "Takes many shots, with pull-ups, mid-range jumpers and shots coming off off-ball screens.")),
                                        list(anchor = "s_drv_iso_share", context = "Wings who hunt their own shot against players who organise from the top of the floor.",
                                             plus = c("Isolation and off-screen wing scorer", "Drives from isolation, takes contested shots, gets to the rim and shoots a lot."),

@@ -116,7 +116,7 @@ topic_crash <- function(BL) {
 
   # The tab's document.
   sections <- list(SECTION("cr-question", "The Question",
-                           P("Once a shot goes up, each attacker has a choice. He can crash the glass, hold his spot or get back on defense."),
+                           P("Once a shot goes up, each offensive player has a choice. He can crash the glass, hold his spot or get back on defense."),
                            BUL("Crashing wins offensive rebounds, and getting back takes away the other team's transition",
                                "I counted those choices on every shot in the ten games, using the site's rebounding roles",
                                "Roles are judged during the shot's flight, before the ball comes off the rim",
@@ -129,8 +129,8 @@ topic_crash <- function(BL) {
                                   sprintf("Players getting back are often off camera (%s of their frames detected), so their positions are partly extrapolated", pct(mean(m$seen_back, na.rm = TRUE))))),
                    SECTION("cr-rate", "Crashers and Offensive Rebounds",
                            GRID(RATES("Offense keeps the ball, by number of crashers", lapply(cr_lv, function(l) rrow(l, sum(m[crb == l]$oreb), nrow(m[crb == l]))), ref = base_oreb, unit = "of live misses kept", refLabel = "all"),
-                                RATES("…by attackers getting back (retreat or safety)", lapply(cr_lv, function(l) rrow(l, sum(m[bkb == l]$oreb), nrow(m[bkb == l]))), ref = base_oreb, unit = "of live misses kept"),
-                                RATES("…by attackers minus defenders within 10 ft at the rim", lapply(levels(m$dfb), function(l) rrow(l, sum(m[dfb == l]$oreb, na.rm = TRUE), sum(m$dfb == l, na.rm = TRUE))),
+                                RATES("…by offensive players getting back (retreat or safety)", lapply(cr_lv, function(l) rrow(l, sum(m[bkb == l]$oreb), nrow(m[bkb == l]))), ref = base_oreb, unit = "of live misses kept"),
+                                RATES("…by offensive players minus defenders within 10 ft at the rim", lapply(levels(m$dfb), function(l) rrow(l, sum(m[dfb == l]$oreb, na.rm = TRUE), sum(m$dfb == l, na.rm = TRUE))),
                                       ref = base_oreb, unit = "of live misses kept"),
                                 RATES("…when the shooter followed his shot", list(rrow("followed", sum(m[follow == TRUE]$oreb), nrow(m[follow == TRUE])),
                                                                                   rrow("did not", sum(m[follow == FALSE]$oreb), nrow(m[follow == FALSE]))), ref = base_oreb, unit = "of live misses kept")),
@@ -139,22 +139,22 @@ topic_crash <- function(BL) {
                            TAKE(sprintf("**One crasher matters most.** With nobody on the glass the offense kept %s of live misses", pct(tr[crb == "0"]$p_oreb)),
                                 sprintf("With one crasher it kept %s, with two %s and with three or more %s. The second and third crasher add little in these games", pct(tr[crb == "1"]$p_oreb), pct(tr[crb == "2"]$p_oreb), pct(tr[crb == "3+"]$p_oreb)))),
                    SECTION("cr-cost", "The Cost in Transition",
-                           BUL("When the defense secures the rebound, every attacker who crashed is behind the play",
-                               "These charts follow the opponent's next chance (rebounds.nextChanceId), by how many attackers crashed and how many got back"),
+                           BUL("When the defense secures the rebound, every offensive player who crashed is behind the play",
+                               "These charts follow the opponent's next chance (rebounds.nextChanceId), by how many offensive players crashed and how many got back"),
                            GRID(RATES("Opponent's points in the next chance, by crashers", lapply(cr_lv, function(l) mrow(l, dreb[crb == l]$n_pts)), fmt = "num2", ref = dreb_base, unit = "points per chance"),
                                 RATES("Opponent's next chance is transition, by crashers", lapply(cr_lv, function(l) {
                                   x <- dreb[crb == l & !is.na(n_trans)]
                                   rrow(l, sum(x$n_trans), nrow(x))
                                 }),
                                       ref = mean(dreb$n_trans, na.rm = TRUE), unit = "transition"),
-                                RATES("Opponent's points in the next chance, by attackers back", lapply(cr_lv, function(l) mrow(l, dreb[bkb == l]$n_pts)), fmt = "num2", ref = dreb_base, unit = "points per chance"),
-                                RATES("Opponent's next chance is transition, by attackers back", lapply(cr_lv, function(l) {
+                                RATES("Opponent's points in the next chance, by offensive players back", lapply(cr_lv, function(l) mrow(l, dreb[bkb == l]$n_pts)), fmt = "num2", ref = dreb_base, unit = "points per chance"),
+                                RATES("Opponent's next chance is transition, by offensive players back", lapply(cr_lv, function(l) {
                                   x <- dreb[bkb == l & !is.na(n_trans)]
                                   rrow(l, sum(x$n_trans), nrow(x))
                                 }),
                                       ref = mean(dreb$n_trans, na.rm = TRUE), unit = "transition")),
                            outcome_table(copy(dreb)[, `:=`(pts = n_pts, xpts = n_xpts, tov = n_tov, ftrip = n_ft, live = n_live %in% TRUE, oreb = n_oreb %in% TRUE, fga = n_fga %in% TRUE,
-                                                           efg_pts = n_efg, g = as.character(crb))], "g", label = "Attackers who crashed", title = "The opponent's next chance in full, by crashers", min_n = 10),
+                                                           efg_pts = n_efg, g = as.character(crb))], "g", label = "Players who crashed", title = "The opponent's next chance in full, by crashers", min_n = 10),
                            TABLE("The trade per live miss", limit = 6, rows = tr, cols = list(col("crb", "Crashers"), col("n", "Live misses", "int"), col("p_oreb", "P(Keep Ball)", "pct"), col("pts_after_oreb", "Pts after keeping", "num2"),
                                                                                               col("opp_pts", "Opp. pts after losing it", "num2"), col("opp_trans", "Opp. transition", "pct"),
                                                                                               col("net", "Net per miss", "num2", ref = 0, scale = 0.3)),
@@ -181,7 +181,7 @@ topic_crash <- function(BL) {
                            TABLE("Players: rebounds collected vs times nearest when the ball hit the rim", limit = 30, rows = pos, cols = list(col("name", "Player"), col("team", "Team"), col("nearest", "Nearest", "int"), col("got", "Collected", "int"),
                                                                                                                                                col("beyond", "Collected − nearest", "int", ref = 0, scale = 4)),
                                  note = "Rebounds either team secured, six or more as nearest or collector. 'Nearest' uses the spot where the ball was secured, which already depends on who got it."),
-                           TABLE("Attackers: crash rate and offensive rebounds (40+ shots on court as a non-shooter)", limit = 30, rows = pl, cols = list(col("name", "Player"), col("team", "Team"), col("shots", "Shots", "int"), col("crash_rate", "Crash rate", "pct", ref = mean(g[role != "shooter"]$role %in% c("crash", "follow")), scale = 0.2),
+                           TABLE("Crash rate and offensive rebounds by player (40+ shots on court as a non-shooter)", limit = 30, rows = pl, cols = list(col("name", "Player"), col("team", "Team"), col("shots", "Shots", "int"), col("crash_rate", "Crash rate", "pct", ref = mean(g[role != "shooter"]$role %in% c("crash", "follow")), scale = 0.2),
                                                                                                                                                        col("back", "Got back", "int"), col("misses_crashed", "Misses crashed", "int"), col("oreb", "OREB", "int"),
                                                                                                                                                        col("oreb_per_crash", "OREB per crash", "pct"), col("boxed_rate", "Boxed out", "pct"), col("gain", "Gain (ft)", "num1")))),
                    SECTION("cr-teams", "Teams",
@@ -197,5 +197,5 @@ topic_crash <- function(BL) {
                            BUL("An interactive version would let a coach move players after the release and see P(Offensive Rebound) and the transition risk. It needs a rebound-location model and a who-gets-there-first model",
                                "I built both and archived them on 2026-11-06 (zz_Archive/src/rebounding, and court control in web/src/lib/control.ts)",
                                "The tables on this tab are the ground truth either model would have to reproduce")))
-  DOC("crash", "Crashing the Glass", "How many attackers crash after a shot, what that buys in offensive rebounds, and what it costs in the opponent's next chance.", sections)
+  DOC("crash", "Crashing the Glass", "How many offensive players crash after a shot, what that buys in offensive rebounds, and what it costs in the opponent's next chance.", sections)
 }

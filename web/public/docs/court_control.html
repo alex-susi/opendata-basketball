@@ -303,12 +303,12 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
   <section id="race">
     <div class="head">
       <h2>Try One Spot</h2>
-      <p class="sub">One attacker and one defender racing a pass to the same spot, run through the same formulas the site uses</p>
+      <p class="sub">One offensive player and one defender racing a pass to the same spot, run through the same formulas the site uses</p>
     </div>
     <div class="race-grid">
       <div>
         <div class="race-row"><label for="r-ball">Ball to the spot</label><input type="range" id="r-ball" min="0" max="50" step="1" value="20"><output for="r-ball"></output></div>
-        <span class="race-who off">Attacker</span>
+        <span class="race-who off">Offensive player</span>
         <div class="race-row"><label for="r-od">Distance to the spot</label><input type="range" id="r-od" min="0" max="30" step="0.5" value="8"><output for="r-od"></output></div>
         <div class="race-row"><label for="r-ou">Speed toward it (− away)</label><input type="range" id="r-ou" min="-18" max="18" step="1" value="0"><output for="r-ou"></output></div>
         <span class="race-who def">Defender</span>
@@ -324,7 +324,7 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
       </figure>
     </div>
     <ul class="tight">
-      <li>A defender closing out at speed beats a nearer attacker who is standing still, because the attacker still has to get going</li>
+      <li>A defender closing out at speed beats a nearer offensive player who is standing still, because he still has to get going</li>
       <li>Drifting away costs more than standing still. He has to stop before he can come back to the ball</li>
       <li>A long skip pass gives both players time, so the spot goes to whoever arrives first by a clear margin</li>
     </ul>
@@ -516,10 +516,10 @@ h5.cm-title { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem
       if (tot >= TOL) break;
     }
     var off = P[0] / Math.max(tot, 1e-9);
-    document.getElementById("r-share").textContent = "Attacker " + Math.round(100 * off) + "% · defender " + Math.round(100 * (1 - off)) + "%";
+    document.getElementById("r-share").textContent = "Offense " + Math.round(100 * off) + "% · defense " + Math.round(100 * (1 - off)) + "%";
     document.getElementById("r-off").style.width = (100 * off) + "%";
     document.getElementById("r-def").style.width = (100 * (1 - off)) + "%";
-    document.getElementById("r-note").textContent = "Ball arrives at " + tBall.toFixed(2) + " s. Attacker arrives around " + tau[0].toFixed(2) +
+    document.getElementById("r-note").textContent = "Ball arrives at " + tBall.toFixed(2) + " s. Offensive player arrives around " + tau[0].toFixed(2) +
       " s, defender around " + tau[1].toFixed(2) + " s. Curves show each player's chance of having arrived";
     // Chart: chance of having arrived over 0-2.5 s, the ball's arrival as a line.
     while (chart.firstChild) chart.removeChild(chart.firstChild);

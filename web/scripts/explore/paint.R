@@ -221,13 +221,13 @@ topic_paint <- function(BL) {
                                "**Hull** = the area inside the five defenders (their convex hull). A smaller hull means the defense has shrunk the floor"),
                            GRID(SCAT("Defenders inside the paint", lines = LINES_BY(Gm, "t", "def_paint", "grp", src_lv), xlabel = "seconds from the paint entry", ylabel = "defenders in the paint"),
                                 SCAT("Defense's hull (sq ft)", lines = LINES_BY(Gm, "t", "def_hull", "grp", src_lv), xlabel = "seconds from the paint entry", ylabel = "sq ft", yfmt = "int"),
-                                SCAT("Off-ball attackers: distance to the nearest defender (ft)", lines = LINES_BY(Gm, "t", "open_mean", "grp", src_lv), xlabel = "seconds from the paint entry", ylabel = "ft"),
+                                SCAT("Players off the ball: distance to the nearest defender (ft)", lines = LINES_BY(Gm, "t", "open_mean", "grp", src_lv), xlabel = "seconds from the paint entry", ylabel = "ft"),
                                 SCAT("Ball handler: distance to the nearest defender (ft)", lines = LINES_BY(Gm, "t", "holder_open", "grp", src_lv), xlabel = "seconds from the paint entry", ylabel = "ft")),
                            {
                              at <- function(m, tt) Gm[grp == "drive" & abs(t - tt) < 0.01][[m]][1]
                              TAKE(sprintf("**The help comes.** On drives, defenders in the paint go from %.1f two seconds before the entry to %.1f one second after", at("def_paint", -2), at("def_paint", 1)),
                                   sprintf("The defense's hull shrinks from %.0f to %.0f sq ft as the help sinks", at("def_hull", -2), at("def_hull", 1)),
-                                  sprintf("Attackers away from the ball gain room, from %.1f ft to %.1f ft at the entry. That room feeds the kickout threes above", at("open_mean", -2), at("open_mean", 0)))
+                                  sprintf("Offensive players away from the ball gain room, from %.1f ft to %.1f ft at the entry. That room feeds the kickout threes above", at("open_mean", -2), at("open_mean", 0)))
                            }),
                    SECTION("pt-teams", "Teams and Players",
                            TABLE("Teams: paint touch rate and what it is worth", limit = 20, rows = tt[n >= 50], cols = list(col("team_name", "Team"), col("n", "Chances", "int"), col("pt_rate", "Paint touch %", "pct", ref = share_pt, scale = 0.12),

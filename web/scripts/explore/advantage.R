@@ -155,7 +155,7 @@ topic_advantage <- function(BL) {
                            BUL("This tab shows which actions and players knock the defense out of balance by a simple rule anyone can check on the play viewer",
                                "The rule ignores who is guarding the creator, the shot clock and whether the offense used the advantage. A star drawing two defenders against a bad matchup counts the same as anyone else"),
                            H("Next Steps"),
-                           BUL("Define the advantage against where the defense usually stands given the ball and the attackers",
+                           BUL("Define the advantage against where the defense usually stands given where the ball and the offensive players are",
                                "Credit the player whose action caused it",
                                "Follow the advantage through the passes that come after it, to the shot")))
   DOC("advantage", "Advantage Creation", "Which actions and players knock the defense out of balance (defender beaten, help drawn, switch), and what that is worth.", sections)

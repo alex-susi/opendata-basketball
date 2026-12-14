@@ -317,7 +317,7 @@ MIXTABLE <- function(title, w, lead, base, b5, joint = JOINT_LV, limit = 20, ext
 ## 04 - SEASON AGGREGATES AND BASELINES ----------------------------------------
 ## ═════════════════════════════════════════════════════════════════════════════
 
-#' Season aggregates (offense-only): what each attacker faced as a handler and as a screener, and how he shoots.
+#' Season aggregates (offense-only): what each offensive player faced as a handler and as a screener, and how he shoots.
 cov_season <- function() {
   al <- fread(file.path(a$root, "data", "player_id_aliases.csv"))
   canon <- function(p) {
@@ -799,7 +799,7 @@ sec_people <- function(E) in_E(E, {
           mix_tab(E, "bd_pos", "Handler's defender", "By the handler's defender's position", POS_LV, "Guard, wing or big, from his archetype"),
           mix_tab(E, "gap_lab", "Size gap", "By the size gap between the two defenders", c("same size", "one step apart", "guard and big"), "Same size, one step apart (guard and wing or wing and big), or a guard and a big"),
           mix_tab(E, "pair_lab", "Defenders", "By both defenders (handler's defender · screener's defender, 10+ screens)", NULL, "Handler's defender's position · screener's defender's position", min_n = 10),
-          mix_tab(E, "hs_lab", "Attackers", "By both attackers (handler · screener, 10+ screens)", NULL, "Handler's position · screener's position", min_n = 10),
+          mix_tab(E, "hs_lab", "Handler · screener", "By the handler's and screener's positions (handler · screener, 10+ screens)", NULL, "Handler's position · screener's position", min_n = 10),
           mix_tab(E, "sd_def_arch", "Screener's defender", "By the screener's defender's defensive archetype", c("Point of Attack", "Chaser", "Helper", "Anchor Big"), "His defensive archetype"),
           mix_tab(E, "sd_off_arch", "Screener's defender", "By the screener's defender's offensive archetype (15+ screens)", NULL, "His offensive archetype", min_n = 15),
           GRID(RATES("Switch rate by the screener's defender's position", rate_by(L5, "sd_pos", POS_LV, is_sw), ref = sw_all, unit = "of screens switched", label_width = 70),
@@ -1187,7 +1187,7 @@ sec_rare_geo <- function(E) in_E(E, {
 ## ═════════════════════════════════════════════════════════════════════════════
 
 sec_who <- function(E) in_E(E, {
-  # Each defense's mix, its defenders' mixes, streaks, and what the attackers' season shooting changes.
+  # Each defense's mix, its defenders' mixes, streaks, and what the offensive players' season shooting changes.
   team_g <- mix_by(L, c("game", "def_name"))
   team_g[, top := do.call(pmax, .SD), .SDcols = JOINT_LV]
   sd_mix <- mix_by(L, c("sd_canon", "sd_name", "def_name"), min_n = 20)
@@ -1215,7 +1215,7 @@ sec_who <- function(E) in_E(E, {
   LL[, h_tier := fifelse(is.na(h_od3), NA_character_, fifelse(h_od3 >= 8, h_lv[3], fifelse(h_od3 >= 3, h_lv[2], h_lv[1])))]
   LL[, s_tier := fifelse(is.na(s_pop), NA_character_, fifelse(s_pop >= 0.08, s_lv[3], fifelse(s_pop >= 0.02, s_lv[2], s_lv[1])))]
   OU <- LL[cov %in% c("over", "under")]
-  SECTION("cv-who", "Team Plans and Attackers",
+  SECTION("cv-who", "Team Plans and Offensive Players",
           P("Coverage is a team plan adjusted for matchups. With ten games each defense is seen once (Zaragoza, Breogan and Gran Canaria twice), so the tracked games alone are too few to train a model on a team's scheme."),
           MIXTABLE("Each defense, game by game", team_g, list(col("def_name", "Defense", title = "The defending team"), col("game", "Game", title = "SkillCorner game id")),
                    base = base, b5 = b5, extra = list(col("top", "Main coverage", "pct", title = "Share of its screens that got its most common coverage")),
@@ -1229,7 +1229,7 @@ sec_who <- function(E) in_E(E, {
           MIXTABLE("Ball handler's defenders with 20+ screens", bd_mix[order(-n)], list(col("bd_name", "Handler's defender", title = "The defender of the ball handler (ballhandlerDefId)"), col("def_name", "Team", title = "His team")),
                    base = base, b5 = b5, limit = 15, extra = list(col("under_ou", "Under share", "pct", title = "Among his over and under screens, the share where he went under")),
                    extra_in = list(full = "under_ou", h = "under_ou"), n_title = "Screens in which he guarded the ball handler"),
-          H("Coverage Against the Attacker's Season Shooting"),
+          H("Coverage Based on the Offensive Player's Tendencies"),
           P("The season files give, for every ACB player, the coverages he faced as a handler and as a screener over 293 games. Coaching logic says defenders go under against non-shooters and drop against rollers more than against poppers."),
           GRID(SCAT("Handlers: going under against off-the-dribble three volume", points = SH[, .(x = r2(od3_100, 1), y = r2(under, 3), g = as.integer(od3p < lg_od3p),
                                                                                                   tip = sprintf("%s\n%d screens with a coverage as handler\n%.1f off-dribble 3PA per 100 possessions\n%.0f%% under", name, h_called, od3_100, 100 * under))],
@@ -1254,7 +1254,7 @@ sec_who <- function(E) in_E(E, {
                sprintf("**Shooters see less under.** Season-wide, handlers who take more off-the-dribble threes are defended under %s often (correlation %.2f)", if (r_under < 0) "less" else "more", r_under),
                sprintf("**Poppers see %s drop.** Correlation %.2f between how often a screener pops and how often his defender drops", if (r_drop < 0) "less" else "more", r_drop)),
           CAVEAT("The season files include the ten games (10 of 293). A small overlap, but a leak if used as model input without care",
-                 "There is no defensive season file, so a defense's own season scheme cannot be measured, only what each attacker faced"))
+                 "There is no defensive season file, so a defense's own season scheme cannot be measured, only what each ball handler and screener faced"))
 })
 
 sec_handlers <- function(E) in_E(E, {

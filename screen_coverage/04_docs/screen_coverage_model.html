@@ -401,7 +401,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
             <li>Across players, two layers update each player's row with weights over the other nine, and the weights change from screen to screen. A coverage depends on where players stand against each other (the ball defender against the screener, the big against the ballhandler, the low man against the roll)</li>
           </ul>
         </li>
-        <li>The three off-ball attackers share one role vector and the three off-ball defenders share another, so swapping two corner shooters gives the same prediction</li>
+        <li>The three off-ball offensive players share one role vector and the three off-ball defenders share another, so swapping two corner shooters gives the same prediction</li>
         <li>About 46,100 learned numbers from about 1,200 training screens per held-out game is a lot, so I used dropout, weight decay, early stopping and 4 averaged random starts (Under the Hood)</li>
         <li>The live transformer beats the baseline by 0.104 log loss on the main curve, in all 10 games. The same transformer at the current moment alone beats it by 0.097, so most of the gain comes from the network at a single moment and the 0.8 s of history adds 0.007 (see Results)</li>
       </ul>
@@ -467,7 +467,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
           <thead><tr><th>Feature</th><th>Description</th></tr></thead>
           <tbody>
             <tr class="group"><td colspan="2">Each player, at each of 5 moments (now, 0.2 s ago … 0.8 s ago)</td></tr>
-            <tr><td class="fname">Role</td><td>One of 6 (ballhandler, ballhandler's defender, screener, screener's defender, other attacker, other defender), each with its own learned vector</td></tr>
+            <tr><td class="fname">Role</td><td>One of 6 (ballhandler, ballhandler's defender, screener, screener's defender, other offensive player, other defender), each with its own learned vector</td></tr>
             <tr><td class="fname">Court position · distance from the hoop</td><td>(x, y) in ft, court flipped so the screener's y ≥ 0. √((40.8 − x)² + y²)</td></tr>
             <tr><td class="fname">Position relative to screener</td><td>[Position] − [screener's position]</td></tr>
             <tr><td class="fname">Position relative to ballhandler</td><td>[Position] − [ballhandler's position]</td></tr>
@@ -478,8 +478,8 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
             <tr><td class="fname">Acceleration</td><td>([Speed] − [speed 0.16 s ago]) ÷ 0.16 s, capped at ±40 ft/s²</td></tr>
             <tr><td class="fname">Tracking Available</td><td>1 if tracked now and 0.08, 0.16 and 0.24 s ago, else 0 with his inputs set to 0</td></tr>
             <tr class="group"><td colspan="2">The two screen defenders, at each of 5 moments</td></tr>
-            <tr><td class="fname">Gap · distance to the ballhandler and the screener</td><td>[Attacker's position] − [defender's position], and its length (ft)</td></tr>
-            <tr><td class="fname">Relative speed</td><td>[Attacker's velocity] − [defender's velocity] (ft/s)</td></tr>
+            <tr><td class="fname">Gap · distance to the ballhandler and the screener</td><td>[Offensive player's position] − [defender's position], and its length (ft)</td></tr>
+            <tr><td class="fname">Relative speed</td><td>[Offensive player's velocity] − [defender's velocity] (ft/s)</td></tr>
             <tr><td class="fname">Closing speed</td><td>([Distance 0.08 s ago] − [distance]) ÷ 0.08 s, + when closing</td></tr>
             <tr><td class="fname">Pair present</td><td>1 if both are present, else 0 with the pair's inputs set to 0</td></tr>
             <tr class="group"><td colspan="2">Once the screen is set, at each of 5 moments</td></tr>
@@ -742,7 +742,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
         <figure class="figure">
           <p class="fig-title">Fall's Screen for Marcos, Barcelona vs Gran Canaria (Game 188630)</p>
           <div class="legend">
-            <span><i class="dot" style="background:var(--offense)"></i>screen's attackers</span>
+            <span><i class="dot" style="background:var(--offense)"></i>ballhandler and screener</span>
             <span><i class="dot" style="background:var(--defense)"></i>screen's defenders</span>
             <span><i class="dot" style="border:2px solid var(--muted)"></i>the other six</span>
             <span><i class="key" style="border-color:var(--muted);border-top-style:dashed"></i>screener's level</span>
@@ -986,7 +986,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
             <h4>The 245 Inputs</h4>
             <ul class="tight">
               <li>Every player's measures at the frame (position, distance from the hoop, level, level changing, velocity, speed, speeding up, present, and from the screen frame on the level and position from the screen spot and depth against the ballhandler)</li>
-              <li>Fixed slots · ballhandler, screener, the two screen defenders, then the other three attackers and the other three defenders, each trio ordered by distance to the screener</li>
+              <li>Fixed slots · ballhandler, screener, the two screen defenders, then the other three offensive players and the other three defenders, each trio ordered by distance to the screener</li>
               <li>The two screen defenders' pair measures to the ballhandler, the screener and the screen spot</li>
               <li>Screen set, time to act, the five log in-game tendencies and closeness</li>
               <li>The four screen players' position groups (12 numbers), used by every coverage</li>
@@ -1010,7 +1010,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
               <li>Each held-out game predicted twice, as is and with one input group shuffled across the game's rows</li>
               <li>Shuffling breaks that input's link to the coverage while keeping its values realistic</li>
               <li>Rise in log loss = how much the predictions depend on that input</li>
-              <li>Groups follow the players and the kind of measure. The other three attackers are one group, as are the other three defenders. Each screen defender's pair measures are one group</li>
+              <li>Groups follow the players and the kind of measure. The other three offensive players are one group, as are the other three defenders. Each screen defender's pair measures are one group</li>
               <li>Five shuffles per group, averaged. Mean over the 10 games, 95% CI from resampling games (first column). The 15 largest of 25 groups</li>
             </ul>
             <div class="tablewrap">
@@ -1020,7 +1020,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
                   <tr><td>Ball defender's gaps to ballhandler, screener and screen spot</td><td><div class="barcell"><i class="bar" style="width:6.00rem"></i><span class="shape">0.084</span><span class="ci">[0.052, 0.126]</span></div></td><td class="num">0.036</td><td class="num strong">0.091</td><td class="num">0.139</td></tr>
                   <tr><td>Big's gaps to ballhandler, screener and screen spot</td><td><div class="barcell"><i class="bar" style="width:4.14rem"></i><span class="shape">0.058</span><span class="ci">[0.029, 0.106]</span></div></td><td class="num strong">0.048</td><td class="num">0.035</td><td class="num">0.098</td></tr>
                   <tr><td>Other three defenders (all measures)</td><td><div class="barcell"><i class="bar" style="width:4.14rem"></i><span class="shape">0.058</span><span class="ci">[0.027, 0.103]</span></div></td><td class="num">0.037</td><td class="num">0.046</td><td class="num">0.046</td></tr>
-                  <tr><td>Other three attackers (all measures)</td><td><div class="barcell"><i class="bar" style="width:3.00rem"></i><span class="shape">0.042</span><span class="ci">[0.012, 0.088]</span></div></td><td class="num">0.016</td><td class="num">0.018</td><td class="num">0.031</td></tr>
+                  <tr><td>Other three offensive players (all measures)</td><td><div class="barcell"><i class="bar" style="width:3.00rem"></i><span class="shape">0.042</span><span class="ci">[0.012, 0.088]</span></div></td><td class="num">0.016</td><td class="num">0.018</td><td class="num">0.031</td></tr>
                   <tr><td>Big's level changing</td><td><div class="barcell"><i class="bar" style="width:2.93rem"></i><span class="shape">0.041</span><span class="ci">[0.020, 0.072]</span></div></td><td class="num">0.044</td><td class="num">0.008</td><td class="num">0.049</td></tr>
                   <tr><td>Ball defender's level</td><td><div class="barcell"><i class="bar" style="width:2.83rem"></i><span class="shape">0.040</span><span class="ci">[0.012, 0.079]</span></div></td><td class="num">0.005</td><td class="num">0.056</td><td class="num">0.082</td></tr>
                   <tr><td>Ball defender's level changing</td><td><div class="barcell"><i class="bar" style="width:2.44rem"></i><span class="shape">0.034</span><span class="ci">[0.019, 0.057]</span></div></td><td class="num">0.005</td><td class="num">0.026</td><td class="num">0.017</td></tr>
@@ -1112,7 +1112,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
         <h4>Notation</h4>
         <ul class="tight">
           <li><i>B</i> · number of prediction rows in a batch</li>
-          <li><i>p</i> = 1…10 · a player (1 ballhandler, 2 screener, 3 ballhandler's defender, 4 screener's defender, 5-7 other attackers, 8-10 other defenders)</li>
+          <li><i>p</i> = 1…10 · a player (1 ballhandler, 2 screener, 3 ballhandler's defender, 4 screener's defender, 5-7 other offensive players, 8-10 other defenders)</li>
           <li><i>t</i> = 1…5 · a history step (1 = now, 5 = 0.8 s ago)</li>
           <li><i>d</i> = 32 · width of every hidden vector</li>
           <li>All shapes from <span class="file">R/seq_transformer.R</span> and the saved networks</li>
@@ -1176,7 +1176,7 @@ h5.cm-title { text-align: center; margin: 6px 0 0; font-family: var(--font-displ
               <li>A linear map turns each player's 44 measures at one step into a 32-wide vector</li>
               <li><b>s</b><sub>t</sub> · learned vector marking which step it is (now, 0.2 s ago, …)</li>
               <li><b>r</b> · learned vector marking which role the player has</li>
-              <li><i>ρ</i> maps players 5-7 to "other attacker" and 8-10 to "other defender", so those six share embeddings and their order does not matter</li>
+              <li><i>ρ</i> maps players 5-7 to "other offensive player" and 8-10 to "other defender", so those six share embeddings and their order does not matter</li>
             </ul>
           </div>
         </details>

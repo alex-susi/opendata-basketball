@@ -523,7 +523,7 @@ export function reboundLines(play: Play, r: AnnRebound): Line[] {
   } else {
     glass.push({ k: "Boxed Out", v: "–" });
   }
-  glass.push({ k: "Attackers Crashing", v: roles.length ? String(roles.filter((g) => g.role === "crash" || g.role === "follow").length) : "–" });
+  glass.push({ k: "Players Crashing", v: roles.length ? String(roles.filter((g) => g.role === "crash" || g.role === "follow").length) : "–" });
   // The shooter first, outside the groups: the hover card shows him with the players (ActionCard.svelte, PLAYER_KEYS).
   const shooter: Line[] = shot ? [{ k: "Shooter", v: nameOf(play, shot.pid) }] : [];
   return [...shooter, ...grouped("Rebound", reb), ...grouped("Location", where), ...grouped("On the Glass", glass)];
