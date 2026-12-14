@@ -3402,3 +3402,10 @@ The owner asked to rerun the six-setting history grid on the live model, since i
 - 69 visible uses changed in 12 files. EDA tab scripts (`web/scripts/explore/` advantage, chains, columns, coverage, crash, gravity, lanes, paint), the shot card label "Attackers Crashing" → "Players Crashing" (`web/src/lib/context.ts`), the Court Control page's race box (`web/public/docs/court_control.html`, readout now "Offense n% · defense n%" so it cannot wrap), the Screen Coverage Model page (both copies and its artifact), and the Archetypes label "Low-usage rim attacker" → "Low-usage rim finisher" (`play_viewer/01_app/R/archetype_page.R`)
 - Coverage tab · section 10 is now "Team Plans and Offensive Players", its subheading "Coverage Based on the Offensive Player's Tendencies" (owner's wording), and the position table "By the handler's and screener's positions"
 - Rebuilt seven EDA tabs, `archetypes.html` (`export_data.R --page`) and `playstyle.json` (`--figures`). Every numeric value is unchanged and no data file contains "attacker". Code comments and variable names keep the word, since they never show on the site
+
+## 2026-12-14 — Screen Coverage EDA · under share vs off-the-dribble 3PA frequency (owner's request)
+
+- New scatter in section 11, "Under Share vs Off-the-Dribble 3PA Frequency" (x = off-the-dribble 3PA per 100 possessions, dots coloured by off-the-dribble 3P% pulled toward league), beside the accuracy scatter on the same 0-30% under-share scale. The "Defenses track volume more than accuracy" bullets now sit under the pair. The over-vs-under scatter for each handler stands on its own row
+- I checked other ways to measure frequency on the 81 handlers with 100+ direct ball screens. Per 100 possessions correlates −0.27 with the under share, the same attempts as a share of his field-goal attempts only −0.10. New bullet says so. I kept per 100 possessions on the chart
+- Section 10 still has its own volume scatter (raw 3P% colouring). Left in place
+- Rebuilt `build.R coverage`. Every other section is unchanged

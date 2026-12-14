@@ -345,7 +345,7 @@ cov_season <- function() {
               setNames(lapply(hv, function(v) sum(get(paste0("handler_score_3pt_vs_", v)) + get(paste0("handler_miss_3pt_vs_", v)))), paste0("h3a_", hv)),
               setNames(lapply(hv, function(v) sum(get(paste0("handler_score_3pt_vs_", v)))), paste0("h3m_", hv))), by = canon]
   s <- sh[, .(poss = sum(possessions_played), od3 = sum(od_three_attempts), od3m = sum(od_three_mades),
-              three_att = sum(three_attempts), three_made = sum(three_mades)), by = canon]
+              three_att = sum(three_attempts), three_made = sum(three_mades), fga = sum(attempts)), by = canon]
   out <- merge(p, s, by = "canon", all.x = TRUE)
   out[, `:=`(h_called = h_blitz + h_ice + h_over + h_switch + h_under, s_called = s_blitz + s_ice + s_show + s_drop + s_switch)]
   out[, `:=`(od3_100 = 100 * od3 / pmax(1, poss), pop = s_three / pmax(1, s_tot))]
@@ -1286,6 +1286,8 @@ sec_handlers <- function(E) in_E(E, {
   SH[, tier := fifelse(od3_100 >= 8, 2L, fifelse(od3_100 >= 3, 1L, 0L))]
   r_vol <- SH[, cor(under, od3_100)]
   r_eff <- SH[, cor(under, od3p_s)]
+  r_fga <- SH[, cor(under, od3 / pmax(1, fga))]
+  under_dom <- c(0, ceiling(max(SH$under) * 20) / 20)
   # Ten games: the direct filter (all ball screens are in the event files, the season files keep direct ones only).
   OU <- P[cov %in% c("over", "under")]
   dir_u <- OU[cov == "under", mean(direct %in% TRUE)]
@@ -1324,17 +1326,27 @@ sec_handlers <- function(E) in_E(E, {
                       pct(sh_att("switch"), 1), pct(sh_pct("switch"), 1)),
               sprintf("**The same handler shoots more against under.** Among %d handlers with 20+ direct ball screens of both, %s take their own three more often against under, by a median of %s of screens",
                       nrow(Wd), pct(share_up), pct(gap_med, 1))),
-          GRID(SCAT("Handler's Own 3PA Share, Over vs Under", points = Wd[, .(x = r2(r_o, 3), y = r2(r_u, 3), g = 0L,
+          SCAT("Handler's Own 3PA Share, Over vs Under", points = Wd[, .(x = r2(r_o, 3), y = r2(r_u, 3), g = 0L,
                                                                             tip = sprintf("%s\n%d over · %d under\n%.0f%% own 3PA against over\n%.0f%% against under", name, h_over, h_under, 100 * r_o, 100 * r_u))],
                     lines = list(LINE(c(0, 0.6), c(0, 0.6), dashed = TRUE)), groups = "handlers", xlabel = "Own 3PA Share Against Over",
                     ylabel = "Own 3PA Share Against Under", xfmt = "pct", yfmt = "pct", radius = 4,
                     note = sprintf("Handlers with 20+ direct ball screens defended over and 20+ defended under (%d). Dashed line = same share", nrow(Wd))),
+          # Frequency and accuracy side by side on the same under-share scale.
+          GRID(SCAT("Under Share vs Off-the-Dribble 3PA Frequency", points = SH[, .(x = r2(od3_100, 1), y = r2(under, 3), g = as.integer(od3p_s < lg_od3p),
+                                                                                tip = sprintf("%s\n%d direct screens with a coverage\n%.0f%% under\n%.1f off-dribble 3PA per 100 possessions (%d in all)", name, h_called, 100 * under, od3_100, od3))],
+                    groups = c("off-dribble 3P% at or above league", "below league"), xlabel = "Off-the-Dribble 3PA per 100 Possessions",
+                    ylabel = "Share of His Screens Defended Under", xfmt = "num1", yfmt = "pct", radius = 4, ydomain = under_dom,
+                    xdomain = c(0, ceiling(max(SH$od3_100))),
+                    note = sprintf("Handlers with 100+ direct ball screens with a coverage (%d). Correlation %.2f", nrow(SH), r_vol)),
                SCAT("Under Share vs Off-the-Dribble 3P%", points = SH[, .(x = r2(od3p_s, 3), y = r2(under, 3), g = tier,
                                                                        tip = sprintf("%s\n%d direct screens with a coverage\n%.0f%% under\n%d off-dribble 3PA, %.1f%% made (%.1f%% pulled toward league)", name, h_called, 100 * under, od3, 100 * od3p, 100 * od3p_s))],
                     groups = c("under 3 off-dribble 3PA per 100", "3-8 per 100", "8+ per 100"), xlabel = "Off-the-Dribble 3P%, Pulled Toward League",
-                    ylabel = "Share of His Screens Defended Under", xfmt = "pct", yfmt = "pct", radius = 4,
+                    ylabel = "Share of His Screens Defended Under", xfmt = "pct", yfmt = "pct", radius = 4, ydomain = under_dom,
                     xdomain = c(floor(min(SH$od3p_s) * 50) / 50, ceiling(max(SH$od3p_s) * 50) / 50),
                     note = sprintf("Handlers with 100+ direct ball screens with a coverage (%d). Correlation %.2f", nrow(SH), r_eff))),
+          BUL(sprintf("**Defenses track volume more than accuracy.** The under share falls as a handler's off-the-dribble 3PA per 100 possessions rises (correlation %.2f) and barely moves with his off-the-dribble 3P%% (correlation %.2f)", r_vol, r_eff),
+              sprintf("**Raw volume matters more than shot diet.** The same attempts as a share of his field-goal attempts track the under share less closely (correlation %.2f), so a guard who pulls up often in a big role likely gets more respect than a low-usage player who pulls up on most of his few shots", r_fga),
+              "**Volume is partly the coverage's doing.** A handler defended under more often gets more pull-up looks, which pushes volume and under share up together. The negative correlation holds despite that push, so defenses likely respect shooters a bit more than it shows"),
           TABLE("Handlers With 100+ Direct Ball Screens (Season)", limit = 20, rows = SH[order(-h_called)][, .(name, h_called, under, sw, od3_100, od3, od3p, r_o, r_u, p_u)],
                 cols = list(col("name", "Ball handler", title = "Season, all teams"),
                             col("h_called", "Screens", "int", title = "Season direct ball screens as handler with a coverage on his defender"),
@@ -1346,8 +1358,6 @@ sec_handlers <- function(E) in_E(E, {
                             col("r_o", "Own 3PA vs over", "pct", title = "Share of his direct ball screens defended over that ended in his own three"),
                             col("r_u", "Own 3PA vs under", "pct", title = "Share of his direct ball screens defended under that ended in his own three"),
                             col("p_u", "3P% vs under", "pct", title = "His own threes made after direct ball screens defended under"))),
-          BUL(sprintf("**Defenses track volume more than accuracy.** The under share falls as a handler's off-the-dribble 3PA per 100 possessions rises (correlation %.2f) and barely moves with his off-the-dribble 3P%% (correlation %.2f)", r_vol, r_eff),
-              "**Volume is partly the coverage's doing.** A handler defended under more often gets more pull-up looks, which pushes volume and under share up together. The negative correlation holds despite that push, so defenses likely respect shooters a bit more than it shows"),
           H("Direct Ball Screens Only"),
           BUL(sprintf("**The season files drop screens with no shot, assist or foul.** In the ten games %s of under screens and %s of over screens were direct, so %s of all over and under screens went under against %s of direct ones",
                       pct(dir_u), pct(dir_o), pct(und_all), pct(und_dir)),
