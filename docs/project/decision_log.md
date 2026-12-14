@@ -3372,3 +3372,26 @@ The owner asked to rerun the six-setting history grid on the live model, since i
 - `web/tests/coverage_model.test.ts` checks the browser forecast against the saved live forecast with nobody moved (within 1e-4, three screens per game, `COVERAGE_MODEL_FULL=1` checks every screen) and that a moved defender changes it
 - The every-screen check first found one screen off by 0.0012 (178442, pick 4-123, two frames). The handler-screener distance used `Math.hypot`, which rounds apart from R's `sqrt(dx² + dy²)` in the last digit and flipped a near tie for the closest frame. The browser now uses R's formula
 - Checked in the browser on possession 114243-1-1: dragging #35 Hankins (screener's defender) about 8 ft toward the rim moved his forecast from Show 49% to Drop 69% (+28)
+
+## 2026-12-06 — Pitch video script drafted, 3-minute limit (owner's request)
+
+- The owner passed on an organizer update · the video limit is now 3 minutes, and it must cover what I did, why I chose the problem, how I approached and solved it, and the project's implications and open-source potential. This replaces the 60 s limit and the 10/20/20/10 s split in CLAUDE.md. Confirm on the portal before recording
+- `docs/project/pitch_script.md` · six timed sections with on-screen notes and voiceover, 426 spoken words (about 2:50 at 150 words a minute)
+- Every number comes from README.md (live model, release live_2026-12-05_prior) or the 2026-12-06 Move Players check (Hankins, Show 49% → Drop 69%). "About 150 ball screens a game" is the 1,520 marked picks over the ten games
+- Kept in the video · the two findings that cut against the starting idea (history adds 0.007, switch recall 26%)
+
+## 2026-12-14 — Screen Coverage EDA · ball handlers, coverage faced and the pull-up three (owner's request)
+
+- The owner asked whether the data shows the coverages each ball handler got and whether they track his pull-up/off-the-dribble 3-point volume and accuracy, and how to use this without lookahead. New section 11 on the tab (`sec_handlers()` in `web/scripts/explore/coverage.R`)
+- Ten games are too thin per handler · 124 handlers had a ball screen with a coverage, median 9.5 screens, 22 with 20+, 14 seen in more than one game. With 20 screens a 20% under share has a 90% interval of 9% to 38%. The section reads the season files (293 games, direct ball screens only) instead
+- Season findings · handlers take their own three on 19.8% of direct ball screens defended under vs 10.4% over and make 37.5% vs 36.1%. 92% of the 59 handlers with 20+ direct screens of each shoot more threes against under (median +8.6 points). Among 81 handlers with 100+ direct screens with a coverage, the under share falls with off-the-dribble 3PA per 100 possessions (r = −0.27) and barely moves with off-the-dribble 3P% pulled toward league with 50 attempts (r = 0.04)
+- Direct filter checked on the ten games · 45% of under and 56% of over screens are direct, so under is 22% of all over/under screens and 18% of direct ones. Own-3PA ratio under/over is 1.4 on all screens and 1.9 on direct ones
+- Leakage test · `season_minus_tracked()` takes the ten games' 823 direct ball screens out of the season counts (all found a season row). The handler-and-screener season baseline goes from 1.505 log loss (ten games in) to 1.529 (out), worse than league shares (1.519). Its edge came entirely from the overlap. New row in the Data and Baselines table, shown next to the season row. The rest of the profile is mostly later games (tracked games run 2025-10-11 to 2026-05-29, files carry no dates), so it stays scouting context and is not a model input. The past-only version the ten games support is the live model's in-game tendencies
+- `cov_season()` now also returns the handler's own 3PA and makes after the screen by coverage (`h3a_*`, `h3m_*`). The baselines moved into `cov_prepare()` so two sections share them
+- Rebuilt with `build.R coverage`. Every other existing section came out unchanged
+
+## 2026-12-14 — Screen Coverage EDA · Predicting Switches refreshed to the live model (owner's request)
+
+- The tab was last built 2026-12-01, before the 2026-12-05 live model (release live_2026-12-05_prior). Rebuilt without the freeze. Only Predicting Switches changed (58 values), and every claim still holds
+- Five-signal check · switch log loss 0.345 → 0.343 (model alone and with signals), AUC with signals 0.794 → 0.797. Before the pick frame 0.372/0.369 → 0.371/0.368. Earlier ball screen odds ×1.4 → ×1.3. P(Switch) > 20% catches 61% → 64% of switches, with 36% → 37% of flags right. Average switch probability 14.5% → 14.8%. The hook (26% of switches predicted as switch) and the size rows (28% vs 28%, 12% vs 12%) are unchanged
+- Wording fixed with the owner's sign-off. The release manifest has 5 moments 0.2 s apart (0.8 s history) and in-game tendencies from earlier possessions only, and the tab still said 1.6 s in three places. The intro, the possession-history bullet and the earlier-actions bullet now say 0.8 s and name the earlier-possession tendencies

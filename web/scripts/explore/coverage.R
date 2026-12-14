@@ -340,7 +340,10 @@ cov_season <- function() {
   p <- pk[, c(list(name = player_name[1], h_tot = sum(handler_total_picks), s_tot = sum(screener_total_picks),
                    s_three = sum(screener_score_3pt + screener_miss_3pt), s_two = sum(screener_score_2pt + screener_miss_2pt)),
               setNames(lapply(hv, function(v) sum(get(paste0("handler_picks_vs_", v)))), paste0("h_", hv)),
-              setNames(lapply(sv, function(v) sum(get(paste0("screener_picks_vs_", v)))), paste0("s_", names(sv)))), by = canon]
+              setNames(lapply(sv, function(v) sum(get(paste0("screener_picks_vs_", v)))), paste0("s_", names(sv))),
+              # The handler's own three-point attempts and makes after the screen, by the coverage he faced.
+              setNames(lapply(hv, function(v) sum(get(paste0("handler_score_3pt_vs_", v)) + get(paste0("handler_miss_3pt_vs_", v)))), paste0("h3a_", hv)),
+              setNames(lapply(hv, function(v) sum(get(paste0("handler_score_3pt_vs_", v)))), paste0("h3m_", hv))), by = canon]
   s <- sh[, .(poss = sum(possessions_played), od3 = sum(od_three_attempts), od3m = sum(od_three_mades),
               three_att = sum(three_attempts), three_made = sum(three_mades)), by = canon]
   out <- merge(p, s, by = "canon", all.x = TRUE)
@@ -352,7 +355,7 @@ cov_season <- function() {
 }
 
 #' Frequency baselines on the joint coverage (see the header). Returns one row per baseline.
-cov_baselines <- function(L, S) {
+cov_baselines <- function(L, S, S_out = NULL) {
   lv <- JOINT_LV
   cnt_of <- function(v) as.numeric(table(factor(v, lv)))
   setorder(L, game, def_team, f0)
@@ -388,24 +391,29 @@ cov_baselines <- function(L, S) {
     }
   }
   # Season files: the handler's faced over/under/switch/ice/blitz mix times the screener's show/drop split, each
-  # pulled toward the league mix with 20 picks of weight. These include the ten games (10 of 293).
+  # pulled toward the league mix with 20 picks of weight. S includes the ten games (10 of 293). S_out, when given, is
+  # the same profile with the ten games' direct screens taken out (season_minus_tracked).
   W0 <- 20
   z <- function(v) {
     v[is.na(v)] <- 0
     v
   }
-  hs <- S[match(L$h_canon, S$canon)]
-  ss <- S[match(L$s_canon, S$canon)]
-  hk <- c("h_over", "h_under", "h_switch", "h_ice", "h_blitz")
-  lgh <- colSums(S[, ..hk])
-  lgh <- lgh / sum(lgh)
-  lgs <- sum(S$s_show) / (sum(S$s_show) + sum(S$s_drop))
-  h_n <- z(hs$h_called)
-  ph <- sapply(hk, function(k) (z(hs[[k]]) + W0 * lgh[[k]]) / (h_n + W0))
-  pshow <- (z(ss$s_show) + W0 * lgs) / (z(ss$s_show) + z(ss$s_drop) + W0)
-  pr_season <- cbind(ph[, "h_over"] * (1 - pshow), ph[, "h_over"] * pshow, ph[, "h_under"] * (1 - pshow), ph[, "h_under"] * pshow,
-                     ph[, "h_switch"], ph[, "h_ice"], ph[, "h_blitz"])
-  pr_season <- pr_season / rowSums(pr_season)
+  season_pr <- function(S) {
+    hs <- S[match(L$h_canon, S$canon)]
+    ss <- S[match(L$s_canon, S$canon)]
+    hk <- c("h_over", "h_under", "h_switch", "h_ice", "h_blitz")
+    lgh <- colSums(S[, ..hk])
+    lgh <- lgh / sum(lgh)
+    lgs <- sum(S$s_show) / (sum(S$s_show) + sum(S$s_drop))
+    h_n <- z(hs$h_called)
+    ph <- sapply(hk, function(k) (z(hs[[k]]) + W0 * lgh[[k]]) / (h_n + W0))
+    pshow <- (z(ss$s_show) + W0 * lgs) / (z(ss$s_show) + z(ss$s_drop) + W0)
+    pr <- cbind(ph[, "h_over"] * (1 - pshow), ph[, "h_over"] * pshow, ph[, "h_under"] * (1 - pshow), ph[, "h_under"] * pshow,
+                ph[, "h_switch"], ph[, "h_ice"], ph[, "h_blitz"])
+    pr / rowSums(pr)
+  }
+  pr_season <- season_pr(S)
+  pr_season_out <- if (is.null(S_out)) NULL else season_pr(S_out)
   # Not a usable baseline: the defense's shares over its whole game, the pick itself included. It shows how much a
   # perfect knowledge of a team's game plan (and nothing else) would be worth.
   pr_full <- matrix(NA_real_, nrow(L), length(lv))
@@ -423,7 +431,30 @@ cov_baselines <- function(L, S) {
                  c(list(base = "This defense's earlier coverages in the game"), score(pr_game, y)),
                  c(list(base = "This defense's previous coverage"), score(pr_last, y)),
                  c(list(base = "Handler's and screener's season (aggregates)"), score(pr_season, y)),
-                 c(list(base = "Ceiling: the defense's mix over its whole game (uses the answers)"), score(pr_full, y))))
+                 c(list(base = "Ceiling: the defense's mix over its whole game (uses the answers)"), score(pr_full, y)),
+                 if (!is.null(pr_season_out)) c(list(base = "Handler's and screener's season, ten games taken out"), score(pr_season_out, y))))
+}
+
+#' The season profile with the ten tracked games' direct screens taken out, so a game's own coverages never feed its
+#' prediction. Returns S_out plus the count of tracked direct screens that found no season row to come out of.
+season_minus_tracked <- function(S, P) {
+  O <- copy(S)
+  d <- P[direct %in% TRUE]
+  miss <- 0L
+  drop_counts <- function(who, lab, levels, prefix) {
+    for (v in levels) {
+      k <- d[get(lab) == v & !is.na(get(who)), .N, by = c(who)]
+      i <- match(k[[who]], O$canon)
+      miss <<- miss + sum(k$N[is.na(i)])
+      ok <- !is.na(i)
+      cname <- paste0(prefix, v)
+      set(O, i[ok], cname, pmax(0, O[[cname]][i[ok]] - k$N[ok]))
+    }
+  }
+  drop_counts("h_canon", "cov", c("over", "under", "switch", "ice", "blitz"), "h_")
+  drop_counts("s_canon", "scov", c("show", "drop"), "s_")
+  O[, h_called := h_blitz + h_ice + h_over + h_switch + h_under]
+  list(S = O, miss = miss, n = nrow(d))
 }
 
 #' A quick held-out check: does a small logistic on the live model's switch read plus pre-screen signals (position
@@ -492,6 +523,9 @@ cov_prepare <- function(BL) {
     sw_all <- mean(L5$joint7 == "switch")
     W <- merge(D$W, P[, .(id, joint7, cov, scov, scheme)], by = "id")
     MR <- cov_model_reads()
+    # The season profile with the ten games taken out, and the frequency baselines (used by two sections).
+    SO <- season_minus_tracked(S, P)
+    BS <- cov_baselines(copy(L), S, SO$S)
   })
   E
 }
@@ -934,7 +968,7 @@ sec_switch <- function(E) in_E(E, {
     od <- SC$odds
     blocks <- c(blocks, list(
       H("What the Model Predicts"),
-      P(sprintf("The live model's held-out predictions on the %s scored screens, averaged over the main time-weight curve (−1.8 s to +0.5 s). The model takes the ten players' last 1.6 s as input, with no names. Since 2026-11-19 its switch part also takes whether each screen player is a guard, a wing or a big.", int(nrow(M)))),
+      P(sprintf("The live model's held-out predictions on the %s scored screens, averaged over the main time-weight curve (−1.8 s to +0.5 s). The model takes the ten players' last 0.8 s as input, with no names, plus the defense's coverages from its earlier possessions in the game. Since 2026-11-19 its switch part also takes whether each screen player is a guard, a wing or a big.", int(nrow(M)))),
       TABLE("Switches and the model's switch predictions by group", limit = 12, rows = mr,
             cols = list(col("grp", "Group", title = "Screens in the group"), col("n", "Screens", "int", title = "Scored screens in the group"),
                         col("sw", "Switched", "pct", ref = sw_all, scale = 0.15, title = "Share of the group's screens that were switched"),
@@ -943,7 +977,7 @@ sec_switch <- function(E) in_E(E, {
                         col("fa", "False switch predictions", "pct", low = TRUE, title = "Share of the group's other screens predicted as switch"))),
       TAKE(sprintf("**The model's switch probability now follows the screener's defender's size.** With a guard as the screener's defender %s of screens switch and the model averages %s. With a big %s switch and the model averages %s",
                    pct(mr$sw[2]), pct(mr$p[2]), pct(mr$sw[4]), pct(mr$p[4])),
-           sprintf("**The model has no input for the possession's history.** After an earlier switch %s switch and the model averages %s. Its window only covers the last 1.6 s", pct(mr$sw[7]), pct(mr$p[7])),
+           sprintf("**The model has no input for the possession's history.** After an earlier switch %s switch and the model averages %s. Its window only covers the last 0.8 s, and its in-game tendencies leave out the current possession",pct(mr$sw[7]), pct(mr$p[7])),
            sprintf("**Over still gets the top probability on most switches.** Only %s of switches are predicted as switch, and %s of other screens are wrongly predicted as switch", pct(mr$rec[1]), pct(mr$fa[1]))),
       H("An Additional Check With Five Pre-Screen Signals"),
       P("A small logistic on the model's switch probability plus five signals, fitted on nine games and scored on the tenth. The signals are a guard or wing as the screener's defender, same-size defenders, a cross-match, an earlier switch and an earlier ball screen. It scores switch or not."),
@@ -966,7 +1000,7 @@ sec_switch <- function(E) in_E(E, {
   }
   blocks <- c(blocks, list(
     H("Ways to Predict Switches Better"),
-    BUL("**Add inputs for earlier actions in the possession.** Cross-matched now, an earlier switch, an earlier ball screen. They fall outside the 1.6 s window, and they are now the largest signals left",
+    BUL("**Add inputs for earlier actions in the possession.** Cross-matched now, an earlier switch, an earlier ball screen. They fall outside the 0.8 s window and the earlier-possession tendencies, and they are now the largest signals left",
         "**Keep the position-group input.** Since 2026-11-19 the switch part takes guard, wing or big for the four screen players, taken from data outside the graded game. It closed most of the size gap in the table above",
         "**Add the current matchup assignments.** The current matchups assignment of the four players, taken only up to the moment of prediction",
         "**Lower the switch threshold.** Over · show and over · drop have the highest probability on most close frames. A switch threshold, or dividing each coverage's probability by its share, catches more switches at some cost in false alarms",
@@ -1223,6 +1257,120 @@ sec_who <- function(E) in_E(E, {
                  "There is no defensive season file, so a defense's own season scheme cannot be measured, only what each attacker faced"))
 })
 
+sec_handlers <- function(E) in_E(E, {
+  # Ball handlers: what coverage each one faced, his own threes after the screen, and his off-the-dribble shooting.
+  # The ten games are too thin per handler, so the charts read the season files (direct ball screens only).
+  hv <- c("over", "under", "switch", "ice", "blitz")
+  # Ten games: ball screens per handler with a coverage on his defender.
+  H10 <- P[cov %in% hv & !is.na(h_canon), .(n = .N, games = uniqueN(game)), by = h_canon]
+  w20 <- wilson(4, 20)
+  # Season: the league's own-three share and 3P% by the coverage the handler faced.
+  lg <- S[, lapply(.SD, sum, na.rm = TRUE), .SDcols = c(paste0("h_", hv), paste0("h3a_", hv), paste0("h3m_", hv))]
+  sh_att <- function(v) lg[[paste0("h3a_", v)]] / lg[[paste0("h_", v)]]
+  sh_pct <- function(v) lg[[paste0("h3m_", v)]] / lg[[paste0("h3a_", v)]]
+  tot_a <- sum(unlist(lg[, paste0("h3a_", hv), with = FALSE]))
+  ref_att <- tot_a / sum(unlist(lg[, paste0("h_", hv), with = FALSE]))
+  ref_pct <- sum(unlist(lg[, paste0("h3m_", hv), with = FALSE])) / tot_a
+  # The same handler against under and against over.
+  Wd <- S[h_under >= 20 & h_over >= 20]
+  Wd[, `:=`(r_o = h3a_over / h_over, r_u = h3a_under / h_under)]
+  share_up <- mean(Wd$r_u > Wd$r_o)
+  gap_med <- median(Wd$r_u - Wd$r_o)
+  # Handlers with 100+ screens with a coverage: under share against off-the-dribble volume and accuracy. 3P% is
+  # pulled toward the league rate with the weight of 50 attempts.
+  lg_od3p <- S[, sum(od3m, na.rm = TRUE) / sum(od3, na.rm = TRUE)]
+  SH <- S[h_called >= 100 & !is.na(od3_100)]
+  SH[, `:=`(under = h_under / h_called, sw = h_switch / h_called, od3p = od3m / pmax(1, od3), od3p_s = (od3m + 50 * lg_od3p) / (od3 + 50),
+            r_o = h3a_over / pmax(1, h_over), r_u = fifelse(h_under > 0, h3a_under / h_under, NA_real_),
+            p_u = fifelse(h3a_under > 0, h3m_under / h3a_under, NA_real_))]
+  SH[, tier := fifelse(od3_100 >= 8, 2L, fifelse(od3_100 >= 3, 1L, 0L))]
+  r_vol <- SH[, cor(under, od3_100)]
+  r_eff <- SH[, cor(under, od3p_s)]
+  # Ten games: the direct filter (all ball screens are in the event files, the season files keep direct ones only).
+  OU <- P[cov %in% c("over", "under")]
+  dir_u <- OU[cov == "under", mean(direct %in% TRUE)]
+  dir_o <- OU[cov == "over", mean(direct %in% TRUE)]
+  und_all <- OU[, mean(cov == "under")]
+  und_dir <- OU[direct %in% TRUE, mean(cov == "under")]
+  t3_u <- OU[cov == "under", mean(grepl("FG[MX]3", bout))]
+  t3_o <- OU[cov == "over", mean(grepl("FG[MX]3", bout))]
+  # Lookahead: the ten games' share of these handlers' season, the baseline with them taken out, and the dates.
+  SHo <- SO$S[match(SH$canon, SO$S$canon)]
+  tracked_share <- 1 - sum(SHo$h_called) / sum(SH$h_called)
+  ll_in <- BS[base == "Handler's and screener's season (aggregates)"]$ll
+  ll_out <- BS[base == "Handler's and screener's season, ten games taken out"]$ll
+  mj <- jsonlite::fromJSON(file.path(a$root, "data", "matches.json"))
+  dts <- sort(as.Date(substr(mj$date_time, 1, 10)))
+  fd <- function(d) trimws(format(d, "%B %e, %Y"))
+  SECTION("cv-handlers", "Ball Handlers: Coverage Faced and the Pull-Up Three",
+          P(sprintf("Going under nearly doubles how often a handler takes his own three off a direct ball screen (%s of screens against %s over the top), and defenses go under less against handlers who take more off-the-dribble threes. The ten tracked games are too thin to see this handler by handler, so this section reads SkillCorner's season files (293 games).",
+                    pct(sh_att("under"), 1), pct(sh_att("over"), 1))),
+          KPIS(KPI("Ten games, per handler", sprintf("%g screens", median(H10$n)), sprintf("median over %d handlers. %d have 20 or more", nrow(H10), sum(H10$n >= 20))),
+               KPI("Season handlers", int(nrow(SH)), "with 100+ direct ball screens with a coverage"),
+               KPI("His own 3PA, under vs over", sprintf("%s vs %s", pct(sh_att("under"), 1), pct(sh_att("over"), 1)), "of season direct ball screens"),
+               KPI("More threes against under", pct(share_up), sprintf("of %d handlers with 20+ direct screens of each", nrow(Wd)))),
+          BUL(sprintf("**Ten games give each handler one or two games.** %d handlers had a ball screen with a coverage on their defender. The median handler has %g of them, %d have 20 or more, and %d appear in more than one game",
+                      nrow(H10), median(H10$n), sum(H10$n >= 20), sum(H10$games >= 2)),
+              sprintf("**A handler's under share needs about 100 screens.** With 20 screens, a 20%% under share has a 90%% interval of %s to %s, which spans most of the league",
+                      pct(w20$lo), pct(w20$hi)),
+              "**The season files fill the gap.** They count each handler's direct ball screens by the coverage on his defender, with his own made and missed twos and threes after each one"),
+          GRID(RATES("Handler's Own Three After a Direct Ball Screen", lapply(hv, function(v) rrow(v, lg[[paste0("h3a_", v)]], lg[[paste0("h_", v)]])),
+                     ref = ref_att, fmt = "pct1", unit = "of direct ball screens ended in his own three-point attempt", label_width = 90),
+               RATES("Handler's 3P% After a Direct Ball Screen", lapply(hv, function(v) rrow(v, lg[[paste0("h3m_", v)]], lg[[paste0("h3a_", v)]])),
+                     ref = ref_pct, fmt = "pct1", unit = "of his own threes went in", label_width = 90)),
+          BUL(sprintf("**Under invites the pull-up, and it goes in.** Handlers take their own three on %s of direct ball screens defended under and %s of those defended over. They make %s of those threes against under and %s against over, so going under gives up more threes without lowering the make rate",
+                      pct(sh_att("under"), 1), pct(sh_att("over"), 1), pct(sh_pct("under"), 1), pct(sh_pct("over"), 1)),
+              sprintf("**A switch invites it almost as often.** Handlers shoot their own three on %s of switched screens and make %s, a little below the over rate",
+                      pct(sh_att("switch"), 1), pct(sh_pct("switch"), 1)),
+              sprintf("**The same handler shoots more against under.** Among %d handlers with 20+ direct ball screens of both, %s take their own three more often against under, by a median of %s of screens",
+                      nrow(Wd), pct(share_up), pct(gap_med, 1))),
+          GRID(SCAT("Handler's Own 3PA Share, Over vs Under", points = Wd[, .(x = r2(r_o, 3), y = r2(r_u, 3), g = 0L,
+                                                                            tip = sprintf("%s\n%d over · %d under\n%.0f%% own 3PA against over\n%.0f%% against under", name, h_over, h_under, 100 * r_o, 100 * r_u))],
+                    lines = list(LINE(c(0, 0.6), c(0, 0.6), dashed = TRUE)), groups = "handlers", xlabel = "Own 3PA Share Against Over",
+                    ylabel = "Own 3PA Share Against Under", xfmt = "pct", yfmt = "pct", radius = 4,
+                    note = sprintf("Handlers with 20+ direct ball screens defended over and 20+ defended under (%d). Dashed line = same share", nrow(Wd))),
+               SCAT("Under Share vs Off-the-Dribble 3P%", points = SH[, .(x = r2(od3p_s, 3), y = r2(under, 3), g = tier,
+                                                                       tip = sprintf("%s\n%d direct screens with a coverage\n%.0f%% under\n%d off-dribble 3PA, %.1f%% made (%.1f%% pulled toward league)", name, h_called, 100 * under, od3, 100 * od3p, 100 * od3p_s))],
+                    groups = c("under 3 off-dribble 3PA per 100", "3-8 per 100", "8+ per 100"), xlabel = "Off-the-Dribble 3P%, Pulled Toward League",
+                    ylabel = "Share of His Screens Defended Under", xfmt = "pct", yfmt = "pct", radius = 4,
+                    xdomain = c(floor(min(SH$od3p_s) * 50) / 50, ceiling(max(SH$od3p_s) * 50) / 50),
+                    note = sprintf("Handlers with 100+ direct ball screens with a coverage (%d). Correlation %.2f", nrow(SH), r_eff))),
+          TABLE("Handlers With 100+ Direct Ball Screens (Season)", limit = 20, rows = SH[order(-h_called)][, .(name, h_called, under, sw, od3_100, od3, od3p, r_o, r_u, p_u)],
+                cols = list(col("name", "Ball handler", title = "Season, all teams"),
+                            col("h_called", "Screens", "int", title = "Season direct ball screens as handler with a coverage on his defender"),
+                            col("under", "Under", "pct", ref = sum(SH$h_under) / sum(SH$h_called), scale = 0.15, title = "Share of his direct ball screens defended under"),
+                            col("sw", "Switch", "pct", ref = sum(SH$h_switch) / sum(SH$h_called), scale = 0.15, title = "Share of his direct ball screens switched"),
+                            col("od3_100", "Off-dribble 3PA/100", "num1", title = "Season off-the-dribble three-point attempts per 100 possessions on court"),
+                            col("od3", "Off-dribble 3PA", "int", title = "Season off-the-dribble three-point attempts"),
+                            col("od3p", "Off-dribble 3P%", "pct", ref = lg_od3p, scale = 0.1, title = "Season off-the-dribble 3P% (raw, small samples are noisy)"),
+                            col("r_o", "Own 3PA vs over", "pct", title = "Share of his direct ball screens defended over that ended in his own three"),
+                            col("r_u", "Own 3PA vs under", "pct", title = "Share of his direct ball screens defended under that ended in his own three"),
+                            col("p_u", "3P% vs under", "pct", title = "His own threes made after direct ball screens defended under"))),
+          BUL(sprintf("**Defenses track volume more than accuracy.** The under share falls as a handler's off-the-dribble 3PA per 100 possessions rises (correlation %.2f) and barely moves with his off-the-dribble 3P%% (correlation %.2f)", r_vol, r_eff),
+              "**Volume is partly the coverage's doing.** A handler defended under more often gets more pull-up looks, which pushes volume and under share up together. The negative correlation holds despite that push, so defenses likely respect shooters a bit more than it shows"),
+          H("Direct Ball Screens Only"),
+          BUL(sprintf("**The season files drop screens with no shot, assist or foul.** In the ten games %s of under screens and %s of over screens were direct, so %s of all over and under screens went under against %s of direct ones",
+                      pct(dir_u), pct(dir_o), pct(und_all), pct(und_dir)),
+              sprintf("**The gap is real but smaller over all screens.** Over every ten-game ball screen the handler took his own three on %s of under screens and %s of over screens, a ratio of %.1f. The season direct-only ratio is %.1f, because screens that led to nothing leave the denominator",
+                      pct(t3_u, 1), pct(t3_o, 1), t3_u / t3_o, sh_att("under") / sh_att("over"))),
+          H("Using a Handler Profile Without Lookahead"),
+          BUL(sprintf("**The season files include the ten games.** They make up %s of the season direct ball screens of the %d handlers above. I took each tracked direct ball screen out of the season counts (%d of %d found a season row) and reran the season baseline (Data and Baselines)",
+                      pct(tracked_share, 1), nrow(SH), SO$n - SO$miss, SO$n),
+              if (ll_out >= BS$ll[1]) sprintf("**The overlap carried the whole gain.** The handler-and-screener season baseline scores %.3f log loss with the ten games in and %.3f with them out, a little worse than league shares alone (%.3f). The season profile beat league shares only while it held each game's own coverages",
+                                              ll_in, ll_out, BS$ll[1]) else
+                sprintf("**Most of the gain survives.** The handler-and-screener season baseline scores %.3f log loss with the ten games in and %.3f with them out, against %.3f for league shares alone",
+                        ll_in, ll_out, BS$ll[1]),
+              sprintf("**The rest is mostly later games.** The tracked games run from %s to %s, and the season files carry no dates. For the October games almost the whole profile comes from games not yet played, so a season profile is a scouting trait seen in hindsight",
+                      fd(dts[1]), fd(dts[length(dts)])),
+              "**A past-only profile needs earlier games of the same handler.** Most handlers appear in one tracked game, so a past-only count per handler would be close to empty. The live model's in-game tendencies (screens from earlier possessions only) are the past-only version the ten games support"),
+          TAKE(sprintf("**Going under gives up the pull-up three.** Handlers shoot their own three nearly twice as often against under (%s vs %s per direct screen) and make it %s of the time", pct(sh_att("under"), 1), pct(sh_att("over"), 1), pct(sh_pct("under"), 1)),
+               "**Defenses go under against low-volume pull-up shooters.** The under share falls with a handler's off-the-dribble attempts per 100 possessions and barely moves with his accuracy",
+               if (ll_out >= BS$ll[1]) "**Keep a handler's season profile as scouting context.** With the ten games taken out it predicts the joint coverage no better than league shares, and it holds later games either way. The past-only signal is the in-game tendencies the live model already uses" else
+                 "**As a model input, a season profile is fair only as a hindsight trait with the ten games taken out.** The past-only alternative is the in-game tendencies the live model already uses"),
+          CAVEAT("A defense picks its coverage for the screener and the game plan too. A handler's under share mixes how defenses rate his shooting with who screens for him and which teams he faced",
+                 "The season files are offense only, so they show what each handler faced and never which defense chose it"))
+})
+
 sec_outcomes <- function(E) in_E(E, {
   # What followed each coverage (never a model input).
   LL <- copy(L)
@@ -1252,7 +1400,6 @@ sec_ready <- function(E) in_E(E, {
                   c_show = `over · show` + `under · show`, c_switch = switch)]
   teams <- unique(L[, .(game, off_name)])[order(off_name)][, .(match = paste(off_name, collapse = " – ")), by = game]
   per_game <- mix_rows(merge(per_game, teams, by = "game"))
-  BS <- cov_baselines(copy(L), S)
   ll_unif <- log(length(JOINT_LV))
   ho <- rbindlist(lapply(BL_ref, function(B) B$handoffs[, .(cov)]))
   ho_tab <- sort(table(ho$cov), decreasing = TRUE)
@@ -1283,7 +1430,7 @@ sec_ready <- function(E) in_E(E, {
               "**Leave-one-game-out groups.** Groups built from games leave out the screen's own game. 'Earlier coverages' and 'previous coverage' use only screens before this one in the same game",
               "**Season baseline.** The handler's season share of over, under, switch, ice and blitz times the screener's season share of show and drop, each shrunk toward the league mix with the weight of 20 screens",
               sprintf("**Scores.** Accuracy is how often the most likely coverage was right. Log loss is the average of minus the log of the probability given to the true coverage. Lower is better, and guessing all seven equally scores %.2f", ll_unif)),
-          TABLE("Baselines on the seven-coverage label", limit = 8, rows = BS, cols = list(col("base", "Baseline", title = "Where the coverage shares come from"), col("n", "Screens", "int", title = "Screens scored"),
+          TABLE("Baselines on the seven-coverage label", limit = 8, rows = BS[order(grepl("^Ceiling", base))], cols = list(col("base", "Baseline", title = "Where the coverage shares come from"), col("n", "Screens", "int", title = "Screens scored"),
                                                                                             col("acc", "Accuracy", "pct", title = "Share of screens where the most likely coverage was the true one"),
                                                                                             col("ll", "Log loss", "num2", ref = BS$ll[1], scale = 0.15, low = TRUE, title = "Average of minus the log of the probability given to the true coverage. Lower is better"))),
           TAKE(sprintf("**League shares alone score %.2f log loss.** Its accuracy is only %s because over · drop and over · show are nearly tied, so which one it picks flips from game to game", BS$ll[1], pct(BS$acc[1])),
@@ -1316,7 +1463,7 @@ topic_coverage <- function(BL) {
   E$BL_ref <- BL
   rg <- sec_rare_geo(E)
   sections <- list(sec_label(E), sec_motion(E), sec_timing(E), sec_context(E), sec_people(E), sec_before(E), sec_switch(E),
-                   rg$rare, rg$geo, sec_who(E), sec_outcomes(E), sec_ready(E), sec_plan(E))
+                   rg$rare, rg$geo, sec_who(E), sec_handlers(E), sec_outcomes(E), sec_ready(E), sec_plan(E))
   # The hook: the over share, and the share of switches the live model gets as its top coverage (when its caches load).
   over_share <- pct((E$cnt[["over · drop"]] + E$cnt[["over · show"]]) / E$n7)
   sw_rec <- if (!is.null(E$MR)) merge(E$L5, E$MR, by = "id")[joint7 == "switch", mean(read_sw)] else NA_real_

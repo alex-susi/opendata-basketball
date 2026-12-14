@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Coverage Model Quiz</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1d2430; --muted: #5d6675; --line: #dde2e8;
+    --accent: #2f5fd0; --accent-soft: #e8eefc; --good: #1f7a4d; --good-soft: #e3f4ea;
+    --bad: #b3372b; --bad-soft: #fbe7e4; --pick: #6a4fc8; --pick-soft: #efeafc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --card: #1b2029; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2d3440;
+      --accent: #7ea2ff; --accent-soft: #1f2a44; --good: #5cc98f; --good-soft: #17302a;
+      --bad: #f08a7e; --bad-soft: #3a1f1d; --pick: #b39dff; --pick-soft: #2a2442;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+  label.opt { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .grid-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 16px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.88rem; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+           padding: 8px 14px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:disabled { opacity: 0.45; cursor: default; }
+  button.link { border: none; background: none; color: var(--accent); padding: 2px 4px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chip { font-size: 0.78rem; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .chip.d1 { background: var(--good-soft); color: var(--good); }
+  .chip.d2 { background: var(--pick-soft); color: var(--pick); }
+  .chip.d3 { background: var(--bad-soft); color: var(--bad); }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 6px 0 14px; }
+  .progress > div { height: 100%; background: var(--accent); }
+  .stem { font-size: 1.07rem; font-weight: 600; margin: 4px 0 16px; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: var(--accent-soft);
+         padding: 0 4px; border-radius: 4px; }
+  .choice { display: block; width: 100%; text-align: left; margin: 0 0 10px; padding: 12px 14px; border-radius: 9px;
+            border: 1px solid var(--line); background: var(--card); }
+  .choice .letter { display: inline-block; width: 1.6em; font-weight: 700; color: var(--muted); }
+  .choice.picked { border-color: var(--pick); background: var(--pick-soft); }
+  .choice.right { border-color: var(--good); background: var(--good-soft); }
+  .choice.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .choice.locked { cursor: default; }
+  .explain { border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; margin: 4px 0 12px; }
+  .explain h3 { font-size: 0.98rem; margin: 0 0 6px; }
+  .explain h3.right { color: var(--good); }
+  .explain h3 + p { margin: 0 0 14px; }
+  .explain ul { margin: 0; padding-left: 0; list-style: none; }
+  .explain li { margin: 0 0 8px; }
+  .explain li .letter { display: inline-block; width: 1.6em; font-weight: 700; color: var(--muted); }
+  .explain li .yours { color: var(--bad); font-weight: 600; }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 14px; }
+  .dot { width: 30px; height: 30px; padding: 0; font-size: 0.75rem; border-radius: 6px; }
+  .dot.ans { background: var(--pick-soft); border-color: var(--pick); }
+  .dot.cur { outline: 2px solid var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .big { font-size: 2.2rem; font-weight: 700; }
+  .review-item { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .tag-right { color: var(--good); font-weight: 600; }
+  .tag-wrong { color: var(--bad); font-weight: 600; }
+  .hidden { display: none; }
+  .kbd { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; border: 1px solid var(--line);
+         border-radius: 4px; padding: 0 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Screen Coverage Model Quiz</h1>
+  <p class="sub">Transformers, the live screen coverage model, and the data science behind its evaluation. No question asks you to recall a score.</p>
+
+  <!-- Setup -->
+  <div id="setup">
+    <div class="card">
+      <h2>Mode</h2>
+      <div class="row">
+        <label class="opt"><input type="radio" name="mode" value="study" checked> Study · explanations after each answer</label>
+        <label class="opt"><input type="radio" name="mode" value="exam"> Exam · answer each question, then review</label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Topics</h2>
+      <div class="grid-topics" id="topicBoxes"></div>
+      <div class="row small" style="margin-top:10px">
+        <button class="link" id="allTopics">Select all</button>
+        <button class="link" id="noTopics">Clear all</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Difficulty and Length</h2>
+      <div class="row" id="diffBoxes"></div>
+      <div class="row" style="margin-top:12px">
+        <label class="opt">Questions
+          <select id="limit">
+            <option value="0">All that match</option>
+            <option value="15">15</option>
+            <option value="30">30</option>
+            <option value="45">45</option>
+          </select>
+        </label>
+        <label class="opt">Order
+          <select id="order">
+            <option value="shuffle">Shuffled</option>
+            <option value="topic">By topic, easy to hard</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="row">
+      <button class="primary" id="startBtn">Start</button>
+      <span class="muted" id="poolCount"></span>
+      <button id="retryLast" class="hidden"></button>
+    </div>
+    <p class="muted small" style="margin-top:16px">Keys · <span class="kbd">1</span>–<span class="kbd">4</span> pick an answer, <span class="kbd">Enter</span> or <span class="kbd">→</span> next, <span class="kbd">←</span> back in exam mode. Answer order is shuffled each run.</p>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <span id="counter" class="muted small"></span>
+        <span id="scoreLive" class="muted small"></span>
+      </div>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="chips" id="chips"></div>
+      <div class="stem" id="stem"></div>
+      <div id="choices"></div>
+      <div id="explain"></div>
+      <div class="nav">
+        <div><button id="prevBtn">← Back</button></div>
+        <div class="row">
+          <button id="quitBtn" class="link">End and see results</button>
+          <button class="primary" id="nextBtn">Next →</button>
+        </div>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="big" id="finalPct"></div>
+          <div class="muted" id="finalLine"></div>
+        </div>
+        <div class="row">
+          <button id="retryMissed" class="primary">Retry Missed</button>
+          <button id="newQuiz">New Quiz</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>By Topic</h2>
+      <table id="byTopic"></table>
+      <p class="muted small" id="weakLine" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>By Difficulty</h2>
+      <table id="byDiff"></table>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Review</h2>
+        <label class="opt small"><input type="checkbox" id="missedOnly" checked> Missed only</label>
+      </div>
+      <div id="review"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═════════════════════════════════════════════════════════════════════════════
+// Question bank. Each question lists its correct answer first, and answer order is shuffled on display.
+// Each option is [answer text, explanation]. The correct option's explanation says why it is right.
+// Each wrong option's explanation says why it is wrong.
+// d is 1 for easy, 2 for medium and 3 for hard.
+// ═════════════════════════════════════════════════════════════════════════════
+
+const TOPICS = {
+  tf: "Transformer Basics",
+  arch: "Your Architecture",
+  score: "Scoring and Calibration",
+  val: "Validation and Uncertainty",
+  leak: "Leakage and Past-Only Design",
+  feat: "Inputs and Features",
+  base: "Baselines and Experiments",
+  data: "Data and Labels",
+  train: "Training",
+  rare: "Rare Coverages"
+};
+const DIFF = { 1: "Easy", 2: "Medium", 3: "Hard" };
+
+const Q = [
+// ── Transformer basics ─────────────────────────────────────────────────────
+{ id: "tf1", t: "tf", d: 1,
+  q: "In the live screen coverage model, what is one token before the time layer?",
+  o: [["One player at one moment of the 0.8 s history, described by that player's measures at that moment.",
+       "The input holds 10 players at 5 moments, so each prediction has 50 tokens. The shared embedding turns each token's measures into a 32-number vector."],
+      ["One moment of tracking, with all ten players' measures at that frame joined into a single vector.",
+       "That would give 5 tokens per prediction, one per moment. The model splits each moment into ten player rows so attention can weight one player against another."],
+      ["One screen, with the four screen players' measures stacked into a single vector.",
+       "A screen is one prediction, made of 50 tokens. The four screen players are picked out at the read-out, after attention."],
+      ["One player across the whole 0.8 s, with his five moments joined into a single vector.",
+       "Joining the moments would leave the time layer nothing to weight. Each player gives five tokens, one per moment."]] },
+
+{ id: "tf2", t: "tf", d: 1,
+  q: "In one attention head, what does the softmax over the scores produce for one token?",
+  o: [["A weight for each token, between 0 and 1 and summing to 1, used to average the value vectors.",
+       "Softmax exponentiates the scores and divides by their sum, so the weights are positive and add to 1. The token's output is the weighted average of the value vectors."],
+      ["The five coverage probabilities for the screen, computed separately in each head.",
+       "The coverage probabilities come from the output heads at the end of the network. The attention softmax runs over tokens inside each layer."],
+      ["A one-hot choice of the token with the highest score, which passes its value forward.",
+       "That describes a hard argmax. Softmax gives each token a positive weight, and the gaps between scores set how concentrated the weights are."],
+      ["The token's updated 32-number vector, which goes straight to the next layer.",
+       "Softmax produces weights. The updated vector is the weighted sum of values, passed through the output mix and added back through the residual."]] },
+
+{ id: "tf3", t: "tf", d: 2,
+  q: "Your attention layer divides the query–key scores by √d<sub>k</sub> (√8 here) before the softmax. Why?",
+  o: [["The spread of a dot product grows with d<sub>k</sub>, and scaling keeps the softmax away from weights near 0 and 1, where gradients are small.",
+       "With entries of unit variance, a dot product of d<sub>k</sub> terms has variance about d<sub>k</sub>. Large scores push the softmax weights toward 0 and 1, where its gradient is close to 0 and training slows."],
+      ["It makes each row of attention weights sum to 1 before the values are averaged.",
+       "The softmax makes the weights sum to 1 at any scale. The division changes how spread out the weights are."],
+      ["It adjusts for the number of tokens, so the player layers and the time layer share one scale.",
+       "The scale uses the head width d<sub>k</sub>, which is 8 in both kinds of layer. The token count is absent from the formula."],
+      ["It converts the inputs from feet and seconds into standardized units.",
+       "Inputs are standardized before the embedding. The division acts on query and key vectors, which have no units."]] },
+
+{ id: "tf4", t: "tf", d: 2,
+  q: "In one head of a player layer, the screener's defender's row gives a large weight to the handler's row. Which computation produced that weight?",
+  o: [["The screener's defender's query had a large dot product with the handler's key, compared with his dot products with the other nine keys.",
+       "Row i's weights come from row i's query scored against each row's key. The handler's value vector then gets a large share of the defender's weighted average."],
+      ["The handler's query had a large dot product with the screener's defender's key, compared with the other nine keys.",
+       "That sets the weight in the handler's row on the defender. Queries and keys use different matrices, so the weights in the two directions differ."],
+      ["The two rows had similar value vectors, so the defender's row averaged in more of the handler's.",
+       "Values are what gets averaged. The weights themselves come from queries and keys."],
+      ["The role tags set a fixed weight between those two roles, the same on each play.",
+       "Role tags are added to the inputs, and the weights are recomputed from each play's rows. The weight between two roles changes from play to play."]] },
+
+{ id: "tf5", t: "tf", d: 2,
+  q: "Take a self-attention layer with no position or role tags. If you reorder its input rows, what happens to the outputs?",
+  o: [["Each row gets the same output as before, and the outputs come out in the new order.",
+       "Each row is scored against the other rows with the same matrices, and a weighted average ignores order. The layer is permutation-equivariant, so row order carries no information unless tags add it."],
+      ["The outputs change, because earlier rows are processed first and pass information to later ones.",
+       "Processing rows one after another describes a recurrent network. Attention scores all pairs at once."],
+      ["The first row's output changes and the others stay the same, because the read-out uses row 1.",
+       "A read-out that picks a row comes after the layer. Inside attention no row has a special place."],
+      ["The outputs become one shared vector, because the layer averages the rows with equal weights.",
+       "The weights depend on each row's query, so different rows get different averages. Equal weights would need equal scores."]] },
+
+{ id: "tf6", t: "tf", d: 1,
+  q: "Each part of a layer computes x + f(x). What does this residual connection do?",
+  o: [["It adds the part's update to its input, so the original information passes through and gradients have a direct path back through the layers.",
+       "The sum keeps each player's starting information in the row and gives gradients a path that skips f. This is what makes stacks of layers trainable."],
+      ["It joins the input and the update side by side, doubling the width of each token's vector.",
+       "Joining side by side is concatenation. Addition keeps the width at 32."],
+      ["It drops tokens whose update is small, so later layers process fewer rows.",
+       "All rows stay in each layer. Each row gets its own update."],
+      ["It keeps whichever of the input and the update is larger in each position.",
+       "That would be an element-wise maximum. The input and the update are added."]] },
+
+{ id: "tf7", t: "tf", d: 2,
+  q: "Your attention layer normalizes before each part, x + Attn(LN(x)), and once more before the read-out. Why this pre-norm layout?",
+  o: [["The residual path stays a plain sum from input to output, which gives steadier training, and the last normalization puts rows on one scale for the read-out.",
+       "In the post-norm layout each residual sum is normalized, so gradients pass through each LayerNorm on the way back. Pre-norm usually trains steadily without a long learning-rate warm-up."],
+      ["R torch places LayerNorm before a part by default, so the layout follows the library.",
+       "<code>nn_layer_norm</code> is a separate module placed by the code. The layout is a modelling choice."],
+      ["Normalizing before each part lets the layer drop its residual connections.",
+       "Pre-norm and residual connections are used together. Pre-norm keeps the residual path a plain sum."],
+      ["Pre-norm scales each feature by its mean and spread across the screens in the batch.",
+       "That describes batch normalization. LayerNorm works within one token's vector."]] },
+
+{ id: "tf8", t: "tf", d: 1,
+  q: "LayerNorm normalizes over which numbers?",
+  o: [["The 32 numbers of one token's vector, using that token's mean and standard deviation, then a learned scale and shift.",
+       "Each row is normalized on its own. The result depends on neither the other screens in the batch nor the other players."],
+      ["One of the 32 features across the screens in the batch.",
+       "That describes batch normalization."],
+      ["One of the 32 features across the ten players at a moment.",
+       "The layer has no step that normalizes across players."],
+      ["One of the 32 features across the five history moments of a player.",
+       "The layer has no step that normalizes across time."]] },
+
+{ id: "tf9", t: "tf", d: 2,
+  q: "What does the feed-forward part of each layer (32 → 64 → 32 with a ReLU) do?",
+  o: [["It applies one small network to each token separately, combining numbers within that token.",
+       "This is where effects within one player's row come from, such as speed combined with distance to the screener. Information moves between tokens in the attention part."],
+      ["It combines the ten players' rows into one vector that summarizes the floor.",
+       "Rows stay separate in the feed-forward part. The read-out is where the four screen players' rows are joined."],
+      ["It uses a separate small network for each of the six roles.",
+       "One network is shared by all rows. Roles differ through their tags and inputs."],
+      ["It mixes information between players within a set distance of each other.",
+       "The feed-forward part acts on one row at a time. Distance between players enters through the inputs and attention."]] },
+
+{ id: "tf10", t: "tf", d: 2,
+  q: "With the width fixed at 32, you change 4 heads of width 8 to 8 heads of width 4. What happens to the weight count?",
+  o: [["It stays the same.",
+       "W<sub>q</sub>, W<sub>k</sub>, W<sub>v</sub> and W<sub>o</sub> are each 32 × 32 whatever the split. Only the grouping of the 32 numbers into heads changes, so the head count can be tested with no change in the number of weights."],
+      ["It roughly doubles, since each extra head has its own query, key and value matrices.",
+       "The heads share the same 32 × 32 matrices, split into slices. More heads means finer slices."],
+      ["It roughly halves, since each head is half as wide.",
+       "Twice as many heads at half the width cover the same 32 numbers. The matrices keep their size."],
+      ["It grows with the square of the number of tokens, since more heads score more pairs.",
+       "The score matrix grows with the token count, and it holds computed numbers. The learned weights are independent of the token count."]] },
+
+{ id: "tf11", t: "tf", d: 3,
+  q: "Your model runs attention along each player's 5 moments, then across the ten players at the current moment. Compared with one attention over all 50 tokens, which statement is correct?",
+  o: [["It scores about 350 pairs per head against 2,500, and it limits which interactions have to be fitted, which suits about 1,200 training screens per fold.",
+       "Ten 5 × 5 blocks plus one 10 × 10 block give 350 pairs. Joint attention lets any player at any moment weight any other player at any moment, which is more flexible and costs more compute and more data."],
+      ["Joint attention would need about five times as many trained weights at the same width.",
+       "Attention weight matrices are independent of the number of tokens. The difference is in compute and in which interactions are fitted."],
+      ["Joint attention would have no way to use the role and step tags.",
+       "Both tags can be added to all 50 tokens, as they are now."],
+      ["The factored design scores more pairs, so it fits more player interactions.",
+       "It scores fewer pairs. A player's past moments reach other players through his summarized current row."]] },
+
+{ id: "tf12", t: "tf", d: 2,
+  q: "Your model has no causal mask. Why does it still use no future frames?",
+  o: [["Each history moment is at or before the prediction frame, so no token holds future information.",
+       "A causal mask stops a token from weighting later positions within the input. With nothing after the prediction frame in the input, there is nothing to mask. The past-only test checks this by scrambling later data."],
+      ["The time layer processes the moments in order, so later moments arrive after the prediction.",
+       "Attention scores all pairs of moments at once. Order comes from the step tags."],
+      ["Dropout removes future moments during training, and they are absent at prediction.",
+       "Dropout zeroes random values inside the network. It has no link to time."],
+      ["The step tags give future moments a weight of 0 in the softmax.",
+       "Step tags are vectors added to mark each moment. A weight of 0 would need a mask."]] },
+
+{ id: "tf13", t: "tf", d: 3,
+  q: "A missing player enters as a row of zeros with <code>present</code> = 0, and there is no padding mask. What follows?",
+  o: [["The row still gets a positive share of each softmax, so the trained weights have to use the present flag to keep that share small.",
+       "The row's embedding equals the embedding bias plus the role and step tags, so its key is nonzero and exp(score) is positive. A padding mask would set its scores to −∞ before the softmax, which makes its weight exactly 0."],
+      ["The row gets a weight of 0, because a row of zero inputs produces a score of 0.",
+       "A score of 0 gives exp(0) = 1, which is a positive weight. The row's key also comes from the bias and tags, which are nonzero."],
+      ["The prediction for that frame is skipped, since one player has no position.",
+       "The eligibility rules skip a frame when one of the four screen players is missing. A missing off-ball player stays in as a zero row."],
+      ["The row is filled with the average player's measures at that moment before attention.",
+       "No imputation of that kind happens. The present flag marks the row as missing."]] },
+
+{ id: "tf14", t: "tf", d: 2,
+  q: "Your model is encoder-only and takes four chosen rows at the read-out. What would a cross-attention read-out add?",
+  o: [["Trained query vectors, for example one per screen defender, would weight all ten player rows, so help defenders could enter the output directly on each play.",
+       "Help defenders now reach the output through what the two player layers put into rows 1–4. Cross-attention would give the output its own weights over the ten rows."],
+      ["The model could output the five coverages one at a time, each conditioned on the previous ones.",
+       "That describes autoregressive decoding, which this task has no need for. Cross-attention changes how the output weights the rows."],
+      ["The model could use frames after the prediction moment while keeping the past-only rule.",
+       "The inputs set which frames are used. Cross-attention works on the same rows."],
+      ["The read-out would need fewer trained weights, since the four rows would no longer be joined.",
+       "The trained queries and their projections add weights. They are fitted like the rest of the network."]] },
+
+{ id: "tf15", t: "tf", d: 3,
+  q: "Why can two player layers represent “the big shows because the low man has bumped the roller” more directly than one?",
+  o: [["In layer 1 the roller's row adds a weighted share of the low man's values, and in layer 2 the big's row weights that updated roller row.",
+       "One layer gives each row a weighted average of the other rows' original values, which covers pair effects. A second layer composes them, so the big's row combines three players."],
+      ["Two layers give twice as many heads, so one head can follow each pair of players.",
+       "The head count is set per layer and is 4 in each. The gain comes from the second round of weighting."],
+      ["The second player layer weights earlier moments, so it adds when the bump happened.",
+       "Both player layers work across players at the current moment. Time is handled by the time layer before them."],
+      ["One layer can weight two rows at a time, so a three-player effect needs a second layer.",
+       "One layer scores each row against all the others. The limit is that each weighted average uses the original rows, so the low man's information has no path to the big through the roller within that layer."]] },
+
+{ id: "tf16", t: "tf", d: 1,
+  q: "Dropout is 0.2 in training. What happens at prediction time?",
+  o: [["Dropout is switched off, and the scaling used in training keeps the expected values the same.",
+       "In training the kept values are multiplied by 1 / (1 − 0.2). Calling <code>eval()</code> turns dropout off, so predictions are repeatable."],
+      ["Dropout stays on, and averaging several passes gives the five probabilities.",
+       "That is Monte Carlo dropout, which the project does not use. The probabilities come from the sigmoids at the output."],
+      ["Dropout stays on at a lower rate of 0.1, to keep some regularization.",
+       "Regularization is for training. At prediction the full network runs."],
+      ["Dropout removes about 20% of the players from each prediction, at random.",
+       "Dropout zeroes values inside the network during training. Whole players stay in."]] },
+
+{ id: "tf17", t: "tf", d: 2,
+  q: "One shared linear layer turns each player's measures into a 32-number vector, for each player and moment. What does sharing give?",
+  o: [["A measure has the same meaning for each player and moment, and the weights are fitted on all ten players' rows at once.",
+       "The role and step tags added afterwards tell rows apart. Sharing also keeps the weight count small, which matters with about 1,200 training screens per fold."],
+      ["A separate weight matrix per player slot, so the handler and the screener are embedded differently.",
+       "That would multiply the embedding weights by ten and tie the model to slots. Roles are separated by tags."],
+      ["A lookup table from player ID to a trained vector of that player's habits.",
+       "No names or IDs enter the model. Position groups enter the switch part as 0/1 inputs."],
+      ["A fixed projection onto principal components computed from the training games.",
+       "Principal components are fixed and unsupervised. The embedding is fitted by gradient descent with the rest of the network."]] },
+
+{ id: "tf18", t: "tf", d: 2,
+  q: "Your model uses a trained tag for each of the 5 history moments. Why are trained tags reasonable here?",
+  o: [["There are exactly 5 moments with fixed spacing, so 5 trained vectors add few weights, and no prediction has a length absent from training.",
+       "Sinusoidal or relative encodings matter most when sequence lengths vary or run longer than any in training."],
+      ["Sinusoidal encodings need sequences of at least 16 steps, which the history falls short of.",
+       "Sinusoidal encodings work at any length. They are a fixed formula."],
+      ["Trained tags give later moments more weight, which suits a prediction near the screen.",
+       "The tags mark which moment a row comes from. The weights between moments come from attention."],
+      ["Attention keeps the input order by itself, so the tags mainly speed up training.",
+       "Attention ignores order. Without step tags the time layer has no way to separate now from 0.8 s ago."]] },
+
+{ id: "tf19", t: "tf", d: 3,
+  q: "The viewer's Model Attention overlay shows attention weights at the current frame. How far can those weights explain the prediction?",
+  o: [["They show how one head in one layer weighted other rows, and later steps transform those values, so a large weight falls short of showing that a player's inputs changed the prediction.",
+       "The output mix, feed-forward parts, other layers and the read-out all act after the weights. Interventions, such as scrambling an input and measuring the change in loss, test importance more directly."],
+      ["They are the model's feature importances, so the player with the largest weight matters most.",
+       "They weight rows, and those rows change afterwards. Importance needs a test of what happens when an input changes."],
+      ["They match the coverage probabilities, so a defender with a high weight sets the coverage.",
+       "They are internal weights over players. The coverage probabilities come from the output heads."],
+      ["They are the same in each head, so one head's weights describe the whole layer.",
+       "Each head has its own query and key projections, so their weights differ."]] },
+
+{ id: "tf20", t: "tf", d: 1,
+  q: "The switch part outputs a logit of 0. What is P(Switch)?",
+  o: [["0.5",
+       "The sigmoid maps a logit z to 1 / (1 + e<sup>−z</sup>), which is 0.5 at z = 0."],
+      ["0",
+       "A logit of 0 is the middle of the sigmoid. P(Switch) near 0 needs a logit far below 0."],
+      ["0.2, an even split over the five coverages",
+       "The switch part is a yes/no output. 0.2 is the even split of a five-way guess."],
+      ["0.15, the share of switches in the training screens",
+       "That share would be the output of a switch part with only an intercept. A logit becomes a probability through the sigmoid."]] },
+
+// ── Your architecture ──────────────────────────────────────────────────────
+{ id: "arch1", t: "arch", d: 2,
+  q: "The three other attackers share one role tag, and the three other defenders share another. What does this give the model?",
+  o: [["The prediction stays the same when two of those six players swap slots within their group, so they need no ordering rule.",
+       "The player layers are permutation-equivariant and the read-out uses rows 1–4, so swapping two other defenders leaves the output unchanged. This was checked in Phase 6."],
+      ["The model treats the six as one group, so it no longer separates attackers from defenders among them.",
+       "The two tags separate attackers from defenders. The order within each trio is what drops out."],
+      ["The six players get less attention weight, since a shared tag lowers their scores.",
+       "They take part in attention like the other four. Their rows change the screen players' rows."],
+      ["The weight count falls by about a third, since fewer distinct tags are needed.",
+       "The tags save a few 32-number vectors, which is small next to about 46,100 weights."]] },
+
+{ id: "arch2", t: "arch", d: 1,
+  q: "Why does the read-out take the handler, screener and their two defenders' rows?",
+  o: [["The coverage belongs to the two screen defenders and the players they guard, and after two player layers those rows hold information from the other six.",
+       "Placing the four rows side by side keeps who is who. Averaging all ten rows would mix the rows together and lose which values belong to which player."],
+      ["The other six players are left out of the input, so four rows exist at the read-out.",
+       "All ten players are in the input and in attention. The cut to four happens at the read-out."],
+      ["Reading four rows lowers overfitting, since off-ball players add noise to the coverage.",
+       "The choice puts the coverage's own players at the output. Off-ball players still change those rows through attention."],
+      ["The read-out takes the rows with the largest attention weights, usually the four screen players.",
+       "The four rows are fixed by role on each play. Attention weights play no part in choosing them."]] },
+
+{ id: "arch3", t: "arch", d: 2,
+  q: "After the time layer, what does the first player layer receive?",
+  o: [["Ten rows, one per player, each the current-moment row after it weighted that player's own last 0.8 s.",
+       "The code keeps <code>h[, 1, ]</code>, the current step. The earlier moments are dropped after the time layer, so each current row summarizes that player's recent movement."],
+      ["All 50 rows, so each player's current row can weight other players' earlier moments.",
+       "That would be joint attention over 50 tokens. The live model keeps one row per player."],
+      ["The four screen players' current rows, since the other six were summarized in the time layer.",
+       "All ten players enter the player layers. The cut to four happens at the read-out."],
+      ["Ten rows, each the average of that player's 5 moments with equal weights.",
+       "The time layer fits its own weights over the moments. An equal-weight average would ignore their order."]] },
+
+{ id: "arch4", t: "arch", d: 3,
+  q: "The five coverages come from three sigmoids, for example P(Over + Show) = (1 − P(Switch)) × (1 − P(Under | No Switch)) × P(Show | No Switch). What assumption does this make?",
+  o: [["Given no switch and the network's shared summary of the play, the guard's over or under and the big's show or drop are independent.",
+       "Multiplying the two conditionals assumes neither depends on the other once the summary is fixed. Any link between them has to come through the shared inputs. The B4 experiment tested a looser version."],
+      ["P(Switch) is fixed for each defense and stays the same as the movement inputs change.",
+       "P(Switch) comes from the same summary of the play and changes from frame to frame."],
+      ["The five probabilities need a final rescaling, since the products sum to less than 1.",
+       "The four non-switch terms add to 1 − P(Switch), and switch adds P(Switch), so they sum to 1."],
+      ["Under + show gets a probability near 0, since it needs both rarer outcomes at once.",
+       "It equals (1 − P(Switch)) × P(Under | No Switch) × P(Show | No Switch), which is large when both conditionals are high."]] },
+
+{ id: "arch5", t: "arch", d: 2,
+  q: "Under + show is 8% of screens. How does the factored output help with it?",
+  o: [["P(Show | No Switch) is fitted on each show screen and P(Under | No Switch) on each under screen, so under + show is estimated from much larger groups.",
+       "A five-way softmax would need a separate score for under + show, fitted mostly on its own 8% of screens."],
+      ["It gives under + show screens a larger weight in the loss to offset their rarity.",
+       "Each screen counts the same in the loss. The gain comes from how the output is built."],
+      ["It caps P(Under + Show) at 8%, its share of the training screens.",
+       "There is no cap. The product can exceed 8% on a play that looks like under and show."],
+      ["It makes P(Under + Show) calibrated by construction, since sigmoids are calibrated.",
+       "No output layout makes probabilities calibrated by construction. Calibration has to be checked on held-out games."]] },
+
+{ id: "arch6", t: "arch", d: 3,
+  q: "An experiment (B4) gave the coverage part two show outputs, P(Show | Over) and P(Show | Under). It added weights, gave no better held-out scores and was dropped. What does this suggest?",
+  o: [["Letting the big's show depend on the guard's route, beyond the shared summary, gave no gain on held-out games, so the independence assumption is adequate for this sample.",
+       "Extra freedom that leaves held-out loss unchanged mostly adds variance. The result applies to this model and 10 games."],
+      ["Show and over are unrelated in basketball, so the second output had nothing to fit.",
+       "A link may exist that 10 games cannot detect. The test applies to this model and sample."],
+      ["The two outputs used future frames, and the past-only test removed the gain.",
+       "B4 changed the output layer alone. Its inputs were the same past-only inputs."],
+      ["It stopped too early, since two show outputs need more epochs than one.",
+       "It used the same early stopping rule on the validation game as the other runs."]] },
+
+{ id: "arch7", t: "arch", d: 3,
+  q: "Position groups fed to a split switch part helped switches, while show and drop got slightly worse. A control used the same split head with no position inputs. Why was the control needed?",
+  o: [["The experiment changed two things, splitting the head and adding positions, and the control isolates the split.",
+       "The positions' effect is the difference between the two runs. The control showed the split alone left show and drop unchanged, so their loss came from training with positions."],
+      ["To compare the split-head transformer with the logistic baseline on the same rows.",
+       "The baseline answers a different question. The control matches the experiment except for the positions."],
+      ["To measure random-start noise by retraining the split head with new starts.",
+       "Start noise comes from retraining the same model. The control removes one design change."],
+      ["To check whether the switch part was needed, by training with it removed.",
+       "The control kept the split switch part and removed the positions."]] },
+
+{ id: "arch8", t: "arch", d: 2,
+  q: "Position groups enter the switch part alone, yet show and drop predictions changed. How?",
+  o: [["The switch and coverage parts share the embedding and attention layers, and training on the joint loss sends switch-part gradients into them.",
+       "Those shared layers also feed show and drop, so changing one part's inputs changes what the shared layers fit."],
+      ["The positions reach show and drop through the role tags, which differ by position group.",
+       "Role tags are fixed by row and hold no position groups."],
+      ["The coverage part also takes the positions, through a copy made at the read-out.",
+       "Only the switch part's input includes them (<code>sw_in</code> in the code)."],
+      ["Random-start noise moved show and drop, since the change was within noise.",
+       "The control run separated this. The show and drop loss came from training with positions."]] },
+
+{ id: "arch9", t: "arch", d: 3,
+  q: "Rows are mirrored so the screener is on y ≥ 0. When the screener crossed the middle, predictions jumped in one frame. Training on both orientations removed the jumps and cost accuracy, while blending the two orientations within about 1 ft of the middle worked. Why?",
+  o: [["Coverages differ by side of the floor, so one orientation helps fit side patterns, and the blend averages near the middle alone, where the flip happens.",
+       "Averaging both orientations on each play loses the side information. The blend reruns the same trained networks on both orientations and weights them by the screener's distance from the middle, so other predictions stay as they were."],
+      ["Training on both orientations doubled the rows, and the network overfit the duplicates.",
+       "Mirrored copies add variety, which usually lowers overfitting. The cost came from losing side information."],
+      ["The blend retrained the networks on crossing screens, which fixed the jumps at their source.",
+       "The blend is a post-hoc average of two predictions from the saved networks. No retraining happens."],
+      ["Training on both orientations mixed in frames after the crossing, which broke the past-only rule.",
+       "Mirroring changes the signs of current inputs. It adds no later frames."]] },
+
+{ id: "arch10", t: "arch", d: 2,
+  q: "Time to act, the in-game tendencies and handler–screener closeness join at the read-out. What does that placement mean?",
+  o: [["They describe the screen as a whole and enter once, beside the four screen players' rows, so they leave the attention weights unchanged.",
+       "Making them a context token would let them change the attention weights, for example so a defense that has switched all game gets different weights."],
+      ["They pass through the time layer with the movement inputs, so their history is weighted too.",
+       "They join after the player layers. The time layer works on movement inputs."],
+      ["They enter as a seventh role tag added to each player's row.",
+       "Role tags are fixed vectors by row. The context numbers are joined to the four rows at the read-out."],
+      ["They are measured at the pick frame, so they stay fixed across a screen's frames.",
+       "They are measured at each prediction frame under the past-only rules. Time to act changes as the clocks run."]] },
+
+// ── Scoring and calibration ───────────────────────────────────────────────
+{ id: "score1", t: "score", d: 1,
+  q: "A model scores 1.609 joint log loss. What does that mean?",
+  o: [["It does as well as giving each of the five coverages 20%, since −ln(0.2) = 1.609.",
+       "An even split is the reference any useful model has to beat."],
+      ["It is right on about 1.6% of frames.",
+       "Log loss has no percentage scale. It averages −ln p over frames and screens."],
+      ["It is a strong result, since log losses near 1 are typical of good models.",
+       "A log loss is judged against references on the same screens. 1.609 matches the even split."],
+      ["It picks the top coverage correctly about 1 time in 5.",
+       "An even split has no top coverage, and log loss measures probabilities. 1.609 means the recorded coverage got 0.2 on average in the geometric sense."]] },
+
+{ id: "score2", t: "score", d: 2,
+  q: "Why is log loss the primary score, with top-coverage accuracy beside it?",
+  o: [["Log loss is strictly proper, so its expected value is lowest when the forecast equals the true probabilities, while accuracy treats 51% and 99% the same.",
+       "A coach uses the probabilities, so the score has to judge them. Accuracy checks whether the largest probability went to the recorded coverage."],
+      ["Log loss is less affected by rare coverages, so the score reflects the common ones.",
+       "Each screen's recorded coverage enters log loss, and confident misses on rare coverages cost a lot."],
+      ["Accuracy needs a decision threshold, and five classes have no standard threshold.",
+       "Top-coverage accuracy uses the largest probability as its rule. The README reports it."],
+      ["Log loss is easier to compare across games, since the coverage mix has little effect on it.",
+       "Log loss depends on the coverage mix, which is why the references are scored on the same screens."]] },
+
+{ id: "score3", t: "score", d: 1,
+  q: "On an over + show screen, model A gives P(Over + Show) = 0.05 and model B gives 0.30. Both missed with their top coverage. Which is true under log loss?",
+  o: [["A's loss is about 3.00 and B's about 1.20, so A's loss for the miss is much larger.",
+       "−ln 0.05 ≈ 3.00 and −ln 0.30 ≈ 1.20. −ln p grows without limit as p → 0, so confident misses add large losses."],
+      ["Both get the same loss, since each missed with its top coverage.",
+       "That describes accuracy. Log loss uses the probability given to the recorded coverage."],
+      ["A gets a smaller loss, since its probability was spread over the other coverages.",
+       "A put 95% on the wrong coverages. The loss depends on the 5% left for the recorded one."],
+      ["The losses differ by 0.25, the gap between the two probabilities.",
+       "Log loss is logarithmic in p, so the gap is about 1.80."]] },
+
+{ id: "score4", t: "score", d: 2,
+  q: "How does the Brier score differ from log loss?",
+  o: [["Brier is the squared distance from the one-hot outcome and is bounded, so a near-zero probability on the recorded coverage costs far less than under log loss.",
+       "Brier tops out at 2 with several classes, while log loss is unbounded. Both are proper. Reporting both shows whether a gain depends on a few very confident misses."],
+      ["Brier is an improper score, so it serves as a secondary check.",
+       "Brier is proper. Its expected value is lowest at the true probabilities."],
+      ["Brier uses the top coverage alone, while log loss uses all five probabilities.",
+       "Multiclass Brier sums squared errors over the five coverages. Log loss uses the probability of the recorded one."],
+      ["The two give the same ranking of models, so Brier mainly confirms the log loss.",
+       "They can rank models differently, especially when one has a few very confident misses."]] },
+
+{ id: "score5", t: "score", d: 2,
+  q: "Before −0.6 s, the top coverage's probability is 5 to 8 points too high. What does that mean?",
+  o: [["On frames where the leading coverage has about 60%, it was recorded about 52–55% of the time, so the model is overconfident in its leader early.",
+       "From −0.6 s on, stated chances match outcomes within about 3 points."],
+      ["Its top-coverage accuracy is 5–8 points below the logistic baseline before −0.6 s.",
+       "Calibration compares stated chances with outcome rates within one model."],
+      ["The five probabilities sum to 105–108% before −0.6 s, then are rescaled.",
+       "The probabilities sum to 100% by construction."],
+      ["The model is underconfident early, giving the leader less than its true chance.",
+       "Stated chances above outcome rates mean overconfidence."]] },
+
+{ id: "score6", t: "score", d: 3,
+  q: "Calibration error is computed from the top coverage's probability in 10-point bins. Why is it a check beside log loss?",
+  o: [["A forecast that gives each coverage its overall share is close to perfectly calibrated and still separates no plays.",
+       "Calibration error checks whether stated chances match outcome rates. Log loss scores calibration and sharpness together."],
+      ["It needs a held-out set, while log loss can be computed on training games.",
+       "Both are computed on held-out games here."],
+      ["It equals log loss minus the entropy of the outcomes, so it adds little.",
+       "No such identity holds. They measure different things."],
+      ["It favors confident forecasts, so on its own it would score overconfident models as better.",
+       "Overconfidence raises calibration error."]] },
+
+{ id: "score7", t: "score", d: 2,
+  q: "The main curve builds from −1.8 s, gives full weight from −0.9 s to +0.24 s and is gone by +0.5 s. Why weight frames this way?",
+  o: [["Those are the moments a prediction can still change the handler's decision, with anchors from tracking and event timing set before scoring.",
+       "Weight builds as handler and screener start coming together and is gone once the decision is over. The score then measures accuracy when the prediction is useful to a coach."],
+      ["Frames in that span have the most detected players, so their inputs are most reliable.",
+       "The weights follow when a coach can use the prediction. Tracking quality played no part in setting them."],
+      ["Later frames are easier, so the curve gives them more weight so late accuracy counts more.",
+       "Full weight ends at +0.24 s and falls to 0 by +0.5 s, which removes the easiest late frames."],
+      ["The weights were tuned to show the largest gain over the logistic baseline.",
+       "That would bias the comparison. The curve was fixed before models were scored and has not been tuned."]] },
+
+{ id: "score8", t: "score", d: 3,
+  q: "Why does the main curve stay fixed whatever the model results show?",
+  o: [["Choosing weights after seeing which frames favor a model fits the score to the comparison and overstates the gain.",
+       "A fixed curve keeps each comparison fair. The same reasoning applies to promotion rules written before training."],
+      ["Changing the weights would change the inputs, which would need a new past-only test.",
+       "The curve weights scores. It has no effect on inputs."],
+      ["Changing the weights would change the model's calibration on each frame.",
+       "Calibration is a property of the predictions. Weights change how errors are averaged."],
+      ["Rescoring under new weights would mean retraining all ten folds.",
+       "Scores can be reweighted from saved predictions. The problem is the bias."]] },
+
+{ id: "score9", t: "score", d: 2,
+  q: "Each screen's frames are averaged first, then screens count equally. Why?",
+  o: [["Screens have different numbers of eligible frames, and averaging per screen first keeps long screens from outweighing short ones.",
+       "Episodes stop at a pass or a new action, so frame counts vary. Averaging per screen makes the play the unit of the score, which is how a coach judges a prediction."],
+      ["Averaging per screen raises the effective sample size from screens to frames.",
+       "It does the reverse. The unit becomes the screen."],
+      ["Frames are independent, so each screen's average is an unbiased estimate of its loss.",
+       "Frames within a screen are strongly correlated, which is one reason screens are the unit."],
+      ["It makes log loss and top-coverage accuracy rank models the same way.",
+       "The order of averaging leaves what each score measures unchanged."]] },
+
+{ id: "score10", t: "score", d: 3,
+  q: "On time-specific cohorts, log loss at +1.2 s is much lower than at −0.8 s. Why is that weak evidence the model improves over time?",
+  o: [["Later horizons hold fewer screens and a different coverage mix, so the drop can come from the change in which screens are scored.",
+       "Episodes stop at passes and new actions, so the set shrinks. The common cohort, with screens eligible at each horizon, holds the set fixed."],
+      ["The model uses different weights at each horizon, so the horizons measure different models.",
+       "One model scores each horizon."],
+      ["Log loss rises and falls with the number of frames, so its scale differs across horizons.",
+       "Log loss is an average, so its scale stays the same. The screens in the average differ."],
+      ["Later horizons use more history moments, which gives them an unfair advantage.",
+       "Each prediction uses the same 0.8 s history."]] },
+
+{ id: "score11", t: "score", d: 2,
+  q: "Why report each defender's log loss next to the joint log loss?",
+  o: [["The joint score mixes both defenders, and splitting it shows which defender's prediction changed, since a change can help one and hurt the other.",
+       "Summing the joint probabilities into over, under or switch, and into show, drop or switch, gives each defender's loss. Position groups in the whole model helped switches and hurt show and drop."],
+      ["The joint score is improper with five classes, so per-defender scores are needed.",
+       "Joint log loss is proper."],
+      ["Per-defender losses are lower, which makes gains easier to detect.",
+       "Each defender has three outcomes against five, so the scales differ. Lower values say nothing about how easy gains are to detect."],
+      ["The joint score leaves out switch, which the per-defender scores include.",
+       "Switch is one of the five joint coverages."]] },
+
+// ── Validation and uncertainty ────────────────────────────────────────────
+{ id: "val1", t: "val", d: 1,
+  q: "Each fold holds out one whole game. Why split by game?",
+  o: [["Screens in one game share teams, players, game plans and in-game tendencies, so a split within a game puts that shared context in training and testing.",
+       "That overstates accuracy on a new game. Holding out a whole game tests what a scout faces, a game absent from training."],
+      ["Games have different numbers of screens, and a random split would unbalance the folds.",
+       "Game folds are unequal too. The reason is shared context within a game."],
+      ["Tracking quality differs by game, so each game needs its own scaling.",
+       "Scaling is fitted per fold on the training games. The split choice is about shared context."],
+      ["A random split of screens leaves too few screens in the test set for a stable score.",
+       "A random split can be any size. The issue is shared context within a game."]] },
+
+{ id: "val2", t: "val", d: 2,
+  q: "In each fold, the stopping epoch and the ridge penalty are chosen on a validation game. Why is the held-out game kept out of that choice?",
+  o: [["A setting chosen by its score on the held-out game is fitted to that game, so its reported score is optimistic.",
+       "This is the logic of nested validation. Tune on one set and report on another, so the held-out game stays out of each choice."],
+      ["The held-out game has fewer screens than a validation game, so its score is too noisy to tune on.",
+       "Game sizes are similar. The problem is reuse."],
+      ["The held-out game's labels are hidden until scoring, so they are unavailable at training time.",
+       "The labels are in the data. The rule keeps them out of training choices."],
+      ["Early stopping needs the validation and test games to come from different teams.",
+       "Early stopping needs one validation set kept apart from the test set. Teams can repeat."]] },
+
+{ id: "val3", t: "val", d: 2,
+  q: "Why do the 95% intervals come from resampling whole games?",
+  o: [["Frames within a screen and screens within a game are correlated, so resampling games keeps that correlation and gives intervals with close to their stated 95% coverage.",
+       "The real sample is far smaller than the frame count. Resampling frames would treat correlated frames as separate plays and give intervals far too narrow."],
+      ["Resampling games is faster, and 2,000 draws of frames would take too long.",
+       "Speed is beside the point. Frame resampling would give misleading intervals."],
+      ["Resampling frames shifts the point estimate, while resampling games leaves it unchanged.",
+       "The main harm of frame resampling is an interval that is too narrow."],
+      ["Each game has the same number of frames, which resampling requires.",
+       "Games differ in frames and screens. Resampling games handles that."]] },
+
+{ id: "val4", t: "val", d: 3,
+  q: "Model differences are computed per screen, then resampled by game. Why pair by screen?",
+  o: [["Much of each model's loss comes from how hard each screen is, and that cancels in the per-screen difference, which tightens the interval.",
+       "Both models are scored on the same screens. Two separate intervals can overlap even when the paired difference is clearly above 0, so the paired interval answers the question asked."],
+      ["Pairing removes bias in log loss that comes from the coverage mix.",
+       "Pairing reduces variance. The coverage mix is the same for both models on the same screens."],
+      ["Separate intervals require independent test sets, which the models lack.",
+       "Separate intervals can be computed. They answer a weaker question."],
+      ["Pairing doubles the effective sample, since each screen gives two scores.",
+       "The sample is the same screens. Pairing removes shared variation."]] },
+
+{ id: "val5", t: "val", d: 2,
+  q: "History lowers main-curve log loss by 0.007, 95% CI [−0.001, 0.017]. Which reading is right?",
+  o: [["The data are consistent with no gain, and the point estimate is a small gain.",
+       "An interval that crosses 0 cannot separate a small gain from none. It also falls short of showing the effect is 0."],
+      ["History raises log loss, since the interval includes negative values.",
+       "Most of the interval is above 0, and the point estimate is a gain."],
+      ["The data show history adds nothing, since the interval includes 0.",
+       "Failing to detect a gain differs from showing there is none."],
+      ["There is a 95% probability that the true gain lies in [−0.001, 0.017].",
+       "That is the reading of a Bayesian credible interval. A resampling interval comes from a procedure that covers the true value in about 95% of repeated samples."]] },
+
+{ id: "val6", t: "val", d: 3,
+  q: "Retraining the live model with random starts 5–8 scored 0.008 better than its starts 1–4. A candidate beats live (starts 1–4) by 0.006 with an interval below 0. What follows?",
+  o: [["The gain is about the size of the gap between start sets, which the game-resampling interval leaves out, so compare against both start sets first.",
+       "The interval covers which games were sampled and holds the trained networks fixed. Later rules judge candidates against both start sets, or average more starts."],
+      ["The gain counts as real, since the interval is entirely below 0.",
+       "The interval leaves out retraining noise, which is about as large as the gain."],
+      ["Start noise is small once 4 starts are averaged, so the comparison holds.",
+       "Averaging 4 starts lowers the noise, and a 0.008 gap remained."],
+      ["Keep the start set that scores best for the live model, then compare.",
+       "Picking the best start set selects on noise."]] },
+
+{ id: "val7", t: "val", d: 2,
+  q: "The promotion conditions were written before any candidate was trained. Why?",
+  o: [["Setting the rule first stops the choice of a criterion that a favored model happens to pass, which limits false gains across many experiments.",
+       "The trailing-motion, no-turn and 0.8 s runs were each judged by a rule written before training."],
+      ["The conditions needed the validation game, which is fixed before training starts.",
+       "The conditions use held-out scores. The timing matters because of bias in choosing rules."],
+      ["Training settings depend on the conditions, such as the number of epochs.",
+       "Each candidate trains with the same settings. The conditions judge the results."],
+      ["Writing them early lets more candidates pass, since the bar is set before results.",
+       "Several candidates failed. A fair rule has to allow that."]] },
+
+{ id: "val8", t: "val", d: 3,
+  q: "The card's clear-favorite threshold is chosen for each game from the other nine games' held-out predictions. Why?",
+  o: [["The threshold is a tuned setting, and choosing it on the scored game would fit it to that game's outcomes.",
+       "Fitting to the scored game overstates how often the favorite is right. Each game's score then comes from a rule it had no part in choosing."],
+      ["The scored game's predictions are too few to choose a threshold on.",
+       "Each game has enough predictions. The issue is reuse."],
+      ["The other nine games give a fixed threshold of 45% and a 10-point lead for each game.",
+       "The chosen rule can differ by game. The card's 45% and 10 points is reported beside it."],
+      ["It makes the favorite right on about 90% of main-curve frames.",
+       "The target is at least 75% on main-curve frames."]] },
+
+{ id: "val9", t: "val", d: 2,
+  q: "Promotion also needed the gain in at least 6 of 10 games. What does that add to the interval?",
+  o: [["A large gain in one or two games can move the average and its interval below 0, and the count checks the gain holds across teams.",
+       "With 10 games, each game is a large part of the evidence."],
+      ["It replaces the interval when the interval is wide.",
+       "Both conditions are required."],
+      ["It makes the test easier to pass when the interval crosses 0.",
+       "It adds a condition, so the test is stricter."],
+      ["It corrects the interval for correlated frames within a game.",
+       "Game resampling handles correlation. The count checks breadth."]] },
+
+{ id: "val10", t: "val", d: 3,
+  q: "Which set of design choices fits 10 games and about 1,200 training screens per fold?",
+  o: [["Width 32, dropout 0.2, weight decay, early stopping and 4 averaged starts, with additions tested one at a time against start noise.",
+       "Each choice lowers variance or guards against keeping changes that are noise."],
+      ["More layers and heads, so the network can fit the many interactions between ten players.",
+       "More capacity raises variance. The history grid showed that added inputs can raise the loss at this size."],
+      ["Low dropout such as 0.03, as used in larger NFL tracking models.",
+       "Those models had far more plays and explicit pair inputs."],
+      ["Fitting on all 10 games and choosing settings by the training loss.",
+       "A training score says little about a new game."]] },
+
+// ── Leakage and past-only design ──────────────────────────────────────────
+{ id: "leak1", t: "leak", d: 1,
+  q: "What does past-only mean for an input to a prediction at frame t?",
+  o: [["It can be computed from data at or before frame t.",
+       "A live system at frame t could compute the same number."],
+      ["It uses frames before the pick frame, whatever the prediction frame.",
+       "After the pick frame, frames up to t are also past, and the model uses them."],
+      ["It uses data from the training games, with the held-out game excluded.",
+       "That describes folds. Past-only is about time within a play."],
+      ["It uses no coverage labels from any screen.",
+       "The tendencies use labels from earlier screens once they are readable, which is past-only."]] },
+
+{ id: "leak2", t: "leak", d: 1,
+  q: "A missing position is filled from the latest of the 2 frames before it. Why use earlier frames?",
+  o: [["A later frame is unknown at prediction time, so filling from it would put future data into the input.",
+       "Looking back at most 0.08 s also keeps the filled value close to the truth."],
+      ["Later frames have larger tracking error, so earlier frames give a better fill.",
+       "Error is similar. The reason is timing."],
+      ["The tracking file stores frames in reverse order within each second.",
+       "Frames are stored in order. The rule is about past-only inputs."],
+      ["The SkillCorner data dictionary asks users to fill backward.",
+       "This is a project rule for past-only inputs."]] },
+
+{ id: "leak3", t: "leak", d: 2,
+  q: "The site measured speed with a centered 0.08 s difference. The model uses a trailing one, from frames t and t − 2. Why?",
+  o: [["A centered difference at frame t uses a later frame, while the trailing difference uses t and earlier.",
+       "Tracked positions are smooth, so the trailing version is about as steady."],
+      ["Trailing differences have less noise than centered ones at 25 fps.",
+       "Noise is similar here. The reason is timing."],
+      ["Centered differences need an odd number of frames, which a 0.08 s span does not have.",
+       "A centered 0.08 s difference uses t − 1 and t + 1, which is valid. It needs a later frame."],
+      ["Trailing differences match the 0.2 s spacing of the history moments.",
+       "The history moments are 0.2 s apart, and the trailing speed spans 0.08 s."]] },
+
+{ id: "leak4", t: "leak", d: 2,
+  q: "An earlier screen's coverage enters the in-game tendencies 1 s after its pick frame. Why the delay?",
+  o: [["The coverage becomes clear over the moments after the pick frame, so counting it sooner would use a label a viewer could not know yet.",
+       "The delay keeps the tendencies to what a scout on the bench could have tallied."],
+      ["To smooth the tendencies, so one screen moves them gradually.",
+       "Smoothing comes from the even-split prior. The delay is about when the label is knowable."],
+      ["The data attaches each coverage label 1 s after the pick event.",
+       "The label is attached to the pick event. The delay is a project rule."],
+      ["So the current screen's own coverage enters its tendencies.",
+       "The current screen is left out, and the delay makes sure of it."]] },
+
+{ id: "leak5", t: "leak", d: 3,
+  q: "Tendencies are shrunk toward an even split worth 5 screens. Why use a prior, and why an even split?",
+  o: [["Early-game shares such as 1 of 1 are noisy, and an even split uses no labels, while a league mix over all ten games includes the held-out game's.",
+       "Adding 5 screens at 20% each moves early shares toward a neutral value. The tendency input then depends on that game's earlier screens alone."],
+      ["The prior makes the five shares sum to 1, which the log transform needs.",
+       "Shares sum to 1 with or without it."],
+      ["The prior gives the first screens of a game more weight, since game plans show early.",
+       "It lowers their weight while few screens exist."],
+      ["An even split matches the league's coverage mix, so it is the natural prior.",
+       "The league mix is uneven, with over + show and over + drop about two-thirds of screens."]] },
+
+{ id: "leak6", t: "leak", d: 2,
+  q: "On 2026-12-05, screens earlier in the same possession were removed from the tendencies. The main curve moved by 0.001. Which statement is accurate?",
+  o: [["It was adopted as a rule about what the input means, and it gives up real information, since switches repeat within a possession.",
+       "After an earlier switch in the same possession, 28% of screens switch. The README names this as a limitation so readers know what the input leaves out."],
+      ["It was adopted because the 0.001 gain passed the promotion rules.",
+       "0.001 is within noise. The change was made as a rule."],
+      ["Same-possession screens happen after the prediction frame, so they broke the past-only rule.",
+       "They are in the past. The rule is about which past screens count."],
+      ["It removed most switches from the tendencies, since switches tend to follow an earlier switch.",
+       "Switches from earlier possessions still count."]] },
+
+{ id: "leak7", t: "leak", d: 3,
+  q: "Why is a set of separate logistic models, one per frame offset (−1.0 s, −0.8 s and so on), an unfair baseline?",
+  o: [["Choosing which model to apply needs the frame's offset from the pick frame, which is known only once the screen is set.",
+       "That is look-ahead. The fair baseline uses one model for each frame, and none of its inputs give the time to the screen."],
+      ["Each model has few frames, so the comparison favors the transformer.",
+       "That would hurt the baseline. Fairness is about information."],
+      ["Logistic models handle time poorly, so splitting by offset is needed for them to compete.",
+       "Logistic models can take any past-only input. The offset is not past-only."],
+      ["The per-offset models train on the held-out game's frames.",
+       "They can use the same folds. The issue is the offset."]] },
+
+{ id: "leak8", t: "leak", d: 2,
+  q: "The past-only test scrambles everything after the prediction moment, plus earlier screens in the same possession, and checks 199 sampled inputs and predictions. What does a pass show?",
+  o: [["The code builds those inputs without later data, while SkillCorner's own markings and the premise that the screen is known stay outside the test.",
+       "The pick frame and matchups may have been placed with later frames in view. The test checks the pipeline, and the provider's process is outside it."],
+      ["The model's predictions are accurate on the 199 sampled rows.",
+       "The test compares predictions before and after scrambling. It says nothing about accuracy."],
+      ["The model does not overfit, since scrambled later data leaves its predictions the same.",
+       "Overfitting is checked with held-out games."],
+      ["All 1,496 screens pass, since the 199 rows are a random sample.",
+       "The test covers a sample of 199 rows. A pass makes a leak unlikely, and the claim stays about the sample."]] },
+
+{ id: "leak9", t: "leak", d: 2,
+  q: "Means and standard deviations used to standardize inputs come from the eight training games in each fold. Why leave out the held-out game?",
+  o: [["Statistics that include the held-out game bring information about its data into training.",
+       "The effect is often small, and fitting each preprocessing step inside the fold keeps the held-out game unseen."],
+      ["Standardizing with the held-out game would change its labels.",
+       "Standardization changes inputs alone."],
+      ["The held-out game uses different units, so its statistics would be wrong.",
+       "All games use feet and seconds."],
+      ["Each game gets its own scale, so the held-out game is standardized separately.",
+       "One fold's statistics apply to all its games, the held-out one included."]] },
+
+{ id: "leak10", t: "leak", d: 1,
+  q: "Each prediction assumes this screen is coming, with these four players. What does that mean for a live system?",
+  o: [["It would need another model to detect the coming screen and its players, and the reported scores leave out that step's errors.",
+       "The README lists this under limitations."],
+      ["The model would also output when the screen will be set.",
+       "Time to the screen is neither an input nor an output."],
+      ["The transformer would choose the four players from the ten on the floor.",
+       "The four players come from the pick event."],
+      ["The live system could run as is, since the pick event arrives in real time.",
+       "The pick event comes from an event table written after the play."]] },
+
+// ── Inputs and features ───────────────────────────────────────────────────
+{ id: "feat1", t: "feat", d: 1,
+  q: "The screener's defender's level is −4 ft at the pick frame. What does that mean?",
+  o: [["He is 4 ft closer to the hoop than the screener, below the screen, which fits a drop.",
+       "Level is his distance from the hoop minus the screener's, so negative means below the screen."],
+      ["He is 4 ft farther from the hoop than the screener, above the screen, which fits a show.",
+       "Above the screen gives a positive level."],
+      ["He is 4 ft to the side of the screener, toward the handler's left.",
+       "Level measures depth toward the hoop. Side is a separate input."],
+      ["He is 4 ft from the handler, close enough to contest.",
+       "That is a pair distance."]] },
+
+{ id: "feat2", t: "feat", d: 3,
+  q: "Level hold reset from up to 1.6 to 0 when a player's level entered a ±0.5 ft band. A 0.06 ft move once moved a show prediction from 15% to 62%. What general lesson follows?",
+  o: [["Inputs built from hard thresholds jump on tiny position changes, so smooth definitions, hysteresis or a fixed reference point help.",
+       "The network's output moves with the input. The screen-spot inputs froze level hold at the pick frame and cut these reset jumps."],
+      ["The network overfit level hold, and higher dropout would have smoothed the output.",
+       "The jump comes from the input definition, which dropout leaves as it is."],
+      ["Tracking error near 0.06 ft makes level hold unusable, so the input should be dropped.",
+       "Positions are steady. The threshold turns a small move into a large change."],
+      ["Level hold used a later frame near the band edge, which caused the jump.",
+       "Each value is past-only. The problem is the discontinuity."]] },
+
+{ id: "feat3", t: "feat", d: 2,
+  q: "After the pick frame, level and position are measured from the screen spot. Why?",
+  o: [["Once the screener rolls or pops he moves, so a level measured against him shifts for reasons apart from the coverage, while the spot stays fixed.",
+       "Over and under are then measured from where the screen happened. This lowered log loss after the screen, with a jump in the prediction at the pick frame as the trade-off."],
+      ["The screener is often off camera after the screen, so his position is missing.",
+       "He is still tracked. His moving position is the issue."],
+      ["The screen spot is the hoop's location in the attack-relative frame.",
+       "It is where the screener stood at the pick frame."],
+      ["To keep the model from using the fact that the screen has been set.",
+       "The screen-set input switches to 1 at the pick frame, so the model uses it."]] },
+
+{ id: "feat4", t: "feat", d: 3,
+  q: "Scrambling acceleration raised main-curve loss by 0.020. Swapping it for the speed change from the history cost 0.0004 (correlation 0.98). Retraining without it cost 0.011. Which reading fits all three?",
+  o: [["The trained network uses acceleration, the speed history holds the same information, and training goes better with the rate given directly.",
+       "A swap near 0 shows redundancy. A retrain shows whether the network can be trained to the same accuracy without the input. Each test answers a different question."],
+      ["Acceleration is the input the live model depends on most.",
+       "The motion and pair groups raised the loss far more when scrambled."],
+      ["The swap result shows acceleration can be dropped at no cost.",
+       "The retrain showed a cost of 0.011."],
+      ["Scrambling and retraining disagree, so one of the two runs has a bug.",
+       "They measure different things, so they can differ."]] },
+
+{ id: "feat5", t: "feat", d: 2,
+  q: "Why can scrambling one input mislead when inputs are correlated?",
+  o: [["Scrambling creates rows that do not occur in real play, such as a velocity that does not match the positions, so the loss change mixes use of the input with out-of-range rows.",
+       "Swap tests and retraining help separate the two."],
+      ["Scrambling one input also scrambles the inputs correlated with it.",
+       "Only the chosen column is shuffled. The others stay in place."],
+      ["The importances of correlated inputs add up to more than the total loss.",
+       "No such rule holds. Importances are separate loss changes."],
+      ["Correlated inputs share one column after standardization.",
+       "Each input keeps its own column."]] },
+
+{ id: "feat6", t: "feat", d: 1,
+  q: "Missing players are rows of zeros with <code>present</code> = 0. Why include the present flag?",
+  o: [["After standardization 0 is the average value, which a real player can have, so the flag separates missing from average.",
+       "The trained weights can then discount missing rows."],
+      ["The flag fills in the missing player's last known position.",
+       "The flag marks absence and fills nothing."],
+      ["The flag removes the player from attention.",
+       "With no padding mask, the row stays in attention."],
+      ["The flag counts how many players are on camera.",
+       "It is a marker on each row."]] },
+
+{ id: "feat7", t: "feat", d: 2,
+  q: "Each row is mirrored so the screener is on y ≥ 0. What is the purpose?",
+  o: [["A screen on one side and its mirror image become the same input pattern, so each pattern is fitted once from about 1,200 screens.",
+       "The cost is the jump when the screener crosses the middle, which the orientation blend handles."],
+      ["It corrects SkillCorner's y sign error in the raw tracking.",
+       "That fix is separate and applies to event locations."],
+      ["It doubles the training data by adding a mirrored copy of each screen.",
+       "Each screen still appears once."],
+      ["It lets the model drop the role tags, since the screener's side marks his role.",
+       "Roles and sides are separate inputs."]] },
+
+{ id: "feat8", t: "feat", d: 2,
+  q: "The B2 experiment added the screen defenders' distances, relative speeds and closing speeds to the handler and the screener, though positions over time were already inputs. When is a derived input like this worth adding?",
+  o: [["When the network would struggle to build it from raw inputs with the data available, as closing speed combines two players' positions across time.",
+       "B2 lowered log loss after the screen. Inputs the network builds easily, such as the lane and timing variables, added nothing."],
+      ["Whenever it is past-only, since extra inputs rarely raise the loss.",
+       "The history grid showed that adding inputs can raise the loss."],
+      ["When it has the highest correlation with the label among the candidates.",
+       "Correlation with the label can come from inputs already in the model. The test is the held-out gain."],
+      ["Rarely, since a transformer builds such relationships from positions alone.",
+       "With about 1,200 screens it may fall short, and B2 shows it."]] },
+
+// ── Baselines and experiments ─────────────────────────────────────────────
+{ id: "base1", t: "base", d: 2,
+  q: "The one-moment logistic puts the other three attackers and three defenders in slots ordered by distance to the screener. Why?",
+  o: [["A logistic regression gives each column its own coefficient, so each slot needs a fixed meaning, such as the closest other attacker.",
+       "The transformer handles this with shared role tags and order-free attention."],
+      ["Ordering lets ridge give closer players a smaller penalty.",
+       "Ridge penalizes each coefficient the same."],
+      ["The tracking file lists players in that order.",
+       "File order is arbitrary, which is why sorting is needed."],
+      ["Ordering by distance lets the logistic use positions from earlier frames.",
+       "Sorting uses positions at the frame."]] },
+
+{ id: "base2", t: "base", d: 1,
+  q: "Why report in-game tendencies alone, the league mix and an even split next to the models?",
+  o: [["They show what a prediction with no movement data scores, such as a scout's guess from earlier screens.",
+       "The models' value is their gain over these, in terms a coach understands."],
+      ["They are the targets the models are trained to match.",
+       "The targets are the recorded coverages."],
+      ["They are the inputs to the transformer's context numbers.",
+       "The tendencies are an input, and the references are scored on their own."],
+      ["They set the clear-favorite threshold for the card.",
+       "The threshold is chosen from the model's held-out predictions on other games."]] },
+
+{ id: "base3", t: "base", d: 3,
+  q: "Main-curve log loss runs one-moment logistic 1.168, one-moment transformer 1.071, live 1.064. What does each step isolate?",
+  o: [["The first holds inputs fixed and changes the model, measuring the network's gain, and the second adds 0.8 s of history, measuring history's gain.",
+       "The logistic and the one-moment transformer use the same measures at the frame. Changing one thing per step lets each gain be named."],
+      ["The first measures history's gain, and the second measures the network's gain.",
+       "The one-moment transformer has no history, so the first step changes the model alone."],
+      ["Both steps measure the gain from training on more screens.",
+       "All three use the same rows."],
+      ["The steps mix inputs and models, so neither gain can be named.",
+       "The first two share inputs by design."]] },
+
+{ id: "base4", t: "base", d: 2,
+  q: "The logistic baseline is a ridge multinomial with 245 inputs. Why ridge?",
+  o: [["With 245 correlated inputs and about 1,200 training screens, the L2 penalty shrinks unstable coefficients and lowers variance at a small cost in bias.",
+       "The penalty size is chosen on the validation game."],
+      ["Ridge sets weak coefficients to exactly 0, which selects inputs.",
+       "That is the lasso (L1). Ridge shrinks without zeroing."],
+      ["Ridge adds interaction terms between players.",
+       "It stays linear in the inputs."],
+      ["Ridge removes the need for a validation game.",
+       "Its penalty is chosen on the validation game."]] },
+
+{ id: "base5", t: "base", d: 2,
+  q: "For the ballhandler's defender, guessing over on each screen is right 67.0% of the time and the model's top coverage 68.2%. What does that show?",
+  o: [["With a dominant class, top-coverage accuracy barely rises above the majority guess, and the model's value shows in its probabilities.",
+       "Log loss measures that value. Compare accuracy with the majority class when labels are imbalanced."],
+      ["The model adds little for the ballhandler's defender beyond guessing over.",
+       "Its log loss for him is lower than each reference's."],
+      ["Over is the hardest of the three routes to predict.",
+       "Over is the most common, so guessing it is easy."],
+      ["The model predicts over on most frames, whatever the play.",
+       "It gives under and switch real probabilities and leads with them on some frames."]] },
+
+{ id: "base6", t: "base", d: 3,
+  q: "The no-history transformer matched live during the decision window and was worse at −2 s and after the screen. Later, with the screen-spot inputs, history's after-screen gain fell to about 0. What explains both?",
+  o: [["History adds information from earlier frames, which matters early and after the screen, and the screen-spot inputs later held that information directly.",
+       "During the decision, positions and current speeds give the prediction most of what it needs. Highest and lowest level since the screen summarize what already happened, so the history adds little after the screen."],
+      ["History adds future frames after the screen, which the past-only test later removed.",
+       "History is past-only."],
+      ["The screen-spot inputs replaced the history, which was removed from the model.",
+       "The history stayed in the model. Its added value fell."],
+      ["Early and late frames have noisier tracking, which makes the gain from history hard to measure.",
+       "Noise leaves unexplained why the screen-spot inputs closed the gap."]] },
+
+{ id: "base7", t: "base", d: 2,
+  q: "In the history grid, finer spacing gave no gain and longer histories hurt. Why can more history moments hurt with about 1,200 screens?",
+  o: [["More moments add inputs and attention pairs to fit, which raises variance, while finer motion mostly repeats what current speeds show.",
+       "This is the bias–variance trade-off with a fixed number of labelled screens."],
+      ["Longer histories include frames after the prediction frame.",
+       "Each moment is at or before the prediction frame."],
+      ["Attention handles at most 9 moments well.",
+       "The 41-moment run trained. The issue is variance."],
+      ["Finer spacing adds tracking noise to the speed inputs.",
+       "Positions are smooth at 0.04 s, and the speed inputs were the same."]] },
+
+{ id: "base8", t: "base", d: 2,
+  q: "Phase 6 tested three changes one at a time before any combination. Why?",
+  o: [["When two changes are made together, the score change cannot be split between them.",
+       "The no-history test dropped the history moments and the inputs that summarize earlier frames together, so its after-screen loss could not be assigned to either."],
+      ["Combining changes needs more memory than one CPU thread has.",
+       "Memory limits applied to long histories. The reason is attribution."],
+      ["Single changes train faster, which allows more random starts.",
+       "Each run used 4 starts. The reason is attribution."],
+      ["The promotion rules allow one change per release.",
+       "Releases have bundled changes. The reason is attribution."]] },
+
+// ── Data and labels ───────────────────────────────────────────────────────
+{ id: "data1", t: "data", d: 3,
+  q: "Raw tracking y runs opposite to SkillCorner's docs, and pick locations had the y sign wrong on most leftHoop possessions. An earlier check missed this. Why, and what found it?",
+  o: [["The earlier check compared events with tracking, which share the same mirror, and checks against shot regions, the screener's tracked position and a replay found it.",
+       "Validate against a source that does not share the error."],
+      ["The docs were right, and the error came from the viewer's drawing code.",
+       "The data runs opposite to the docs, confirmed on video."],
+      ["The model's loss rose on left-side screens, which pointed to the error.",
+       "It came from data checks."],
+      ["The error affected free throws, which made it rare in the screen data.",
+       "It affected side and location fields of picks, handoffs and off-ball screens."]] },
+
+{ id: "data2", t: "data", d: 2,
+  q: "About 1 in 5 player positions are off-camera estimates (<code>isDetected</code> = 0). What should you expect?",
+  o: [["Estimated positions have much larger expected error, so players far from the ball, often help defenders, have noisier inputs.",
+       "Extrapolated positions average several feet of error, against about 0.9 ft when detected. Results are worth checking where tracking is detected."],
+      ["Estimated positions repeat the last detected position until the player returns.",
+       "SkillCorner's model extrapolates them."],
+      ["Estimated positions have about the same error, so <code>isDetected</code> matters little.",
+       "Extrapolated errors average several feet, against about 0.9 ft detected."],
+      ["Screens with an estimated player should be dropped from training.",
+       "Dropping them would bias the sample. Flagging them is safer."]] },
+
+{ id: "data3", t: "data", d: 2,
+  q: "The coverage labels are SkillCorner's (<code>bhrDefType</code>, <code>scrDefType</code>). What does that mean for the results?",
+  o: [["The model is graded on agreement with SkillCorner's labels, so label errors limit and can bias the score.",
+       "The play review checks labels against film on a sample. Label smoothing or review weights are options if labels prove shaky."],
+      ["The labels come from official play-by-play, so they match the scorer's record.",
+       "They come from SkillCorner's models. The PBP flag is No for these fields."],
+      ["The model is trained on film clips labelled by SkillCorner.",
+       "It is trained on tracking inputs and SkillCorner's labels."],
+      ["Label errors affect the baselines more than the transformer.",
+       "Each model is graded on the same labels."]] },
+
+{ id: "data4", t: "data", d: 1,
+  q: "Ice (14 screens) and blitz (4) are left out of the five coverages. Why?",
+  o: [["There are too few to fit or to test, and 18 screens over 10 games give almost no held-out signal.",
+       "The card says these screens are outside the coverages the model predicts."],
+      ["Ice and blitz are forms of over + show in SkillCorner's labels.",
+       "They are separate labels, rare in these games."],
+      ["Ice and blitz screens have no tracking of the screener's defender.",
+       "They have the same inputs as other screens."],
+      ["SkillCorner stopped labelling them partway through the season.",
+       "SkillCorner labels them, which is how they were counted."]] },
+
+{ id: "data5", t: "data", d: 2,
+  q: "33 of 1,496 screens have an untracked screen player and are not graded. What is the risk?",
+  o: [["If untracked screens differ in a systematic way, the graded set is a biased sample, and results describe tracked screens.",
+       "Far-side or transition screens could be overrepresented among them. Here the share is about 2%, so the risk is small, and reporting the count lets readers judge."],
+      ["The scores for the other 1,463 screens are invalid.",
+       "They are valid for the graded set."],
+      ["The 33 screens still enter training, which inflates the scores.",
+       "They are left out of training and scoring."],
+      ["Little risk, since missing tracking happens at random.",
+       "Missingness usually has causes, so randomness has to be argued."]] },
+
+{ id: "data6", t: "data", d: 3,
+  q: "Mean <code>predError</code> is about 1.5–1.9 ft, yet 0.08 s speeds behaved as well as 0.2 s speeds. Why?",
+  o: [["<code>predError</code> is an offset from the truth that persists across nearby frames, and speed uses frame-to-frame change, which is smooth.",
+       "Jitter is about 0.006 ft per frame. An offset shared by two nearby frames cancels in their difference."],
+      ["<code>predError</code> is the frame-to-frame jitter, which averages out over 0.08 s.",
+       "Jitter is far smaller. <code>predError</code> is the 90% radius of the position error."],
+      ["Speeds come from the ball, which is tracked more accurately than players.",
+       "Player speeds use player positions, and ball tracking is less accurate."],
+      ["0.08 s speeds average positions over 3 frames, which removes the error.",
+       "The model uses raw positions with no averaging."]] },
+
+// ── Training ──────────────────────────────────────────────────────────────
+{ id: "train1", t: "train", d: 1,
+  q: "Training stops after 15 epochs with no gain on the validation game. What does that control?",
+  o: [["It stops training before the network fits noise in the training games, with 15 epochs of patience for noisy scores.",
+       "Early stopping is a form of regularization, and the validation score decides when to stop."],
+      ["It caps each fold's training time at about 15 minutes.",
+       "It counts epochs without improvement."],
+      ["It lowers the learning rate after 15 epochs without a gain.",
+       "The learning rate is fixed at 5e-4."],
+      ["It stops training when the held-out game's score stops improving.",
+       "It uses a separate validation game."]] },
+
+{ id: "train2", t: "train", d: 2,
+  q: "Each epoch samples 3 random moments per screen. Why sample a few moments per screen?",
+  o: [["Frames in a screen are highly correlated, and sampling a few per screen gives each screen equal weight per epoch.",
+       "Using each frame would weight long screens more and repeat near-duplicates. Different moments are drawn each epoch, which matches scoring where screens count equally."],
+      ["Sampling fewer frames is needed to fit the data in memory.",
+       "Memory limits applied to long histories. The reason is weighting."],
+      ["Only 3 frames per screen have labels.",
+       "Each frame shares the screen's label."],
+      ["Sampling leaves out the pick frame, which would leak the label.",
+       "Any eligible frame can be sampled."]] },
+
+{ id: "train3", t: "train", d: 3,
+  q: "The optimizer is AdamW with weight decay 0.05. How does AdamW differ from Adam with an L2 penalty?",
+  o: [["AdamW shrinks the weights directly at each step, apart from the gradient, while Adam with L2 adds the penalty to the gradient, where per-weight scaling changes it.",
+       "Decoupled decay gives each weight the same relative shrink, which tends to regularize more evenly."],
+      ["They give the same updates in practice, and AdamW is a faster implementation.",
+       "They differ once Adam's adaptive scaling enters."],
+      ["AdamW adapts the learning rate per weight, which Adam does not.",
+       "Both adapt per weight. The difference is how decay is applied."],
+      ["AdamW sets small weights to exactly 0 at each step.",
+       "It shrinks weights. Exact zeros come from L1-type penalties."]] },
+
+{ id: "train4", t: "train", d: 3,
+  q: "The code computes log probabilities with <code>nnf_logsigmoid(x)</code> and adds them for the joint coverages. Why use that over log(sigmoid(x)) and products?",
+  o: [["For large negative x, sigmoid(x) rounds to 0 and its log becomes −∞, while logsigmoid computes the value stably.",
+       "Sums of logs also avoid underflow when probabilities are multiplied. This matters when a training example gives a very confident logit."],
+      ["logsigmoid gives better-calibrated probabilities than the sigmoid.",
+       "The two are equal in exact arithmetic. The numerics are what differ."],
+      ["torch has no function for multiplying probability tensors.",
+       "It has one, and products are less stable."],
+      ["It makes the five probabilities sum to 1.",
+       "The factored form sums to 1 either way."]] },
+
+{ id: "train5", t: "train", d: 3,
+  q: "Four random starts are combined by averaging their probabilities. Why is this sound?",
+  o: [["The average of probability vectors is a valid forecast, and since log loss is convex, its loss is at most the starts' average loss.",
+       "Each start ends at a different solution. Averaging also lowers the run-to-run noise in comparisons."],
+      ["Averaging the four networks' weights gives the same forecast at lower cost.",
+       "Separately trained networks have unaligned weights, so averaging them breaks the network."],
+      ["Averaging makes forecasts sharper, which lowers log loss.",
+       "Averaging usually softens forecasts where the starts disagree."],
+      ["Each start uses a quarter of the screens, so averaging uses all the data.",
+       "All four use the same data."]] },
+
+// ── Rare coverages ────────────────────────────────────────────────────────
+{ id: "rare1", t: "rare", d: 2,
+  q: "A switch is positioned like over until the hand-over, a median 0.6 to 0.9 s after the pick frame. What does that mean for a model that uses positions?",
+  o: [["Before the hand-over the inputs of a switch and an over screen look alike, so early switch predictions need other information, such as personnel.",
+       "More capacity cannot recover information missing from the inputs. Tendencies and position groups give the switch part information the movement lacks."],
+      ["The model has a bug on switches, since it misses most of them.",
+       "The pattern is in the plays themselves."],
+      ["The switch labels are wrong on most of these screens.",
+       "The labels match what happens after the hand-over."],
+      ["A third player layer would separate switches from over before the hand-over.",
+       "The limit is in the inputs."]] },
+
+{ id: "rare2", t: "rare", d: 2,
+  q: "With a guard guarding the screener, switch recall is 48%, against 18% with a big. Why do position groups help the switch part?",
+  o: [["Defenses switch more when the screener's defender is a guard, so position groups hold information the movement lacks before the hand-over.",
+       "A guard-guard switch creates little mismatch. That is why the groups go to the switch part alone."],
+      ["Guards move faster, so their switches show up earlier in the movement.",
+       "The gain comes from who is in the screen, before movement shows anything."],
+      ["Bigs rarely switch, so the switch part can rule out switches with a big.",
+       "About 12% of screens with a big on the screener switch."],
+      ["Position groups are built from the coverage labels, so they hold the answer.",
+       "They come from offensive roles and hold no coverage label."]] },
+
+{ id: "rare3", t: "rare", d: 2,
+  q: "Class weights that count switch screens more in the loss would raise switch recall. What is the cost?",
+  o: [["P(Switch) rises on average, so the probabilities overstate how often switches happen and calibration suffers.",
+       "Log loss on the real coverage mix usually gets worse. This trades calibrated probabilities for more switch alerts."],
+      ["Recall rises for switch and log loss falls as well.",
+       "Reweighting moves the probabilities away from the true rates, which usually raises log loss."],
+      ["The probabilities stay the same, and the top coverage alone changes.",
+       "Changing the loss changes what the network outputs."],
+      ["The switch inputs leak into the other coverages' outputs.",
+       "Weights change the loss. Inputs stay the same."]] },
+
+{ id: "rare4", t: "rare", d: 3,
+  q: "Switch recall by top coverage is low, yet switch AUC is about 0.79. How can both be true?",
+  o: [["P(Switch) can be clearly higher on switch screens than on others while rarely being the largest of the five numbers, since switch is 15% of screens.",
+       "AUC measures ranking. Recall here also needs P(Switch) to beat the other four coverages."],
+      ["AUC is computed on training games and recall on held-out games.",
+       "Both are computed on held-out games."],
+      ["AUC and recall measure the same thing at different thresholds.",
+       "AUC covers every threshold. Recall here uses one decision rule."],
+      ["The model gives switch a probability near 0 on non-switch screens.",
+       "That would raise AUC, and it leaves unexplained why switch is rarely the top coverage."]] },
+
+{ id: "rare5", t: "rare", d: 2,
+  q: "The switch alert fires when P(Switch) stays at or above a threshold for 0.2 s straight. Why require 0.2 s?",
+  o: [["One-frame spikes would cause false alerts, and requiring the probability to stay high trades a slightly later alert for fewer false ones.",
+       "The threshold is then set so about 10% of non-switch screens get an alert by +0.5 s."],
+      ["Tracking updates every 0.2 s, so shorter runs have no data.",
+       "It runs at 25 fps, every 0.04 s."],
+      ["It makes the alert past-only, which a single frame would break.",
+       "A single-frame rule is past-only too."],
+      ["It raises switch recall by catching slow-building switches.",
+       "It lowers recall slightly in exchange for fewer false alerts."]] }
+];
+
+// ═════════════════════════════════════════════════════════════════════════════
+// App
+// ═════════════════════════════════════════════════════════════════════════════
+
+const $ = s => document.querySelector(s);
+const LETTERS = ["A", "B", "C", "D"];
+const STORE = "screen_coverage_quiz_missed";
+let S = null;
+
+// Saved misses survive a reload where the browser allows storage. Some previews block it, so failures are ignored.
+function loadMissed() {
+  try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (e) { return []; }
+}
+function saveMissed(ids) {
+  try { localStorage.setItem(STORE, JSON.stringify(ids)); } catch (e) { }
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function chosenSet(sel) {
+  return new Set([...document.querySelectorAll(sel + " input:checked")].map(x => x.value));
+}
+
+function buildSetup() {
+  $("#topicBoxes").innerHTML = Object.entries(TOPICS).map(([k, v]) => {
+    const n = Q.filter(q => q.t === k).length;
+    return `<label class="opt"><input type="checkbox" value="${k}" checked> ${v} <span class="muted small">(${n})</span></label>`;
+  }).join("");
+  $("#diffBoxes").innerHTML = Object.entries(DIFF).map(([k, v]) => {
+    const n = Q.filter(q => q.d == k).length;
+    return `<label class="opt"><input type="checkbox" value="${k}" checked> ${v} <span class="muted small">(${n})</span></label>`;
+  }).join("");
+  document.querySelectorAll("#setup input, #setup select").forEach(el => el.addEventListener("change", updatePool));
+  $("#allTopics").onclick = () => { document.querySelectorAll("#topicBoxes input").forEach(x => x.checked = true); updatePool(); };
+  $("#noTopics").onclick = () => { document.querySelectorAll("#topicBoxes input").forEach(x => x.checked = false); updatePool(); };
+  $("#startBtn").onclick = () => start(null);
+  updatePool();
+  const last = loadMissed().filter(id => Q.some(q => q.id === id));
+  const rb = $("#retryLast");
+  if (last.length) {
+    rb.textContent = `Retry last run's misses (${last.length})`;
+    rb.classList.remove("hidden");
+    rb.onclick = () => start(last);
+  } else rb.classList.add("hidden");
+}
+
+function pool() {
+  const tp = chosenSet("#topicBoxes"), df = chosenSet("#diffBoxes");
+  return Q.filter(q => tp.has(q.t) && df.has(String(q.d)));
+}
+
+function updatePool() {
+  const n = pool().length, lim = +$("#limit").value;
+  $("#poolCount").textContent = n ? `${lim && lim < n ? lim : n} of ${n} matching questions` : "No questions match";
+  $("#startBtn").disabled = n === 0;
+}
+
+function start(ids) {
+  const mode = document.querySelector("input[name=mode]:checked").value;
+  let list = ids ? Q.filter(q => ids.includes(q.id)) : pool();
+  const order = Object.keys(TOPICS);
+  const byTopic = (a, b) => order.indexOf(a.t) - order.indexOf(b.t) || a.d - b.d;
+  if (!ids && $("#order").value === "topic") list = [...list].sort(byTopic);
+  else list = shuffle([...list]);
+  const lim = +$("#limit").value;
+  if (!ids && lim && lim < list.length) {
+    list = shuffle([...list]).slice(0, lim);
+    if ($("#order").value === "topic") list.sort(byTopic);
+  }
+  S = { mode, i: 0, items: list.map(q => ({ q, perm: shuffle([0, 1, 2, 3]), pick: null })) };
+  $("#setup").classList.add("hidden");
+  $("#results").classList.add("hidden");
+  $("#quiz").classList.remove("hidden");
+  render();
+  window.scrollTo(0, 0);
+}
+
+function chipsHtml(q) {
+  return `<span class="chip">${TOPICS[q.t]}</span><span class="chip d${q.d}">${DIFF[q.d]}</span>`;
+}
+
+// One option's button or box. reveal = colour the right answer and the user's wrong pick.
+function optionHtml(item, slot, reveal, clickable) {
+  const k = item.perm[slot];
+  let cls = "choice";
+  if (reveal) {
+    if (k === 0) cls += " right";
+    else if (item.pick === k) cls += " wrong";
+  } else if (item.pick === k) cls += " picked";
+  if (!clickable) cls += " locked";
+  let mark = "";
+  if (reveal && k === 0) mark = ` <span class="tag-right">· Correct</span>`;
+  else if (reveal && item.pick === k) mark = ` <span class="tag-wrong">· Your answer</span>`;
+  const tag = clickable ? "button" : "div";
+  return `<${tag} class="${cls}" data-slot="${slot}"><span class="letter">${LETTERS[slot]}</span>${item.q.o[k][0]}${mark}</${tag}>`;
+}
+
+// The panel shown after an answer: why the right answer is right, then why each other answer is wrong.
+function explainHtml(item) {
+  const rightSlot = item.perm.indexOf(0);
+  const others = [0, 1, 2, 3].filter(s => s !== rightSlot).map(s => {
+    const k = item.perm[s];
+    const yours = item.pick === k ? ` <span class="yours">· Your answer</span>` : "";
+    return `<li><span class="letter">${LETTERS[s]}</span>${item.q.o[k][1]}${yours}</li>`;
+  }).join("");
+  return `<div class="explain">
+    <h3 class="right">Why ${LETTERS[rightSlot]} Is Right</h3><p>${item.q.o[0][1]}</p>
+    <h3>Why the Other Answers Are Wrong</h3><ul>${others}</ul></div>`;
+}
+
+function render() {
+  const item = S.items[S.i], n = S.items.length;
+  const answered = S.items.filter(x => x.pick !== null).length;
+  const reveal = S.mode === "study" && item.pick !== null;
+  const clickable = S.mode === "exam" || item.pick === null;
+  $("#counter").textContent = `Question ${S.i + 1} of ${n}`;
+  if (S.mode === "study") {
+    const right = S.items.filter(x => x.pick === 0).length;
+    $("#scoreLive").textContent = `${right} of ${answered} right so far`;
+  } else $("#scoreLive").textContent = `${answered} of ${n} answered`;
+  $("#bar").style.width = `${100 * (S.mode === "study" ? answered : S.i + 1) / n}%`;
+  $("#chips").innerHTML = chipsHtml(item.q);
+  $("#stem").innerHTML = item.q.q;
+  $("#choices").innerHTML = [0, 1, 2, 3].map(s => optionHtml(item, s, reveal, clickable)).join("");
+  $("#explain").innerHTML = reveal ? explainHtml(item) : "";
+  document.querySelectorAll("#choices button.choice").forEach(b => b.onclick = () => pick(+b.dataset.slot));
+
+  const last = S.i === n - 1;
+  $("#prevBtn").style.visibility = S.mode === "exam" && S.i > 0 ? "visible" : "hidden";
+  const nb = $("#nextBtn");
+  if (S.mode === "study") {
+    nb.disabled = item.pick === null;
+    nb.textContent = last ? "See Results" : "Next →";
+  } else {
+    nb.disabled = false;
+    nb.textContent = last ? "Submit" : "Next →";
+  }
+  $("#quitBtn").textContent = S.mode === "exam" ? "Submit now" : "End and see results";
+  const dots = $("#dots");
+  if (S.mode === "exam") {
+    dots.innerHTML = S.items.map((x, j) =>
+      `<button class="dot${x.pick !== null ? " ans" : ""}${j === S.i ? " cur" : ""}" data-j="${j}">${j + 1}</button>`).join("");
+    dots.querySelectorAll(".dot").forEach(b => b.onclick = () => { S.i = +b.dataset.j; render(); });
+  } else dots.innerHTML = "";
+}
+
+function pick(slot) {
+  const item = S.items[S.i];
+  if (S.mode === "study" && item.pick !== null) return;
+  item.pick = item.perm[slot];
+  render();
+}
+
+function next() {
+  const item = S.items[S.i];
+  if (S.mode === "study" && item.pick === null) return;
+  if (S.i < S.items.length - 1) { S.i++; render(); window.scrollTo(0, 0); }
+  else finish();
+}
+
+function finish() {
+  if (S.mode === "exam") {
+    const left = S.items.filter(x => x.pick === null).length;
+    if (left && !confirm(`${left} question${left > 1 ? "s are" : " is"} unanswered and will count as wrong. Submit?`)) return;
+  }
+  const done = S.mode === "study" ? S.items.filter(x => x.pick !== null) : S.items;
+  if (!done.length) { backToSetup(); return; }
+  S.done = done;
+  const right = done.filter(x => x.pick === 0).length;
+  const missed = done.filter(x => x.pick !== 0).map(x => x.q.id);
+  saveMissed(missed);
+
+  $("#quiz").classList.add("hidden");
+  $("#results").classList.remove("hidden");
+  $("#finalPct").textContent = `${Math.round(100 * right / done.length)}%`;
+  $("#finalLine").textContent = `${right} of ${done.length} right · ${S.mode} mode`;
+
+  const groupRows = (keyOf, labels, keys) => {
+    let html = `<tr><th>${keyOf === "t" ? "Topic" : "Difficulty"}</th><th class="num">Right</th><th class="num">Asked</th><th class="num">Score</th></tr>`;
+    const out = [];
+    keys.forEach(k => {
+      const g = done.filter(x => String(x.q[keyOf]) === String(k));
+      if (!g.length) return;
+      const r = g.filter(x => x.pick === 0).length, pct = Math.round(100 * r / g.length);
+      out.push({ k, pct });
+      html += `<tr><td>${labels[k]}</td><td class="num">${r}</td><td class="num">${g.length}</td><td class="num">${pct}%</td></tr>`;
+    });
+    return { html, out };
+  };
+  const bt = groupRows("t", TOPICS, Object.keys(TOPICS));
+  $("#byTopic").innerHTML = bt.html;
+  const weak = bt.out.filter(x => x.pct < 70).sort((a, b) => a.pct - b.pct).map(x => TOPICS[x.k]);
+  $("#weakLine").textContent = weak.length ? `Topics under 70% · ${weak.join(", ")}` : "Each topic is at 70% or higher.";
+  $("#byDiff").innerHTML = groupRows("d", DIFF, [1, 2, 3]).html;
+  $("#retryMissed").disabled = missed.length === 0;
+  $("#retryMissed").onclick = () => start(missed);
+  renderReview();
+  window.scrollTo(0, 0);
+}
+
+function renderReview() {
+  const only = $("#missedOnly").checked;
+  const list = S.done.filter(x => !only || x.pick !== 0);
+  $("#review").innerHTML = list.length ? list.map(x => {
+    const status = x.pick === 0 ? `<span class="tag-right">Right</span>` :
+      x.pick === null ? `<span class="tag-wrong">Unanswered</span>` : `<span class="tag-wrong">Missed</span>`;
+    return `<div class="review-item"><div class="chips">${chipsHtml(x.q)}<span class="chip" style="background:none">${status}</span></div>
+      <div class="stem">${x.q.q}</div>${[0, 1, 2, 3].map(s => optionHtml(x, s, true, false)).join("")}${explainHtml(x)}</div>`;
+  }).join("") : `<p class="muted">Nothing missed. Untick “Missed only” to review each question.</p>`;
+}
+
+function backToSetup() {
+  $("#quiz").classList.add("hidden");
+  $("#results").classList.add("hidden");
+  $("#setup").classList.remove("hidden");
+  buildSetup();
+  window.scrollTo(0, 0);
+}
+
+$("#nextBtn").onclick = next;
+$("#prevBtn").onclick = () => { if (S.i > 0) { S.i--; render(); } };
+$("#quitBtn").onclick = finish;
+$("#newQuiz").onclick = backToSetup;
+$("#missedOnly").onchange = renderReview;
+
+document.addEventListener("keydown", e => {
+  if ($("#quiz").classList.contains("hidden") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  const slot = ["1", "2", "3", "4"].indexOf(k) >= 0 ? +k - 1 : ["a", "b", "c", "d"].indexOf(k);
+  if (slot >= 0) { pick(slot); e.preventDefault(); }
+  else if (k === "enter" || k === "arrowright") { next(); e.preventDefault(); }
+  else if (k === "arrowleft" && S.mode === "exam" && S.i > 0) { S.i--; render(); e.preventDefault(); }
+});
+
+buildSetup();
+</script>
+</body>
+</html>
