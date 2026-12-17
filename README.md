@@ -5,7 +5,7 @@
 
 ## 01 - Overview
 
-An on-ball screen forces the defense to choose a coverage quickly, and a ballhandler who reads it early can pick his counter sooner. This project tests whether a model of the ten players' movement and positions can predict the coverage before the screen is set.
+The pick-and-roll is one of the most common plays in basketball. An on-ball screen forces the defense to choose a coverage quickly, and a ballhandler who reads it early can pick his counter sooner. This project tests whether a model of the ten players' movement and positions can predict the coverage before the screen is set.
 
 I built a transformer that takes the last 0.8 s of all ten players' movement and outputs a probability for each of five coverages every 0.04 s. For this experiment, the screen and its four players (ballhandler, screener and their two defenders) are known in advance, so the model predicts how a known screen will be defended.
 
@@ -15,7 +15,7 @@ I built a transformer that takes the last 0.8 s of all ten players' movement and
 
 ## 02 - Key Findings
 
-1. The transformer beats a logistic regression baseline before the screen is set, the window a ballhandler can act on. Log loss is 0.075 lower, 95% CI [0.056, 0.097] from resampling whole games, and lower in all 10 held-out games.
+1. In the frames leading up to the screen, the transformer outperforms a logistic regression baseline. Log loss is 0.075 lower, 95% CI [0.056, 0.097] from resampling whole games, and lower in all 10 held-out games.
 
 2. The gap grows to 0.301 after the screen, once the coverage starts to show, and is 0.104 on the main curve, 95% CI [0.092, 0.115].
 
