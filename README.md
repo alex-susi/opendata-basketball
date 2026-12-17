@@ -7,41 +7,39 @@
 
 An on-ball screen forces the defense to choose a coverage quickly, and a ballhandler who reads it early can pick his counter sooner. This project tests whether a model of the ten players' movement and positions can predict the coverage before the screen is set.
 
-I built a transformer that takes the last 0.8 s of all ten players' movement and outputs a probability for each of five coverages every 0.04 s. For this experiment, the screen and its four players (ballhandler, screener and their two defenders) are known in advance, so the model predicts how a known screen will be defended.
-
-> SkillCorner open data, 10 Liga ACB 2025-26 games. Coverage labels are SkillCorner's (`bhrDefType`, `scrDefType`).
+I built a transformer that takes the last 0.8 s of all ten players' movement and outputs a probability for each of five coverages every 0.04 s. The screen and its four players (ballhandler, screener and their two defenders) are known in advance, so the model predicts how a known screen will be defended.
 
 <br>
 
 ## 02 - Key Findings
 
-1. The transformer beats a logistic regression baseline before the screen is set, the window a ballhandler can act on. Log loss is 0.075 lower, 95% CI [0.056, 0.097] from resampling whole games, and lower in all 10 held-out games.
+1. The transformer beats a logistic regression baseline before the screen is set, while the ballhandler can still choose his counter. Log loss is 0.075 lower, 95% CI [0.056, 0.097] from resampling whole games, and lower in all 10 held-out games.
 
-2. The gap grows to 0.301 after the screen, once the coverage starts to show, and is 0.104 on the main curve, 95% CI [0.092, 0.115].
+2. The difference is 0.301 after the screen, once the coverage has started, and 0.104 on the main curve, 95% CI [0.092, 0.115].
 
-3. I tested whether movement history earns its extra complexity. A transformer given only the current frame accounts for most of the gain. History adds a small and uncertain 0.004 before the screen, 95% CI [−0.002, 0.011], and 0.007 on the main curve, 95% CI [−0.001, 0.017].
+3. I tested whether movement history improves the predictions. The transformer without history accounts for most of the gain. History adds a small and uncertain 0.004 before the screen, 95% CI [−0.002, 0.011], and 0.007 on the main curve, 95% CI [−0.001, 0.017].
 
-4. The screener's defender is predictable early. Before the screen, the model's top coverage for him is right 58.9% of the time, against 51.7% for the defense's in-game tendencies.
+4. Before the screen, the model's top coverage for the screener's defender is right 58.9% of the time, against 51.7% for in-game tendencies.
 
-5. Recall is low for switch (26%) and under + show (22%). A switch is positioned like over until the hand-over, a median 0.6 to 0.9 s after the pick frame.
+5. Recall is low for switch (26%) and under + show (22%). A switch looks like over until the defenders exchange players, a median 0.6 to 0.9 s after the pick frame.
 
 <br>
 
 ## 03 - Methodology
 
-1. **Screens.** 1,463 screens with all four screen players tracked from −2 s to +1 s. Over + show 34%, over + drop 33%, switch 15%, under + drop 11%, under + show 8%. Ice and blitz (18) are too rare to model.
+1. The data are 1,463 screens with all four screen players tracked from −2 s to +1 s. Over + show 34%, over + drop 33%, switch 15%, under + drop 11%, under + show 8%. Ice and blitz (18) are too rare to keep.
 
-2. **Inputs.** 44 measures per player at 5 moments, 0.2 s apart.
+2. The inputs are 44 measures per player at 5 moments, 0.2 s apart.
    * Each player's role, position relative to the screener and ballhandler, **level** (distance from the hoop minus the screener's), velocity and acceleration.
    * For the two screen defenders, gap, distance and closing speed to the ballhandler, the screener and the screen spot.
    * The shot or game clock, the defense's in-game tendencies from earlier possessions, and whether each screen player is a guard, wing or big.
-   * No names, no ball, nothing after the prediction moment.
+   * They exclude player identities, the ball and anything after the prediction moment.
 
-3. **Transformer.** Attention runs along each player's 5 moments, then across the ten players. The four screen players' rows are the input to three yes/no outputs (a switch, the ball defender going under, the big showing), which multiply into the five coverages. About 46,100 weights, averaged over 4 random starts.
+3. The transformer applies self-attention over each player's 5 moments, then over the ten players. The four screen players' outputs give three yes/no probabilities (switch, ball defender under, big showing), whose products are the five coverage probabilities. Predictions average 4 networks of about 46,100 weights, each from a different random initialization.
 
-4. **Comparisons.** Ridge multinomial logistic regression on the same measures at the current frame only, and the transformer without movement history.
+4. The comparisons are a ridge multinomial logistic regression on the same measures at the current frame only, and the transformer without movement history.
 
-5. **Grading.** Leave one game out. The site displays predictions from −2 s to +1.5 s, and grading covers −2 s to +1 s. **Before screen** weights every frame from −2 s to −0.04 s evenly, and **After screen** every frame from 0 to +1 s. The **main curve**, fixed before tuning, has full weight from −0.9 s (the screen is obvious) to +0.24 s (the ballhandler comes off the screener's shoulder), tapering to 0 at −1.8 s and +0.5 s.
+5. Each game is predicted by models trained without it. The site shows −2 s to +1.5 s, and grading covers −2 s to +1 s. **Before screen** weights every frame from −2 s to −0.04 s evenly, and **After screen** every frame from 0 to +1 s. The **main curve**, fixed before tuning, has full weight from −0.9 s (the screen is obvious) to +0.24 s (the ballhandler comes off the screener's shoulder), tapering to 0 at −1.8 s and +0.5 s.
 
 <br>
 
@@ -66,20 +64,20 @@ Held-out log loss on 1,463 screens, lower is better. The defender columns use th
 | League mix of the other games | 1.460 | 1.460 | 1.460 | 0.864 | 1.013 |
 | Even split (20% each) | 1.609 | 1.609 | 1.609 | – | – |
 
-Before the screen, the top coverage is right 48.1% of the time, against 46.5% for the baseline and 34.0% for always guessing over + show.
+Before the screen, the top coverage is right 48.1% of the time, against 46.5% for the baseline and 34.0% for always predicting over + show.
 
 <br>
 
 ## 05 - Validation
 
-* **Past-only test.** Scrambling everything after the prediction moment left all 199 sampled inputs and predictions unchanged.
-* **Calibration.** Within about 3 points from −0.6 s on, and 5 to 8 points too confident earlier.
+* In a past-only test, shuffling everything after the prediction moment left all 199 sampled inputs and predictions unchanged.
+* From −0.6 s on, probabilities are within about 3 points of observed frequencies. Earlier, the top coverage's probability is 5 to 8 points too high.
 
 <br>
 
 ## 06 - Running the Project
 
-Requires R 4.4 and SkillCorner's data in `data/`, as in [SkillCorner/opendata-basketball](https://github.com/SkillCorner/opendata-basketball).
+Requires R 4.4 and SkillCorner's data in `data/`.
 
 ```r
 install.packages("renv")
@@ -93,8 +91,8 @@ torch::install_torch()
 
 ## 07 - Limitations and Future Work
 
-* **Small sample.** Ten games, about 1,200 training screens per held-out game.
-* **Vendor data.** Labels are SkillCorner's, and about 1 in 5 positions are off-camera estimates.
+* The sample is ten games, with about 1,200 training screens per held-out game.
+* About 1 in 5 tracked positions are off-camera estimates.
 
 If given more time, I would add a step that predicts the screen and its four players, and link each coverage to the counter and points that followed.
 
@@ -102,7 +100,7 @@ If given more time, I would add a step that predicts the screen and its four pla
 
 ## 08 - Data and Third-Party Resources
 
-* **Data.** SkillCorner Open Data, upstream commit `4bbed2e` (2026-09-10), MIT ([LICENSE](LICENSE)). Tracking decompressed to `.jsonl`, otherwise unchanged.
-* **Files used.** The 10 games' tracking, rosters and events, with `picks` giving the labels, pick frame and screen players. The season aggregates and `player_id_aliases.csv` set guard, wing and big groups in `archetypes/`.
-* **Code.** My own. The attention layer is reused from my earlier `kickout_transformer/`. R packages are pinned in `renv.lock`.
-* **Methods.** Vaswani et al., *Attention Is All You Need* (2017). Friedman, Hastie and Tibshirani, glmnet (2010).
+* The data are SkillCorner Open Data, upstream commit `4bbed2e` (2026-09-10, [MIT](LICENSE)), with tracking decompressed to `.jsonl`.
+* The model uses the 10 Liga ACB 2025-26 games' tracking, rosters and events, with `picks` giving the coverage labels (`bhrDefType`, `scrDefType`), pick frame and screen players. The season aggregates and `player_id_aliases.csv` set each player's guard, wing or big group in `archetypes/`.
+* The code is my own, including the attention layer from my earlier `kickout_transformer/`. R packages are pinned in `renv.lock`.
+* The methods follow Vaswani et al. (2017) for attention and Friedman, Hastie and Tibshirani (2010) for glmnet.
