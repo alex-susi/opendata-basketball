@@ -12,7 +12,7 @@
 args <- commandArgs(trailingOnly = FALSE)
 script <- sub("^--file=", "", grep("^--file=", args, value = TRUE))
 here <- if (length(script)) dirname(script) else "archetypes/01_scripts"
-source(file.path(here, "..", "play_viewer", "R", "data.R"))
+source(file.path(here, "..", "..", "play_viewer", "01_app", "R", "data.R"))
 source(file.path(here, "R", "tracking_state.R"))
 for (f in c("tracked.R", "season.R", "spec.R", "assemble.R")) source(file.path(here, "R", f))
 

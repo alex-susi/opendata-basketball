@@ -39,3 +39,14 @@ zz_Archive/outputs/cache/
 zz_Archive/external/
 # 145 MB, over the GitHub file limit; never committed
 zz_Archive/outputs/rebounding/step02_v2/fit1/hmm_fit.rds
+
+# Kept locally, left out of the submission (2026-12-16): RStudio workspace files, the Claude Code guide,
+# working notes, copied papers (research/README.md lists them) and the root archive of retired work.
+# screen_coverage/zz_Archive/ and the 01_scripts/zz_Archive/ folders stay tracked, the pipeline reads from them.
+.RData
+.Rhistory
+CLAUDE.md
+CLAUDE.html
+brainstorming.docx
+research/**/*.pdf
+/zz_Archive/

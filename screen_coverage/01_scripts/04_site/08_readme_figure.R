@@ -5,7 +5,9 @@
 # Fall's screen for Marcos (pick-188630-1-12), from the file 04_site/06_example_play.R writes.
 # Left, the half court at -0.4 s with the four screen players' last 0.8 s, the live model's history
 #   (one dot every 0.2 s), and the screener's level.
-# Right, the live transformer's five held-out probabilities from -2 s to +1 s, with the main curve's weight shaded.
+# Right, the live transformer's held-out probabilities from -2 s to +1 s as each defender's three options,
+#   one stacked trace per defender in the play viewer card's colours (web/src/components/CoveragePanel.svelte).
+#   The shares beside each trace are at -0.4 s, the court view's moment (owner, 2026-12-16).
 #
 # Reads  screen_coverage/03_outputs/example_play/example_play.json
 # Writes screen_coverage/03_outputs/readme/example_play.png
@@ -35,11 +37,13 @@ EX <- fromJSON(file.path(root, "screen_coverage", "03_outputs", "example_play", 
 
 # Still offset and colours
 STILL <- -10L
-COLS <- c("over + show" = "#2a78d6", "over + drop" = "#eb6834", "under + drop" = "#1baf7a",
-          "under + show" = "#c98500", "switch" = "#d55181")
 OFFENSE <- "#2a78d6"
 DEFENSE <- "#d4512b"
 MUTED <- "#5a6577"
+INK <- "#142030"
+
+# Each defender's options, top to bottom, in the play viewer card's colours
+OPTION_COLS <- c(Over = "#2E86E8", Under = "#7CBF2E", Show = "#E0A800", Drop = "#EE5A24", Switch = "#A463E8")
 
 
 
@@ -147,40 +151,104 @@ calls <- unlist(EX$calls)
 live <- rbindlist(lapply(seq_along(offs), function(i) {
   data.table(off = offs[i], call = calls, p = unlist(EX$probs$live[[i]]))
 }))
-live[, `:=`(t = off / WINDOW_FPS, call = factor(call, levels = calls))]
-band <- data.table(off = offs, w = window_weight(offs, "main"))
-band[, t := off / WINDOW_FPS]
+live[, t := off / WINDOW_FPS]
 
-# Probability panel
-probs <- ggplot(live, aes(t, p, colour = call)) +
-  geom_area(data = band, aes(t, 100 * w), inherit.aes = FALSE, fill = "#1f5fd1", alpha = 0.08) +
-  geom_vline(xintercept = 0, colour = "#142030", linetype = "dashed", linewidth = 0.4) +
-  geom_vline(xintercept = STILL / WINDOW_FPS, colour = MUTED, linetype = "dotted", linewidth = 0.5) +
-  geom_line(linewidth = 1) +
-  annotate("text", x = 0.03, y = 98, label = "pick frame", hjust = 0, size = 3, colour = "#142030") +
-  annotate("text", x = STILL / WINDOW_FPS - 0.03, y = 98, label = "court view", hjust = 1, size = 3, colour = MUTED) +
-  annotate("text", x = -1.35, y = 92, label = "shaded = main-curve weight", hjust = 0, size = 3, colour = "#1f5fd1") +
-  scale_colour_manual(values = COLS, name = NULL) +
-  scale_x_continuous(breaks = seq(-2, 1, 0.5), labels = function(x) sprintf("%+.1f s", x)) +
-  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 25), labels = function(y) paste0(y, "%")) +
-  labs(title = "Live Model's Held-Out Probabilities",
-       subtitle = sprintf("Recorded Coverage · %s", gsub("\\b([a-z])", "\\U\\1", EX$call, perl = TRUE)),
-       x = "Time From the Pick Frame", y = NULL) +
-  theme_minimal(base_size = 11) +
-  theme(plot.title = element_text(face = "bold", hjust = 0.5),
-        plot.subtitle = element_text(colour = MUTED, hjust = 0.5, margin = margin(2, 0, 6, 0)),
-        legend.position = "bottom",
-        panel.grid.minor = element_blank())
+# Each defender's part of every coverage.
+# The ball handler's defender goes over, under or switches.
+# The screener's defender shows, drops or switches.
+live[, ball := fcase(startsWith(call, "over"), "Over", startsWith(call, "under"), "Under", default = "Switch")]
+live[, big := fcase(endsWith(call, "show"), "Show", endsWith(call, "drop"), "Drop", default = "Switch")]
+
+# One defender's three options at every frame, summed over the coverages that share them
+parts <- function(col, levels) {
+  d <- live[, .(p = sum(p)), by = .(off, t, option = get(col))]
+  d[, option := factor(option, levels = levels)]
+  d
+}
+ball <- parts("ball", c("Over", "Under", "Switch"))
+big <- parts("big", c("Show", "Drop", "Switch"))
+
+# A strip of centred text, with a thin rule under it when it heads a defender
+strip <- function(title, subtitle = NULL, rule = TRUE) {
+  g <- ggplot() +
+    annotate("text", x = 0.5, y = if (is.null(subtitle)) 0.5 else 0.68, label = title, fontface = "bold", size = 4.6,
+             colour = INK)
+  if (!is.null(subtitle)) {
+    g <- g +
+      annotate("text", x = 0.5, y = 0.2, label = subtitle, size = 3.9, colour = MUTED)
+  }
+  if (rule) {
+    g <- g +
+      annotate("segment", x = 0, xend = 1, y = 0.02, yend = 0.02, colour = "#d9dfe8", linewidth = 0.5)
+  }
+  g +
+    coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE) +
+    theme_void()
+}
+
+# The key beside a trace: colour square, option and its share at the court view's moment.
+# Rows sit level with the thirds of the trace, and the largest share is bold.
+key <- function(d) {
+  k <- d[off == STILL][order(option)]
+  k[, `:=`(y = c(5, 3, 1) * 100 / 6, top = p == max(p))]
+  ggplot(k) +
+    geom_point(aes(0.06, y, colour = option), shape = 15, size = 3.4) +
+    geom_text(aes(0.16, y, label = option, fontface = ifelse(top, "bold", "plain")), hjust = 0, size = 3.7,
+              colour = ifelse(k$top, INK, MUTED)) +
+    geom_text(aes(0.96, y, label = sprintf("%.0f%%", p), fontface = ifelse(top, "bold", "plain")), hjust = 1, size = 3.7,
+              colour = ifelse(k$top, INK, MUTED)) +
+    scale_colour_manual(values = OPTION_COLS, guide = "none") +
+    coord_cartesian(xlim = c(0, 1), ylim = c(0, 100), expand = FALSE) +
+    theme_void()
+}
+
+# One defender's stacked trace from -2 s to +1 s.
+# The dashed line marks the pick frame and the solid line the court view's moment.
+trace <- function(d) {
+  ggplot(d, aes(t, p, fill = option)) +
+    geom_area(colour = "#2B303B", linewidth = 0.3) +
+    geom_vline(xintercept = 0, colour = "white", linetype = "dashed", linewidth = 0.4) +
+    geom_vline(xintercept = STILL / WINDOW_FPS, colour = INK, linewidth = 0.5, alpha = 0.7) +
+    scale_fill_manual(values = OPTION_COLS, guide = "none") +
+    scale_x_continuous(breaks = c(-2, STILL / WINDOW_FPS, 0, 1), labels = c("−2 s", "−0.4 s", "0 s", "+1 s"),
+                       expand = c(0, 0)) +
+    scale_y_continuous(expand = c(0, 0)) +
+    coord_cartesian(xlim = c(-2, 1), ylim = c(0, 100)) +
+    theme_void(base_size = 11) +
+    theme(axis.text.x = element_text(colour = MUTED, size = 9, margin = margin(3, 0, 0, 0)),
+          plot.margin = margin(0, 14, 4, 4))
+}
+
+# Title, then each defender's heading, key and trace
+players <- unlist(EX$names)
+design <- "
+TT
+AA
+BC
+DD
+EF
+"
+probs <- wrap_plots(T = strip("Model Probabilities", sprintf("Percentages at −0.4 s · Recorded Coverage %s",
+                                                             gsub("\\b([a-z])", "\\U\\1", EX$call, perl = TRUE)),
+                              rule = FALSE),
+                    A = strip(sprintf("On Ball · %s", players[3])),
+                    B = key(ball),
+                    C = trace(ball),
+                    D = strip(sprintf("On Screen · %s", players[4])),
+                    E = key(big),
+                    F = trace(big),
+                    design = design,
+                    widths = c(0.42, 1),
+                    heights = c(0.34, 0.26, 1, 0.26, 1))
 
 # Both panels side by side, saved
-fig <- court + probs +
-  plot_layout(widths = c(1, 1.15)) +
+fig <- wrap_plots(court, probs, widths = c(1, 1.15)) +
   plot_annotation(title = "Fall's Screen for Marcos, Barcelona vs Gran Canaria",
                   caption = "SkillCorner tracking, Liga ACB 2025-26, game 188630. Hoop at the top.",
                   theme = theme(plot.title = element_text(face = "bold", size = 14, hjust = 0.5),
                                 plot.caption = element_text(colour = MUTED)))
 ggsave(file.path(out_dir, "example_play.png"), fig, width = 11, height = 5.2, dpi = 160, bg = "white")
 
-# Report the forecast at -0.4 s
-at <- live[off == STILL]
-cat("README figure written | at -0.4 s:", paste(sprintf("%s %.0f%%", at$call, at$p), collapse = ", "), "\n")
+# Report each defender's shares at -0.4 s
+at <- rbind(ball[off == STILL], big[off == STILL])
+cat("README figure written | at -0.4 s:", paste(sprintf("%s %.0f%%", at$option, at$p), collapse = ", "), "\n")

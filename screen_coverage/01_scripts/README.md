@@ -20,13 +20,20 @@ its [README](zz_Archive/README.md)).
 
 ## Rebuild from scratch
 
-Needs R 4.4 and the SkillCorner data in `data/`.
+Needs R 4.4 and the SkillCorner data in `data/`. `renv.lock` at the repository root records the package versions the
+results were built with.
 
 ```r
-install.packages(c("data.table", "jsonlite", "shiny", "nnet", "xgboost", "glmnet", "mclust", "lpSolve",
-                   "ggplot2", "patchwork", "scales", "digest", "torch"))
+install.packages("renv")
+renv::restore(lockfile = "renv.lock")
 torch::install_torch()
 ```
+
+- Without renv, `install.packages(c("data.table", "jsonlite", "shiny", "nnet", "xgboost", "glmnet", "mclust",
+  "lpSolve", "ggplot2", "patchwork", "scales", "digest", "torch"))` installs the same packages at their newest versions
+- The whole rebuild takes about 11 hours on one CPU thread, almost all of it the 30 transformer folds in step 3
+- The site's GitHub workflow only checks, tests and builds `web/`. It never runs these scripts, so a green deploy says
+  nothing about whether this pipeline reproduces
 
 ### 1. Shared caches
 
@@ -34,7 +41,11 @@ torch::install_torch()
 Rscript play_viewer/01_app/build_cache.R
 Rscript web/scripts/explore/build.R --bundles
 Rscript archetypes/01_scripts/build_features.R
+Rscript archetypes/01_scripts/cluster_archetypes.R
 ```
+
+- `cluster_archetypes.R` rewrites `archetypes/03_outputs/offense_membership.csv`, which `01_inputs/05` checks its
+  all-games positions against
 
 ### 2. Inputs
 

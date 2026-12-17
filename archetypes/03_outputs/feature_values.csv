@@ -30,8 +30,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35581,Aaron Best,d_post_per100,0,70,0,0.45175,1.19483,0.57417
 35581,Aaron Best,d_rim_contest_per100,5,70,7.14286,6.43497,2.53669,0.61249
 35581,Aaron Best,d_scr_depth,12.37646,5,2.47529,3.14589,1.30959,0.50335
-35581,Aaron Best,d_scr_show_share,1,5,0.2,0.33403,0.2184,0.33274
 35581,Aaron Best,d_scr_drop_share,1,5,0.2,0.37338,0.2374,0.22609
+35581,Aaron Best,d_scr_show_share,1,5,0.2,0.33403,0.2184,0.33274
 35581,Aaron Best,d_scr_switch_share,3,5,0.6,0.30429,0.16094,0.31364
 35581,Aaron Best,d_speed,19374.46601,3866,5.0115,4.94581,0.21572,0.8134
 35581,Aaron Best,d_switch_per100,24,66,36.36364,34.44173,6.76979,0.53969
@@ -160,8 +160,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59113,Aaron Doornekamp,d_post_per100,1,56,1.78571,1.43702,1.33586,0.51893
 59113,Aaron Doornekamp,d_rim_contest_per100,9,56,16.07143,11.32179,2.8361,0.55839
 59113,Aaron Doornekamp,d_scr_depth,10.08041,4,2.5201,3.24102,1.46417,0.44776
-59113,Aaron Doornekamp,d_scr_show_share,2,4,0.5,0.42913,0.24417,0.28517
 59113,Aaron Doornekamp,d_scr_drop_share,1,4,0.25,0.39106,0.26543,0.18944
+59113,Aaron Doornekamp,d_scr_show_share,2,4,0.5,0.42913,0.24417,0.28517
 59113,Aaron Doornekamp,d_scr_switch_share,1,4,0.25,0.1908,0.17994,0.2677
 59113,Aaron Doornekamp,d_speed,10897.43666,2417,4.50866,4.54914,0.27282,0.73156
 59113,Aaron Doornekamp,d_switch_per100,17,54,31.48148,31.8423,7.48428,0.4896
@@ -290,8 +290,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59234,Aaron Ganal,d_post_per100,0,3,0,1.00292,5.77156,0.05463
 59234,Aaron Ganal,d_rim_contest_per100,0,3,0,4.97886,12.25336,0.06344
 59234,Aaron Ganal,d_scr_depth,0,0,,3.82554,Inf,0
-59234,Aaron Ganal,d_scr_show_share,0,0,,0.40086,Inf,0
 59234,Aaron Ganal,d_scr_drop_share,0,0,,0.42403,Inf,0
+59234,Aaron Ganal,d_scr_show_share,0,0,,0.40086,Inf,0
 59234,Aaron Ganal,d_scr_switch_share,0,0,,0.16916,Inf,0
 59234,Aaron Ganal,d_speed,497.12046,94,5.28852,4.71973,1.38343,0.09583
 59234,Aaron Ganal,d_switch_per100,0,2,0,31.08405,38.88947,0.03431
@@ -420,8 +420,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59097,Adam Hanga,d_post_per100,0,47,0,0.55679,1.45816,0.47516
 59097,Adam Hanga,d_rim_contest_per100,0,47,0,2.5791,3.09576,0.51485
 59097,Adam Hanga,d_scr_depth,0,0,,3.82554,Inf,0
-59097,Adam Hanga,d_scr_show_share,0,0,,0.40086,Inf,0
 59097,Adam Hanga,d_scr_drop_share,0,0,,0.42403,Inf,0
+59097,Adam Hanga,d_scr_show_share,0,0,,0.40086,Inf,0
 59097,Adam Hanga,d_scr_switch_share,0,0,,0.16916,Inf,0
 59097,Adam Hanga,d_speed,9139.08349,2079,4.3959,4.47471,0.29417,0.70097
 59097,Adam Hanga,d_switch_per100,6,42,14.28571,24.5387,8.48638,0.42729
@@ -630,8 +630,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59184,Agustin Ubal,d_post_per100,1,55,1.81818,1.45046,1.34795,0.51443
 59184,Agustin Ubal,d_rim_contest_per100,1,55,1.81818,3.37846,2.86177,0.55394
 59184,Agustin Ubal,d_scr_depth,14.57485,5,2.91497,3.3672,1.30959,0.50335
-59184,Agustin Ubal,d_scr_show_share,1,5,0.2,0.33403,0.2184,0.33274
 59184,Agustin Ubal,d_scr_drop_share,3,5,0.6,0.46382,0.2374,0.22609
+59184,Agustin Ubal,d_scr_show_share,1,5,0.2,0.33403,0.2184,0.33274
 59184,Agustin Ubal,d_scr_switch_share,1,5,0.2,0.17883,0.16094,0.31364
 59184,Agustin Ubal,d_speed,17359.60901,3051,5.68981,5.45775,0.24283,0.77478
 59184,Agustin Ubal,d_switch_per100,10,52,19.23077,25.96643,7.62685,0.48018
@@ -760,8 +760,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59215,Alberto Abalde,d_post_per100,0,39,0,0.60579,1.60074,0.42898
 59215,Alberto Abalde,d_rim_contest_per100,0,39,0,2.82683,3.39847,0.46825
 59215,Alberto Abalde,d_scr_depth,5.12755,2,2.56377,3.46157,2.07065,0.28846
-59215,Alberto Abalde,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59215,Alberto Abalde,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+59215,Alberto Abalde,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59215,Alberto Abalde,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 59215,Alberto Abalde,d_speed,11597.54398,2149,5.39672,5.18133,0.28934,0.70786
 59215,Alberto Abalde,d_switch_per100,12,36,33.33333,32.635,9.16634,0.39006
@@ -890,8 +890,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59123,Alberto Diaz,d_post_per100,0,54,0,0.51999,1.36037,0.50985
 59123,Alberto Diaz,d_rim_contest_per100,2,54,3.7037,4.43025,2.88815,0.5494
 59123,Alberto Diaz,d_scr_depth,0,0,,3.82554,Inf,0
-59123,Alberto Diaz,d_scr_show_share,0,0,,0.40086,Inf,0
 59123,Alberto Diaz,d_scr_drop_share,0,0,,0.42403,Inf,0
+59123,Alberto Diaz,d_scr_show_share,0,0,,0.40086,Inf,0
 59123,Alberto Diaz,d_scr_switch_share,0,0,,0.16916,Inf,0
 59123,Alberto Diaz,d_speed,14962.7138,2789,5.3649,5.19469,0.25398,0.75872
 59123,Alberto Diaz,d_switch_per100,25,51,49.01961,40.18885,7.70126,0.47533
@@ -1020,8 +1020,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59149,Aleix Font,d_post_per100,0,12,0,0.8617,2.88578,0.18775
 59149,Aleix Font,d_rim_contest_per100,0,12,0,4.18278,6.12668,0.21319
 59149,Aleix Font,d_scr_depth,0,0,,3.82554,Inf,0
-59149,Aleix Font,d_scr_show_share,0,0,,0.40086,Inf,0
 59149,Aleix Font,d_scr_drop_share,0,0,,0.42403,Inf,0
+59149,Aleix Font,d_scr_show_share,0,0,,0.40086,Inf,0
 59149,Aleix Font,d_scr_switch_share,0,0,,0.16916,Inf,0
 59149,Aleix Font,d_speed,3172.54338,655,4.84358,4.73766,0.52408,0.4248
 59149,Aleix Font,d_switch_per100,2,11,18.18182,29.89884,16.58253,0.16346
@@ -1150,8 +1150,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59107,Aleksandar Aranitovic,d_post_per100,0,129,0,0.30442,0.88015,0.71305
 59107,Aleksandar Aranitovic,d_rim_contest_per100,7,129,5.42636,5.39818,1.86862,0.74442
 59107,Aleksandar Aranitovic,d_scr_depth,0.97013,1,0.97013,3.3443,2.92834,0.16854
-59107,Aleksandar Aranitovic,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59107,Aleksandar Aranitovic,d_scr_drop_share,1,1,1,0.45583,0.53085,0.0552
+59107,Aleksandar Aranitovic,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59107,Aleksandar Aranitovic,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59107,Aleksandar Aranitovic,d_speed,27704.58527,6138,4.51362,4.53203,0.1712,0.87375
 59107,Aleksandar Aranitovic,d_switch_per100,37,123,30.0813,30.74288,4.959,0.68603
@@ -1280,8 +1280,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59127,Aleksander Balcerowski,d_post_per100,0,56,0,0.51036,1.33586,0.51893
 59127,Aleksander Balcerowski,d_rim_contest_per100,1,56,1.78571,3.34477,2.8361,0.55839
 59127,Aleksander Balcerowski,d_scr_depth,126.91896,34,3.73291,3.74465,0.50221,0.87329
-59127,Aleksander Balcerowski,d_scr_show_share,19,34,0.55882,0.52285,0.08375,0.77226
 59127,Aleksander Balcerowski,d_scr_drop_share,11,34,0.32353,0.35718,0.09104,0.66517
+59127,Aleksander Balcerowski,d_scr_show_share,19,34,0.55882,0.52285,0.08375,0.77226
 59127,Aleksander Balcerowski,d_scr_switch_share,4,34,0.11765,0.13019,0.06172,0.75653
 59127,Aleksander Balcerowski,d_speed,14657.77498,2855,5.13407,5.02158,0.25103,0.76298
 59127,Aleksander Balcerowski,d_switch_per100,17,53,32.07547,32.13364,7.55456,0.48493
@@ -1450,8 +1450,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 34832,Alex Len,d_post_per100,0,19,0,0.77664,2.29338,0.26793
 34832,Alex Len,d_rim_contest_per100,2,19,10.52632,6.88029,4.86899,0.30021
 34832,Alex Len,d_scr_depth,87.74866,17,5.16169,4.86115,0.71023,0.77507
-34832,Alex Len,d_scr_show_share,5,17,0.29412,0.33372,0.11844,0.62901
 34832,Alex Len,d_scr_drop_share,8,17,0.47059,0.44723,0.12875,0.49831
+34832,Alex Len,d_scr_show_share,5,17,0.29412,0.33372,0.11844,0.62901
 34832,Alex Len,d_scr_switch_share,3,17,0.17647,0.17361,0.08728,0.6084
 34832,Alex Len,d_speed,6505.81649,1262,5.15516,4.95057,0.37756,0.58727
 34832,Alex Len,d_switch_per100,5,18,27.77778,31.11979,12.96316,0.24228
@@ -1580,8 +1580,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59180,Alex Reyes,d_post_per100,1,59,1.69492,1.39815,1.30145,0.53194
 59180,Alex Reyes,d_rim_contest_per100,0,59,0,2.27946,2.76306,0.57122
 59180,Alex Reyes,d_scr_depth,0,0,,3.82554,Inf,0
-59180,Alex Reyes,d_scr_show_share,0,0,,0.40086,Inf,0
 59180,Alex Reyes,d_scr_drop_share,0,0,,0.42403,Inf,0
+59180,Alex Reyes,d_scr_show_share,0,0,,0.40086,Inf,0
 59180,Alex Reyes,d_scr_switch_share,0,0,,0.16916,Inf,0
 59180,Alex Reyes,d_speed,11189.21467,2591,4.31849,4.40544,0.2635,0.74499
 59180,Alex Reyes,d_switch_per100,17,56,30.35714,31.27517,7.34942,0.4987
@@ -1710,8 +1710,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 18534,Alfonso Plummer,d_post_per100,0,39,0,0.60579,1.60074,0.42898
 18534,Alfonso Plummer,d_rim_contest_per100,0,39,0,2.82683,3.39847,0.46825
 18534,Alfonso Plummer,d_scr_depth,13.40261,2,6.70131,4.65508,2.07065,0.28846
-18534,Alfonso Plummer,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 18534,Alfonso Plummer,d_scr_drop_share,2,2,1,0.4843,0.37537,0.10463
+18534,Alfonso Plummer,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 18534,Alfonso Plummer,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 18534,Alfonso Plummer,d_speed,10360.15736,2058,5.03409,4.92126,0.29566,0.69883
 18534,Alfonso Plummer,d_switch_per100,8,37,21.62162,27.99763,9.04162,0.3966
@@ -1960,8 +1960,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59150,Amar Sylla,d_post_per100,0,5,0,0.96768,4.47063,0.08785
 59150,Amar Sylla,d_rim_contest_per100,1,5,20,6.80571,9.49141,0.10144
 59150,Amar Sylla,d_scr_depth,0,0,,3.82554,Inf,0
-59150,Amar Sylla,d_scr_show_share,0,0,,0.40086,Inf,0
 59150,Amar Sylla,d_scr_drop_share,0,0,,0.42403,Inf,0
+59150,Amar Sylla,d_scr_show_share,0,0,,0.40086,Inf,0
 59150,Amar Sylla,d_scr_switch_share,0,0,,0.16916,Inf,0
 59150,Amar Sylla,d_speed,518.98529,111,4.67554,4.66123,1.27309,0.11123
 59150,Amar Sylla,d_switch_per100,1,5,20,31.19414,24.59586,0.08158
@@ -2130,8 +2130,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 25431,Andres Feliz Sarita,d_post_per100,0,53,0,0.52495,1.37314,0.50517
 25431,Andres Feliz Sarita,d_rim_contest_per100,0,53,0,2.42004,2.91526,0.54477
 25431,Andres Feliz Sarita,d_scr_depth,2.79464,1,2.79464,3.65179,2.92834,0.16854
-25431,Andres Feliz Sarita,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 25431,Andres Feliz Sarita,d_scr_drop_share,1,1,1,0.45583,0.53085,0.0552
+25431,Andres Feliz Sarita,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 25431,Andres Feliz Sarita,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 25431,Andres Feliz Sarita,d_speed,16094.82672,3264,4.93101,4.87299,0.23477,0.78633
 25431,Andres Feliz Sarita,d_switch_per100,19,47,40.42553,35.93644,8.02228,0.45502
@@ -2260,8 +2260,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59154,Andrew Albicy,d_post_per100,0,45,0,0.56828,1.49021,0.46433
 59154,Andrew Albicy,d_rim_contest_per100,2,45,4.44444,4.87681,3.1638,0.50399
 59154,Andrew Albicy,d_scr_depth,0,0,,3.82554,Inf,0
-59154,Andrew Albicy,d_scr_show_share,0,0,,0.40086,Inf,0
 59154,Andrew Albicy,d_scr_drop_share,0,0,,0.42403,Inf,0
+59154,Andrew Albicy,d_scr_show_share,0,0,,0.40086,Inf,0
 59154,Andrew Albicy,d_scr_switch_share,0,0,,0.16916,Inf,0
 59154,Andrew Albicy,d_speed,10624.94708,2351,4.51933,4.55771,0.27663,0.72609
 59154,Andrew Albicy,d_switch_per100,10,44,22.72727,28.03768,8.29126,0.43871
@@ -2390,8 +2390,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59096,Ante Tomic,d_post_per100,1,75,1.33333,1.22189,1.15431,0.59095
 59096,Ante Tomic,d_rim_contest_per100,6,75,8,7.00355,2.45067,0.62873
 59096,Ante Tomic,d_scr_depth,241.67538,44,5.49262,5.32455,0.44146,0.89918
-59096,Ante Tomic,d_scr_show_share,10,42,0.2381,0.26946,0.07535,0.80728
 59096,Ante Tomic,d_scr_drop_share,29,42,0.69048,0.61333,0.08191,0.71048
+59096,Ante Tomic,d_scr_show_share,10,42,0.2381,0.26946,0.07535,0.80728
 59096,Ante Tomic,d_scr_switch_share,3,42,0.07143,0.09163,0.05553,0.79332
 59096,Ante Tomic,d_speed,17230.16963,3830,4.49874,4.52896,0.21673,0.81197
 59096,Ante Tomic,d_switch_per100,12,70,17.14286,23.84917,6.57352,0.55427
@@ -2520,8 +2520,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59227,Archange Izaw Bolavie,d_post_per100,0,14,0,0.83555,2.67171,0.2124
 59227,Archange Izaw Bolavie,d_rim_contest_per100,1,14,7.14286,5.75488,5.67221,0.24019
 59227,Archange Izaw Bolavie,d_scr_depth,30.28752,6,5.04792,4.49635,1.19549,0.54878
-59227,Archange Izaw Bolavie,d_scr_show_share,3,6,0.5,0.43798,0.19937,0.37438
 59227,Archange Izaw Bolavie,d_scr_drop_share,3,6,0.5,0.44375,0.21672,0.25957
+59227,Archange Izaw Bolavie,d_scr_show_share,3,6,0.5,0.43798,0.19937,0.37438
 59227,Archange Izaw Bolavie,d_scr_switch_share,0,6,0,0.10925,0.14692,0.35415
 59227,Archange Izaw Bolavie,d_speed,3762.91803,717,5.24814,4.92261,0.50091,0.44703
 59227,Archange Izaw Bolavie,d_switch_per100,3,11,27.27273,31.38488,16.58253,0.16346
@@ -2650,8 +2650,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59170,Artem Pustovyi,d_post_per100,0,68,0,0.45928,1.21227,0.56707
 59170,Artem Pustovyi,d_rim_contest_per100,2,68,2.94118,3.87789,2.57372,0.60558
 59170,Artem Pustovyi,d_scr_depth,138.66501,30,4.62217,4.50966,0.53464,0.85878
-59170,Artem Pustovyi,d_scr_show_share,8,30,0.26667,0.30028,0.08916,0.7495
 59170,Artem Pustovyi,d_scr_drop_share,19,30,0.63333,0.5573,0.09692,0.63674
+59170,Artem Pustovyi,d_scr_show_share,8,30,0.26667,0.30028,0.08916,0.7495
 59170,Artem Pustovyi,d_scr_switch_share,3,30,0.1,0.11848,0.06571,0.73274
 59170,Artem Pustovyi,d_speed,16687.51564,3642,4.58196,4.59714,0.22225,0.80417
 59170,Artem Pustovyi,d_switch_per100,19,66,28.78788,30.35319,6.76979,0.53969
@@ -2820,8 +2820,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59105,Arturs Kurucs,d_post_per100,3,102,2.94118,2.30696,0.98981,0.66271
 59105,Arturs Kurucs,d_rim_contest_per100,2,102,1.96078,2.9766,2.10143,0.69725
 59105,Arturs Kurucs,d_scr_depth,1.54746,1,1.54746,3.4416,2.92834,0.16854
-59105,Arturs Kurucs,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59105,Arturs Kurucs,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59105,Arturs Kurucs,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59105,Arturs Kurucs,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59105,Arturs Kurucs,d_speed,22366.35677,4472,5.00142,4.94482,0.20057,0.8345
 59105,Arturs Kurucs,d_switch_per100,30,99,30.30303,30.98647,5.52751,0.6375
@@ -2990,8 +2990,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59124,Augustine Rubit,d_post_per100,0,30,0,0.67234,1.82513,0.36624
 59124,Augustine Rubit,d_rim_contest_per100,1,30,3.33333,4.51541,3.87485,0.40383
 59124,Augustine Rubit,d_scr_depth,39.41484,13,3.03191,3.25023,0.81218,0.7249
-59124,Augustine Rubit,d_scr_show_share,8,13,0.61538,0.52197,0.13544,0.56457
 59124,Augustine Rubit,d_scr_drop_share,2,13,0.15385,0.3074,0.14723,0.43168
+59124,Augustine Rubit,d_scr_show_share,8,13,0.61538,0.52197,0.13544,0.56457
 59124,Augustine Rubit,d_scr_switch_share,3,13,0.23077,0.20261,0.09981,0.54298
 59124,Augustine Rubit,d_speed,7184.96976,1327,5.41445,5.11199,0.3682,0.59939
 59124,Augustine Rubit,d_switch_per100,13,29,44.82759,36.48579,10.21287,0.34
@@ -3120,8 +3120,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59075,Augusto Lima,d_post_per100,0,7,0,0.93483,3.77837,0.11882
 59075,Augusto Lima,d_rim_contest_per100,3,7,42.85714,10.43986,8.02171,0.13648
 59075,Augusto Lima,d_scr_depth,17.79281,6,2.96547,3.35355,1.19549,0.54878
-59075,Augusto Lima,d_scr_show_share,2,6,0.33333,0.37558,0.19937,0.37438
 59075,Augusto Lima,d_scr_drop_share,3,6,0.5,0.44375,0.21672,0.25957
+59075,Augusto Lima,d_scr_show_share,2,6,0.33333,0.37558,0.19937,0.37438
 59075,Augusto Lima,d_scr_switch_share,1,6,0.16667,0.16828,0.14692,0.35415
 59075,Augusto Lima,d_speed,2622.81921,536,4.89332,4.74754,0.57935,0.37669
 59075,Augusto Lima,d_switch_per100,3,7,42.85714,33.36834,20.7873,0.1106
@@ -3250,8 +3250,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59301,Babatunde Olumuyiwa,d_post_per100,0,26,0,0.70686,1.9605,0.3337
 59301,Babatunde Olumuyiwa,d_rim_contest_per100,4,26,15.38462,9.04051,4.16226,0.36991
 59301,Babatunde Olumuyiwa,d_scr_depth,55.55294,13,4.2733,4.15013,0.81218,0.7249
-59301,Babatunde Olumuyiwa,d_scr_show_share,4,13,0.30769,0.34826,0.13544,0.56457
 59301,Babatunde Olumuyiwa,d_scr_drop_share,8,13,0.61538,0.50663,0.14723,0.43168
+59301,Babatunde Olumuyiwa,d_scr_show_share,4,13,0.30769,0.34826,0.13544,0.56457
 59301,Babatunde Olumuyiwa,d_scr_switch_share,1,13,0.07692,0.11908,0.09981,0.54298
 59301,Babatunde Olumuyiwa,d_speed,7704.16606,1677,4.59402,4.61665,0.32753,0.65408
 59301,Babatunde Olumuyiwa,d_switch_per100,9,25,36,33.36059,10.9996,0.30753
@@ -3380,8 +3380,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59108,Bakary Dibba,d_post_per100,2,93,2.15054,1.76018,1.0366,0.64176
 59108,Bakary Dibba,d_rim_contest_per100,5,93,5.37634,5.35692,2.20077,0.67741
 59108,Bakary Dibba,d_scr_depth,12.23151,4,3.05788,3.48181,1.46417,0.44776
-59108,Bakary Dibba,d_scr_show_share,1,4,0.25,0.35784,0.24417,0.28517
 59108,Bakary Dibba,d_scr_drop_share,2,4,0.5,0.43842,0.26543,0.18944
+59108,Bakary Dibba,d_scr_show_share,1,4,0.25,0.35784,0.24417,0.28517
 59108,Bakary Dibba,d_scr_switch_share,1,4,0.25,0.1908,0.17994,0.2677
 59108,Bakary Dibba,d_speed,19659.06368,4272,4.60184,4.61174,0.20521,0.82808
 59108,Bakary Dibba,d_switch_per100,20,87,22.98851,26.60271,5.89641,0.60715
@@ -3510,8 +3510,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59152,Bassala Bagayoko,d_post_per100,3,37,8.10811,3.99345,1.64344,0.41613
 59152,Bassala Bagayoko,d_rim_contest_per100,6,37,16.21622,10.27753,3.48911,0.45517
 59152,Bassala Bagayoko,d_scr_depth,115.50106,15,7.70007,6.74115,0.75609,0.75251
-59152,Bassala Bagayoko,d_scr_show_share,1,15,0.06667,0.20056,0.12609,0.59936
 59152,Bassala Bagayoko,d_scr_drop_share,10,15,0.66667,0.53736,0.13707,0.46707
+59152,Bassala Bagayoko,d_scr_show_share,1,15,0.06667,0.20056,0.12609,0.59936
 59152,Bassala Bagayoko,d_scr_switch_share,3,15,0.2,0.18699,0.09292,0.57821
 59152,Bassala Bagayoko,d_speed,8283.67221,1866,4.43927,4.5102,0.3105,0.67783
 59152,Bassala Bagayoko,d_switch_per100,7,35,20,27.51561,9.29636,0.38338
@@ -3640,8 +3640,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59219,Beka Burjanadze,d_post_per100,0,35,0,0.63367,1.68974,0.4027
 59219,Beka Burjanadze,d_rim_contest_per100,2,35,5.71429,5.49188,3.58742,0.44143
 59219,Beka Burjanadze,d_scr_depth,1.47911,2,0.73956,2.93536,2.07065,0.28846
-59219,Beka Burjanadze,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59219,Beka Burjanadze,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+59219,Beka Burjanadze,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59219,Beka Burjanadze,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 59219,Beka Burjanadze,d_speed,8396.62726,1622,5.17671,4.99386,0.33304,0.6465
 59219,Beka Burjanadze,d_switch_per100,14,33,42.42424,35.97127,9.57393,0.36957
@@ -3770,8 +3770,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59204,Bojan Dubljevic,d_post_per100,0,82,0,0.41127,1.10394,0.61233
 59204,Bojan Dubljevic,d_rim_contest_per100,6,82,7.31707,6.61536,2.34374,0.64931
 59204,Bojan Dubljevic,d_scr_depth,195.59558,54,3.62214,3.63917,0.3985,0.91629
-59204,Bojan Dubljevic,d_scr_show_share,28,54,0.51852,0.50009,0.06646,0.8434
 59204,Bojan Dubljevic,d_scr_drop_share,21,54,0.38889,0.39735,0.07224,0.75933
+59204,Bojan Dubljevic,d_scr_show_share,28,54,0.51852,0.50009,0.06646,0.8434
 59204,Bojan Dubljevic,d_scr_switch_share,5,54,0.09259,0.10549,0.04897,0.83151
 59204,Bojan Dubljevic,d_speed,20704.05488,4019,5.15154,5.06258,0.21157,0.81922
 59204,Bojan Dubljevic,d_switch_per100,25,76,32.89474,32.59418,6.3087,0.57448
@@ -3940,8 +3940,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59142,Brancou Badio,d_post_per100,0,55,0,0.51513,1.34795,0.51443
 59142,Brancou Badio,d_rim_contest_per100,1,55,1.81818,3.37846,2.86177,0.55394
 59142,Brancou Badio,d_scr_depth,0,0,,3.82554,Inf,0
-59142,Brancou Badio,d_scr_show_share,0,0,,0.40086,Inf,0
 59142,Brancou Badio,d_scr_drop_share,0,0,,0.42403,Inf,0
+59142,Brancou Badio,d_scr_show_share,0,0,,0.40086,Inf,0
 59142,Brancou Badio,d_scr_switch_share,0,0,,0.16916,Inf,0
 59142,Brancou Badio,d_speed,15779.57985,3151,5.0078,4.93129,0.23894,0.78035
 59142,Brancou Badio,d_switch_per100,12,51,23.52941,28.0725,7.70126,0.47533
@@ -4070,8 +4070,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 61550,Brandon Jefferson,d_post_per100,1,57,1.75439,1.42382,1.32409,0.52335
 61550,Brandon Jefferson,d_rim_contest_per100,3,57,5.26316,5.28632,2.81111,0.56275
 61550,Brandon Jefferson,d_scr_depth,0,0,,3.82554,Inf,0
-61550,Brandon Jefferson,d_scr_show_share,0,0,,0.40086,Inf,0
 61550,Brandon Jefferson,d_scr_drop_share,0,0,,0.42403,Inf,0
+61550,Brandon Jefferson,d_scr_show_share,0,0,,0.40086,Inf,0
 61550,Brandon Jefferson,d_scr_switch_share,0,0,,0.16916,Inf,0
 61550,Brandon Jefferson,d_speed,15812.27963,3548,4.45667,4.49722,0.22518,0.80002
 61550,Brandon Jefferson,d_switch_per100,8,53,15.09434,23.8989,7.55456,0.48493
@@ -4200,8 +4200,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 24598,Braxton Key,d_post_per100,0,44,0,0.57421,1.50705,0.45874
 24598,Braxton Key,d_rim_contest_per100,2,44,4.54545,4.93204,3.19956,0.49837
 24598,Braxton Key,d_scr_depth,30.36057,5,6.07211,4.95636,1.30959,0.50335
-24598,Braxton Key,d_scr_show_share,3,5,0.6,0.46712,0.2184,0.33274
 24598,Braxton Key,d_scr_drop_share,2,5,0.4,0.4186,0.2374,0.22609
+24598,Braxton Key,d_scr_show_share,3,5,0.6,0.46712,0.2184,0.33274
 24598,Braxton Key,d_scr_switch_share,0,5,0,0.11611,0.16094,0.31364
 24598,Braxton Key,d_speed,10918.51635,2296,4.75545,4.7287,0.27992,0.72135
 24598,Braxton Key,d_switch_per100,11,42,26.19048,29.62553,8.48638,0.42729
@@ -4370,8 +4370,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59120,Bruno Fitipaldo,d_post_per100,0,47,0,0.55679,1.45816,0.47516
 59120,Bruno Fitipaldo,d_rim_contest_per100,0,47,0,2.5791,3.09576,0.51485
 59120,Bruno Fitipaldo,d_scr_depth,5.42762,1,5.42762,4.09555,2.92834,0.16854
-59120,Bruno Fitipaldo,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59120,Bruno Fitipaldo,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59120,Bruno Fitipaldo,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59120,Bruno Fitipaldo,d_scr_switch_share,1,1,1,0.23873,0.35988,0.08374
 59120,Bruno Fitipaldo,d_speed,9125.30319,1482,6.15742,5.59659,0.34841,0.6256
 59120,Bruno Fitipaldo,d_switch_per100,9,45,20,26.77364,8.19862,0.44426
@@ -4580,8 +4580,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 30735,Cameron Hunt,d_post_per100,0,68,0,0.45928,1.21227,0.56707
 30735,Cameron Hunt,d_rim_contest_per100,2,68,2.94118,3.87789,2.57372,0.60558
 30735,Cameron Hunt,d_scr_depth,31.53091,6,5.25515,4.61008,1.19549,0.54878
-30735,Cameron Hunt,d_scr_show_share,0,6,0,0.25079,0.19937,0.37438
 30735,Cameron Hunt,d_scr_drop_share,6,6,1,0.57354,0.21672,0.25957
+30735,Cameron Hunt,d_scr_show_share,0,6,0,0.25079,0.19937,0.37438
 30735,Cameron Hunt,d_scr_switch_share,0,6,0,0.10925,0.14692,0.35415
 30735,Cameron Hunt,d_speed,12621.65312,3143,4.0158,4.15745,0.23925,0.77992
 30735,Cameron Hunt,d_switch_per100,16,62,25.80645,28.84349,6.98475,0.52412
@@ -4750,8 +4750,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59295,Carlos Alocen,d_post_per100,0,58,0,0.50107,1.31262,0.52768
 59295,Carlos Alocen,d_rim_contest_per100,2,58,3.44828,4.257,2.78678,0.56703
 59295,Carlos Alocen,d_scr_depth,4.96149,1,4.96149,4.01699,2.92834,0.16854
-59295,Carlos Alocen,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59295,Carlos Alocen,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59295,Carlos Alocen,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59295,Carlos Alocen,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59295,Carlos Alocen,d_speed,14539.58105,2789,5.21319,5.07958,0.25398,0.75872
 59295,Carlos Alocen,d_switch_per100,14,55,25.45455,28.8606,7.41593,0.49419
@@ -4880,8 +4880,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 15452,Chase Audige,d_post_per100,0,39,0,0.60579,1.60074,0.42898
 15452,Chase Audige,d_rim_contest_per100,4,39,10.25641,7.62943,3.39847,0.46825
 15452,Chase Audige,d_scr_depth,3.31052,2,1.65526,3.1995,2.07065,0.28846
-15452,Chase Audige,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 15452,Chase Audige,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+15452,Chase Audige,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 15452,Chase Audige,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 15452,Chase Audige,d_speed,9964.41746,1988,5.01228,4.90343,0.30082,0.6915
 15452,Chase Audige,d_switch_per100,17,37,45.94595,37.64465,9.04162,0.3966
@@ -5010,8 +5010,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 31539,Chimezie Metu,d_post_per100,6,60,10,5.85336,1.29056,0.53613
 31539,Chimezie Metu,d_rim_contest_per100,5,60,8.33333,7.05201,2.73994,0.57533
 31539,Chimezie Metu,d_scr_depth,49.30661,12,4.10888,4.02633,0.84534,0.70866
-31539,Chimezie Metu,d_scr_show_share,1,12,0.08333,0.22787,0.14097,0.5448
 31539,Chimezie Metu,d_scr_drop_share,8,12,0.66667,0.52404,0.15324,0.41216
+31539,Chimezie Metu,d_scr_show_share,1,12,0.08333,0.22787,0.14097,0.5448
 31539,Chimezie Metu,d_scr_switch_share,2,12,0.16667,0.16786,0.10389,0.52306
 31539,Chimezie Metu,d_speed,12033.93037,3558,3.38222,3.63707,0.22486,0.80047
 31539,Chimezie Metu,d_switch_per100,7,57,12.2807,22.17244,7.28466,0.50312
@@ -5140,8 +5140,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 22729,Chris Duarte,d_post_per100,0,45,0,0.56828,1.49021,0.46433
 22729,Chris Duarte,d_rim_contest_per100,4,45,8.88889,7.11675,3.1638,0.50399
 22729,Chris Duarte,d_scr_depth,0,0,,3.82554,Inf,0
-22729,Chris Duarte,d_scr_show_share,0,0,,0.40086,Inf,0
 22729,Chris Duarte,d_scr_drop_share,0,0,,0.42403,Inf,0
+22729,Chris Duarte,d_scr_show_share,0,0,,0.40086,Inf,0
 22729,Chris Duarte,d_scr_switch_share,0,0,,0.16916,Inf,0
 22729,Chris Duarte,d_speed,12272.66168,2624,4.67708,4.67263,0.26184,0.74738
 22729,Chris Duarte,d_switch_per100,22,44,50,40.00261,8.29126,0.43871
@@ -5310,8 +5310,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 28010,Chuma Okeke,d_post_per100,0,50,0,0.5404,1.41374,0.49061
 28010,Chuma Okeke,d_rim_contest_per100,2,50,4,4.6182,3.00145,0.53029
 28010,Chuma Okeke,d_scr_depth,21.83705,8,2.72963,3.14766,1.03533,0.61855
-28010,Chuma Okeke,d_scr_show_share,2,8,0.25,0.33391,0.17266,0.44379
 28010,Chuma Okeke,d_scr_drop_share,6,8,0.75,0.52786,0.18768,0.31853
+28010,Chuma Okeke,d_scr_show_share,2,8,0.25,0.33391,0.17266,0.44379
 28010,Chuma Okeke,d_scr_switch_share,0,8,0,0.09772,0.12724,0.42234
 28010,Chuma Okeke,d_speed,10617.33103,2827,3.75569,3.97151,0.25227,0.76119
 28010,Chuma Okeke,d_switch_per100,7,47,14.89362,24.319,8.02228,0.45502
@@ -5440,8 +5440,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59137,Clement Frisch,d_post_per100,3,44,6.81818,3.702,1.50705,0.45874
 59137,Clement Frisch,d_rim_contest_per100,4,44,9.09091,7.19735,3.19956,0.49837
 59137,Clement Frisch,d_scr_depth,11.02934,5,2.20587,3.01027,1.30959,0.50335
-59137,Clement Frisch,d_scr_show_share,1,5,0.2,0.33403,0.2184,0.33274
 59137,Clement Frisch,d_scr_drop_share,2,5,0.4,0.4186,0.2374,0.22609
+59137,Clement Frisch,d_scr_show_share,1,5,0.2,0.33403,0.2184,0.33274
 59137,Clement Frisch,d_scr_switch_share,2,5,0.4,0.24156,0.16094,0.31364
 59137,Clement Frisch,d_speed,10152.16719,2661,3.81517,4.02622,0.26001,0.75002
 59137,Clement Frisch,d_switch_per100,16,39,41.02564,35.80517,8.80673,0.40926
@@ -5570,8 +5570,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35852,DJ Stephens,d_post_per100,0,44,0,0.57421,1.50705,0.45874
 35852,DJ Stephens,d_rim_contest_per100,2,44,4.54545,4.93204,3.19956,0.49837
 35852,DJ Stephens,d_scr_depth,2.10843,1,2.10843,3.53614,2.92834,0.16854
-35852,DJ Stephens,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 35852,DJ Stephens,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+35852,DJ Stephens,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 35852,DJ Stephens,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 35852,DJ Stephens,d_speed,8779.45581,1760,4.98833,4.87813,0.31972,0.66493
 35852,DJ Stephens,d_switch_per100,13,39,33.33333,32.65699,8.80673,0.40926
@@ -5780,8 +5780,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59246,Daniel Gonzalez,d_post_per100,0,14,0,0.83555,2.67171,0.2124
 59246,Daniel Gonzalez,d_rim_contest_per100,0,14,0,4.03926,5.67221,0.24019
 59246,Daniel Gonzalez,d_scr_depth,0,0,,3.82554,Inf,0
-59246,Daniel Gonzalez,d_scr_show_share,0,0,,0.40086,Inf,0
 59246,Daniel Gonzalez,d_scr_drop_share,0,0,,0.42403,Inf,0
+59246,Daniel Gonzalez,d_scr_show_share,0,0,,0.40086,Inf,0
 59246,Daniel Gonzalez,d_scr_switch_share,0,0,,0.16916,Inf,0
 59246,Daniel Gonzalez,d_speed,3496.81393,655,5.33865,4.94797,0.52408,0.4248
 59246,Daniel Gonzalez,d_switch_per100,3,13,23.07692,30.47902,15.2537,0.18761
@@ -5910,8 +5910,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59214,Daniel Perez,d_post_per100,0,42,0,0.58644,1.54251,0.44722
 59214,Daniel Perez,d_rim_contest_per100,5,42,11.90476,8.52308,3.27485,0.48674
 59214,Daniel Perez,d_scr_depth,0,0,,3.82554,Inf,0
-59214,Daniel Perez,d_scr_show_share,0,0,,0.40086,Inf,0
 59214,Daniel Perez,d_scr_drop_share,0,0,,0.42403,Inf,0
+59214,Daniel Perez,d_scr_show_share,0,0,,0.40086,Inf,0
 59214,Daniel Perez,d_scr_switch_share,0,0,,0.16916,Inf,0
 59214,Daniel Perez,d_speed,10763.60014,1866,5.76827,5.41104,0.3105,0.67783
 59214,Daniel Perez,d_switch_per100,14,41,34.14634,33.0135,8.58925,0.42141
@@ -6040,8 +6040,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59110,Danko Brankovic,d_post_per100,2,78,2.5641,1.96341,1.1319,0.6004
 59110,Danko Brankovic,d_rim_contest_per100,9,78,11.53846,9.28496,2.40308,0.63784
 59110,Danko Brankovic,d_scr_depth,228.52424,44,5.19373,5.05579,0.44146,0.89918
-59110,Danko Brankovic,d_scr_show_share,17,44,0.38636,0.38905,0.07362,0.81441
 59110,Danko Brankovic,d_scr_drop_share,23,44,0.52273,0.49509,0.08003,0.71995
+59110,Danko Brankovic,d_scr_show_share,17,44,0.38636,0.38905,0.07362,0.81441
 59110,Danko Brankovic,d_scr_switch_share,4,44,0.09091,0.10649,0.05425,0.80085
 59110,Danko Brankovic,d_speed,16530.39991,3538,4.67224,4.66968,0.2255,0.79956
 59110,Danko Brankovic,d_switch_per100,31,73,42.46575,37.99109,6.43703,0.56461
@@ -6170,8 +6170,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59162,Dario Brizuela,d_post_per100,0,35,0,0.63367,1.68974,0.4027
 59162,Dario Brizuela,d_rim_contest_per100,2,35,5.71429,5.49188,3.58742,0.44143
 59162,Dario Brizuela,d_scr_depth,3.45924,1,3.45924,3.7638,2.92834,0.16854
-59162,Dario Brizuela,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59162,Dario Brizuela,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59162,Dario Brizuela,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59162,Dario Brizuela,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59162,Dario Brizuela,d_speed,10643.51581,2247,4.73677,4.71488,0.28296,0.717
 59162,Dario Brizuela,d_switch_per100,14,33,42.42424,35.97127,9.57393,0.36957
@@ -6340,8 +6340,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 31587,Darius Thompson,d_post_per100,0,44,0,0.57421,1.50705,0.45874
 31587,Darius Thompson,d_rim_contest_per100,0,44,0,2.66674,3.19956,0.49837
 31587,Darius Thompson,d_scr_depth,0,0,,3.82554,Inf,0
-31587,Darius Thompson,d_scr_show_share,0,0,,0.40086,Inf,0
 31587,Darius Thompson,d_scr_drop_share,0,0,,0.42403,Inf,0
+31587,Darius Thompson,d_scr_show_share,0,0,,0.40086,Inf,0
 31587,Darius Thompson,d_scr_switch_share,0,0,,0.16916,Inf,0
 31587,Darius Thompson,d_speed,13488.51451,2843,4.74447,4.72425,0.25155,0.76222
 31587,Darius Thompson,d_switch_per100,10,40,25,29.20236,8.69595,0.4154
@@ -6470,8 +6470,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35376,Darrun Hilliard,d_post_per100,0,61,0,0.48776,1.27994,0.54023
 35376,Darrun Hilliard,d_rim_contest_per100,3,61,4.91803,5.08548,2.71738,0.57936
 35376,Darrun Hilliard,d_scr_depth,33.85642,3,11.28547,6.6465,1.69068,0.37815
-35376,Darrun Hilliard,d_scr_show_share,0,3,0,0.30854,0.28195,0.2303
 35376,Darrun Hilliard,d_scr_drop_share,3,3,1,0.50993,0.30649,0.14914
+35376,Darrun Hilliard,d_scr_show_share,0,3,0,0.30854,0.28195,0.2303
 35376,Darrun Hilliard,d_scr_switch_share,0,3,0,0.13276,0.20778,0.21518
 35376,Darrun Hilliard,d_speed,10322.42794,2729,3.78249,3.99759,0.25675,0.75472
 35376,Darrun Hilliard,d_switch_per100,19,57,33.33333,32.76445,7.28466,0.50312
@@ -6600,8 +6600,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 15394,David Dejulius,d_post_per100,1,74,1.35135,1.23159,1.16208,0.5877
 15394,David Dejulius,d_rim_contest_per100,0,74,0,1.9904,2.46718,0.62559
 15394,David Dejulius,d_scr_depth,5.17836,3,1.72612,3.03165,1.69068,0.37815
-15394,David Dejulius,d_scr_show_share,2,3,0.66667,0.46208,0.28195,0.2303
 15394,David Dejulius,d_scr_drop_share,0,3,0,0.36079,0.30649,0.14914
+15394,David Dejulius,d_scr_show_share,2,3,0.66667,0.46208,0.28195,0.2303
 15394,David Dejulius,d_scr_switch_share,1,3,0.33333,0.20449,0.20778,0.21518
 15394,David Dejulius,d_speed,19270.23889,3796,5.07646,4.99748,0.2177,0.81061
 15394,David Dejulius,d_switch_per100,25,70,35.71429,34.14269,6.57352,0.55427
@@ -6770,8 +6770,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35726,David Kramer,d_post_per100,0,12,0,0.8617,2.88578,0.18775
 35726,David Kramer,d_rim_contest_per100,0,12,0,4.18278,6.12668,0.21319
 35726,David Kramer,d_scr_depth,0,0,,3.82554,Inf,0
-35726,David Kramer,d_scr_show_share,0,0,,0.40086,Inf,0
 35726,David Kramer,d_scr_drop_share,0,0,,0.42403,Inf,0
+35726,David Kramer,d_scr_show_share,0,0,,0.40086,Inf,0
 35726,David Kramer,d_scr_switch_share,0,0,,0.16916,Inf,0
 35726,David Kramer,d_speed,3350.27101,857,3.9093,4.29081,0.45817,0.49142
 35726,David Kramer,d_switch_per100,1,12,8.33333,27.99676,15.87656,0.17571
@@ -6940,8 +6940,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 58474,DeWayne Russell,d_post_per100,0,114,0,0.33195,0.93627,0.6871
 58474,DeWayne Russell,d_rim_contest_per100,2,114,1.75439,2.75094,1.98776,0.72021
 58474,DeWayne Russell,d_scr_depth,0,0,,3.82554,Inf,0
-58474,DeWayne Russell,d_scr_show_share,0,0,,0.40086,Inf,0
 58474,DeWayne Russell,d_scr_drop_share,0,0,,0.42403,Inf,0
+58474,DeWayne Russell,d_scr_show_share,0,0,,0.40086,Inf,0
 58474,DeWayne Russell,d_scr_switch_share,0,0,,0.16916,Inf,0
 58474,DeWayne Russell,d_speed,26717.58303,5472,4.8826,4.85147,0.18132,0.86052
 58474,DeWayne Russell,d_switch_per100,18,111,16.21622,21.59076,5.22018,0.66351
@@ -7070,8 +7070,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 58436,Derek Ryan Needham,d_post_per100,1,52,1.92308,1.49233,1.38628,0.50041
 58436,Derek Ryan Needham,d_rim_contest_per100,3,52,5.76923,5.56082,2.94316,0.54005
 58436,Derek Ryan Needham,d_scr_depth,0,0,,3.82554,Inf,0
-58436,Derek Ryan Needham,d_scr_show_share,0,0,,0.40086,Inf,0
 58436,Derek Ryan Needham,d_scr_drop_share,0,0,,0.42403,Inf,0
+58436,Derek Ryan Needham,d_scr_show_share,0,0,,0.40086,Inf,0
 58436,Derek Ryan Needham,d_scr_switch_share,0,0,,0.16916,Inf,0
 58436,Derek Ryan Needham,d_speed,12879.40487,2435,5.28928,5.12112,0.27181,0.73301
 58436,Derek Ryan Needham,d_switch_per100,15,50,30,31.15899,7.77789,0.4704
@@ -7200,8 +7200,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35222,Devin Robinson,d_post_per100,0,147,0,0.27688,0.82451,0.73901
 35222,Devin Robinson,d_rim_contest_per100,8,147,5.44218,5.41299,1.75048,0.76847
 35222,Devin Robinson,d_scr_depth,80.81234,21,3.84821,3.84389,0.63902,0.80977
-35222,Devin Robinson,d_scr_show_share,8,21,0.38095,0.38739,0.10657,0.67684
 35222,Devin Robinson,d_scr_drop_share,7,21,0.33333,0.37406,0.11584,0.55096
+35222,Devin Robinson,d_scr_show_share,8,21,0.38095,0.38739,0.10657,0.67684
 35222,Devin Robinson,d_scr_switch_share,6,21,0.28571,0.24579,0.07853,0.65744
 35222,Devin Robinson,d_speed,30790.61071,7771,3.96225,4.03367,0.15215,0.89756
 35222,Devin Robinson,d_switch_per100,42,137,30.65693,31.10295,4.6988,0.70877
@@ -7410,8 +7410,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59104,Dominik Mavra,d_post_per100,0,96,0,0.37234,1.02028,0.64902
 59104,Dominik Mavra,d_rim_contest_per100,3,96,3.125,3.81672,2.16611,0.68431
 59104,Dominik Mavra,d_scr_depth,0,0,,3.82554,Inf,0
-59104,Dominik Mavra,d_scr_show_share,0,0,,0.40086,Inf,0
 59104,Dominik Mavra,d_scr_drop_share,0,0,,0.42403,Inf,0
+59104,Dominik Mavra,d_scr_show_share,0,0,,0.40086,Inf,0
 59104,Dominik Mavra,d_scr_switch_share,0,0,,0.16916,Inf,0
 59104,Dominik Mavra,d_speed,21904.52209,4270,5.12986,5.04896,0.20526,0.82802
 59104,Dominik Mavra,d_switch_per100,28,86,32.55814,32.41187,5.93059,0.60439
@@ -7540,8 +7540,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59103,Dragan Apic,d_post_per100,1,78,1.28205,1.19367,1.1319,0.6004
 59103,Dragan Apic,d_rim_contest_per100,4,78,5.12821,5.19626,2.40308,0.63784
 59103,Dragan Apic,d_scr_depth,72.70397,49,1.48375,1.69796,0.41833,0.90853
-59103,Dragan Apic,d_scr_show_share,34,49,0.69388,0.6441,0.06976,0.83013
 59103,Dragan Apic,d_scr_drop_share,9,49,0.18367,0.24589,0.07584,0.74113
+59103,Dragan Apic,d_scr_show_share,34,49,0.69388,0.6441,0.06976,0.83013
 59103,Dragan Apic,d_scr_switch_share,6,49,0.12245,0.13098,0.05141,0.81746
 59103,Dragan Apic,d_speed,19172.41565,3774,5.08013,5.00008,0.21833,0.80971
 59103,Dragan Apic,d_switch_per100,32,76,42.10526,37.88547,6.3087,0.57448
@@ -7710,8 +7710,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59095,Dylan Ennis,d_post_per100,0,75,0,0.43395,1.15431,0.59095
 59095,Dylan Ennis,d_rim_contest_per100,6,75,8,7.00355,2.45067,0.62873
 59095,Dylan Ennis,d_scr_depth,15.70515,6,2.61753,3.16261,1.19549,0.54878
-59095,Dylan Ennis,d_scr_show_share,2,6,0.33333,0.37558,0.19937,0.37438
 59095,Dylan Ennis,d_scr_drop_share,2,6,0.33333,0.40049,0.21672,0.25957
+59095,Dylan Ennis,d_scr_show_share,2,6,0.33333,0.37558,0.19937,0.37438
 59095,Dylan Ennis,d_scr_switch_share,2,6,0.33333,0.2273,0.14692,0.35415
 59095,Dylan Ennis,d_speed,16078.3961,4036,3.98375,4.10548,0.21113,0.81984
 59095,Dylan Ennis,d_switch_per100,24,70,34.28571,33.35088,6.57352,0.55427
@@ -7840,8 +7840,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59232,Eduardo Duran,d_post_per100,0,3,0,1.00292,5.77156,0.05463
 59232,Eduardo Duran,d_rim_contest_per100,0,3,0,4.97886,12.25336,0.06344
 59232,Eduardo Duran,d_scr_depth,0,0,,3.82554,Inf,0
-59232,Eduardo Duran,d_scr_show_share,0,0,,0.40086,Inf,0
 59232,Eduardo Duran,d_scr_drop_share,0,0,,0.42403,Inf,0
+59232,Eduardo Duran,d_scr_show_share,0,0,,0.40086,Inf,0
 59232,Eduardo Duran,d_scr_switch_share,0,0,,0.16916,Inf,0
 59232,Eduardo Duran,d_speed,984.95235,239,4.12114,4.54518,0.8676,0.21227
 59232,Eduardo Duran,d_switch_per100,2,3,66.66667,33.93288,31.75312,0.0506
@@ -8010,8 +8010,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 25271,Elias Valtonen,d_post_per100,0,40,0,0.5992,1.58061,0.43519
 25271,Elias Valtonen,d_rim_contest_per100,5,40,12.5,8.72532,3.35572,0.47456
 25271,Elias Valtonen,d_scr_depth,4.56582,2,2.28291,3.38055,2.07065,0.28846
-25271,Elias Valtonen,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 25271,Elias Valtonen,d_scr_drop_share,0,2,0,0.37967,0.37537,0.10463
+25271,Elias Valtonen,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 25271,Elias Valtonen,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 25271,Elias Valtonen,d_speed,11042.31759,2141,5.15755,5.01165,0.28988,0.70709
 25271,Elias Valtonen,d_switch_per100,16,40,40,35.43334,8.69595,0.4154
@@ -8180,8 +8180,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59090,Emanuel Ion Cate,d_post_per100,3,70,4.28571,2.9125,1.19483,0.57417
 59090,Emanuel Ion Cate,d_rim_contest_per100,3,70,4.28571,4.68501,2.53669,0.61249
 59090,Emanuel Ion Cate,d_scr_depth,214.86363,27,7.95791,7.3195,0.56356,0.84551
-59090,Emanuel Ion Cate,d_scr_show_share,5,27,0.18519,0.24359,0.09398,0.72921
 59090,Emanuel Ion Cate,d_scr_drop_share,16,27,0.59259,0.5272,0.10216,0.61204
+59090,Emanuel Ion Cate,d_scr_show_share,5,27,0.18519,0.24359,0.09398,0.72921
 59090,Emanuel Ion Cate,d_scr_switch_share,3,27,0.11111,0.12785,0.06926,0.71161
 59090,Emanuel Ion Cate,d_speed,13227.26397,3350,3.94844,4.09727,0.23174,0.79067
 59090,Emanuel Ion Cate,d_switch_per100,29,66,43.93939,38.53027,6.76979,0.53969
@@ -8310,8 +8310,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59126,Emir Sulejmanovic,d_post_per100,1,23,4.34783,2.07003,2.08444,0.30702
 59126,Emir Sulejmanovic,d_rim_contest_per100,2,23,8.69565,6.47129,4.42539,0.34181
 59126,Emir Sulejmanovic,d_scr_depth,26.23053,11,2.38459,2.83075,0.88293,0.69037
-59126,Emir Sulejmanovic,d_scr_show_share,9,11,0.81818,0.61918,0.14724,0.52315
 59126,Emir Sulejmanovic,d_scr_drop_share,1,11,0.09091,0.2937,0.16006,0.39125
+59126,Emir Sulejmanovic,d_scr_show_share,9,11,0.81818,0.61918,0.14724,0.52315
 59126,Emir Sulejmanovic,d_scr_switch_share,1,11,0.09091,0.12993,0.10851,0.50132
 59126,Emir Sulejmanovic,d_speed,7240.51058,1477,4.90217,4.8111,0.349,0.62481
 59126,Emir Sulejmanovic,d_switch_per100,12,22,54.54545,38.47065,11.72562,0.281
@@ -8440,8 +8440,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 25182,Eric Vila,d_post_per100,1,45,2.22222,1.60012,1.49021,0.46433
 25182,Eric Vila,d_rim_contest_per100,2,45,4.44444,4.87681,3.1638,0.50399
 25182,Eric Vila,d_scr_depth,33.20202,6,5.53367,4.76292,1.19549,0.54878
-25182,Eric Vila,d_scr_show_share,2,6,0.33333,0.37558,0.19937,0.37438
 25182,Eric Vila,d_scr_drop_share,3,6,0.5,0.44375,0.21672,0.25957
+25182,Eric Vila,d_scr_show_share,2,6,0.33333,0.37558,0.19937,0.37438
 25182,Eric Vila,d_scr_switch_share,1,6,0.16667,0.16828,0.14692,0.35415
 25182,Eric Vila,d_speed,9195.64224,2474,3.71691,3.96564,0.26966,0.73611
 25182,Eric Vila,d_switch_per100,13,41,31.70732,31.98568,8.58925,0.42141
@@ -8610,8 +8610,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 15780,Erik Stevenson,d_post_per100,0,39,0,0.60579,1.60074,0.42898
 15780,Erik Stevenson,d_rim_contest_per100,4,39,10.25641,7.62943,3.39847,0.46825
 15780,Erik Stevenson,d_scr_depth,4.30744,1,4.30744,3.90676,2.92834,0.16854
-15780,Erik Stevenson,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 15780,Erik Stevenson,d_scr_drop_share,1,1,1,0.45583,0.53085,0.0552
+15780,Erik Stevenson,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 15780,Erik Stevenson,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 15780,Erik Stevenson,d_speed,9129.43943,1517,6.01809,5.51682,0.34437,0.63106
 15780,Erik Stevenson,d_switch_per100,19,37,51.35135,39.78843,9.04162,0.3966
@@ -8740,8 +8740,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 28032,Ethan Happ,d_post_per100,0,61,0,0.48776,1.27994,0.54023
 28032,Ethan Happ,d_rim_contest_per100,0,61,0,2.23616,2.71738,0.57936
 28032,Ethan Happ,d_scr_depth,146.968,35,4.19909,4.15294,0.49498,0.87646
-28032,Ethan Happ,d_scr_show_share,12,35,0.34286,0.35577,0.08255,0.77732
 28032,Ethan Happ,d_scr_drop_share,16,35,0.45714,0.44627,0.08973,0.67159
+28032,Ethan Happ,d_scr_show_share,12,35,0.34286,0.35577,0.08255,0.77732
 28032,Ethan Happ,d_scr_switch_share,7,35,0.2,0.19266,0.06083,0.76183
 28032,Ethan Happ,d_speed,14636.03157,3154,4.64047,4.64463,0.23883,0.78052
 28032,Ethan Happ,d_switch_per100,20,56,35.71429,33.94675,7.34942,0.4987
@@ -8870,8 +8870,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 22724,Eugene Omoruyi,d_post_per100,1,41,2.43902,1.66901,1.56121,0.44127
 22724,Eugene Omoruyi,d_rim_contest_per100,2,41,4.87805,5.10553,3.31455,0.48072
 22724,Eugene Omoruyi,d_scr_depth,24.6653,8,3.08316,3.36634,1.03533,0.61855
-22724,Eugene Omoruyi,d_scr_show_share,0,8,0,0.22296,0.17266,0.44379
 22724,Eugene Omoruyi,d_scr_drop_share,4,8,0.5,0.44823,0.18768,0.31853
+22724,Eugene Omoruyi,d_scr_show_share,0,8,0,0.22296,0.17266,0.44379
 22724,Eugene Omoruyi,d_scr_switch_share,4,8,0.5,0.30889,0.12724,0.42234
 22724,Eugene Omoruyi,d_speed,8736.98033,2534,3.4479,3.76201,0.26645,0.74074
 22724,Eugene Omoruyi,d_switch_per100,7,38,18.42105,26.64018,8.92186,0.403
@@ -9000,8 +9000,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 34982,Facundo Campazzo,d_post_per100,0,67,0,0.46315,1.22128,0.56343
 34982,Facundo Campazzo,d_rim_contest_per100,0,67,0,2.1156,2.59286,0.60204
 34982,Facundo Campazzo,d_scr_depth,12.09462,2,6.04731,4.46643,2.07065,0.28846
-34982,Facundo Campazzo,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 34982,Facundo Campazzo,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+34982,Facundo Campazzo,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 34982,Facundo Campazzo,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 34982,Facundo Campazzo,d_speed,21459.23975,4272,5.02323,4.96069,0.20521,0.82808
 34982,Facundo Campazzo,d_switch_per100,15,62,24.19355,27.99813,6.98475,0.52412
@@ -9210,8 +9210,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 28410,Francisco Alonso,d_post_per100,0,123,0,0.31487,0.90137,0.7032
 28410,Francisco Alonso,d_rim_contest_per100,4,123,3.25203,3.79848,1.91365,0.73526
 28410,Francisco Alonso,d_scr_depth,12.46703,2,6.23352,4.52014,2.07065,0.28846
-28410,Francisco Alonso,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 28410,Francisco Alonso,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+28410,Francisco Alonso,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 28410,Francisco Alonso,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 28410,Francisco Alonso,d_speed,26854.75419,5932,4.5271,4.54431,0.17415,0.86993
 28410,Francisco Alonso,d_switch_per100,30,113,26.54867,28.42399,5.17378,0.66748
@@ -9340,8 +9340,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59119,Francisco Guerra,d_post_per100,0,31,0,0.66424,1.79545,0.37388
 59119,Francisco Guerra,d_rim_contest_per100,5,31,16.12903,9.76835,3.81184,0.41175
 59119,Francisco Guerra,d_scr_depth,133.8497,14,9.56069,8.06631,0.78263,0.73943
-59119,Francisco Guerra,d_scr_show_share,0,14,0,0.16728,0.13052,0.58269
 59119,Francisco Guerra,d_scr_drop_share,14,14,1,0.68318,0.14188,0.44994
+59119,Francisco Guerra,d_scr_show_share,0,14,0,0.16728,0.13052,0.58269
 59119,Francisco Guerra,d_scr_switch_share,0,14,0,0.07421,0.09618,0.5613
 59119,Francisco Guerra,d_speed,4084.74448,1111,3.67664,4.11292,0.4024,0.55608
 59119,Francisco Guerra,d_switch_per100,9,30,30,31.42761,10.04122,0.34765
@@ -9510,8 +9510,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 58361,Gabriel Olaseni,d_post_per100,1,60,1.66667,1.38566,1.29056,0.53613
 58361,Gabriel Olaseni,d_rim_contest_per100,7,60,11.66667,8.96977,2.73994,0.57533
 58361,Gabriel Olaseni,d_scr_depth,237.95191,42,5.66552,5.47211,0.45185,0.89489
-58361,Gabriel Olaseni,d_scr_show_share,16,42,0.38095,0.38479,0.07535,0.80728
 58361,Gabriel Olaseni,d_scr_drop_share,18,42,0.42857,0.42726,0.08191,0.71048
+58361,Gabriel Olaseni,d_scr_show_share,16,42,0.38095,0.38479,0.07535,0.80728
 58361,Gabriel Olaseni,d_scr_switch_share,8,42,0.19048,0.18607,0.05553,0.79332
 58361,Gabriel Olaseni,d_speed,14880.36488,3211,4.63418,4.63965,0.2367,0.78357
 58361,Gabriel Olaseni,d_switch_per100,18,58,31.03448,31.60283,7.22159,0.50747
@@ -9640,8 +9640,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59175,Gabriele Procida,d_post_per100,1,39,2.5641,1.70572,1.60074,0.42898
 59175,Gabriele Procida,d_rim_contest_per100,1,39,2.5641,4.02748,3.39847,0.46825
 59175,Gabriele Procida,d_scr_depth,0,0,,3.82554,Inf,0
-59175,Gabriele Procida,d_scr_show_share,0,0,,0.40086,Inf,0
 59175,Gabriele Procida,d_scr_drop_share,0,0,,0.42403,Inf,0
+59175,Gabriele Procida,d_scr_show_share,0,0,,0.40086,Inf,0
 59175,Gabriele Procida,d_scr_switch_share,0,0,,0.16916,Inf,0
 59175,Gabriele Procida,d_speed,9745.40482,2305,4.22794,4.34784,0.27937,0.72214
 59175,Gabriele Procida,d_switch_per100,3,35,8.57143,23.13411,9.29636,0.38338
@@ -9810,8 +9810,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59118,Giorgi Shermadini,d_post_per100,1,61,1.63934,1.37338,1.27994,0.54023
 59118,Giorgi Shermadini,d_rim_contest_per100,7,61,11.47541,8.88458,2.71738,0.57936
 59118,Giorgi Shermadini,d_scr_depth,171.13112,28,6.11183,5.76934,0.5534,0.8502
-59118,Giorgi Shermadini,d_scr_show_share,10,28,0.35714,0.36867,0.09229,0.73633
 59118,Giorgi Shermadini,d_scr_drop_share,17,28,0.60714,0.53768,0.10032,0.62064
+59118,Giorgi Shermadini,d_scr_show_share,10,28,0.35714,0.36867,0.09229,0.73633
 59118,Giorgi Shermadini,d_scr_switch_share,1,28,0.03571,0.07321,0.06801,0.71902
 59118,Giorgi Shermadini,d_speed,11685.03266,2553,4.57698,4.59824,0.26546,0.74217
 59118,Giorgi Shermadini,d_switch_per100,18,59,30.50847,31.32872,7.16013,0.51174
@@ -9940,8 +9940,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59134,Gonzalo Corbalan,d_post_per100,1,50,2,1.52162,1.41374,0.49061
 59134,Gonzalo Corbalan,d_rim_contest_per100,0,50,0,2.49704,3.00145,0.53029
 59134,Gonzalo Corbalan,d_scr_depth,0,0,,3.82554,Inf,0
-59134,Gonzalo Corbalan,d_scr_show_share,0,0,,0.40086,Inf,0
 59134,Gonzalo Corbalan,d_scr_drop_share,0,0,,0.42403,Inf,0
+59134,Gonzalo Corbalan,d_scr_show_share,0,0,,0.40086,Inf,0
 59134,Gonzalo Corbalan,d_scr_switch_share,0,0,,0.16916,Inf,0
 59134,Gonzalo Corbalan,d_speed,10671.64395,2342,4.55664,4.58488,0.27716,0.72532
 59134,Gonzalo Corbalan,d_switch_per100,12,46,26.08696,29.44466,8.10901,0.44969
@@ -10070,8 +10070,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 18503,Grant Golden,d_post_per100,0,58,0,0.50107,1.31262,0.52768
 18503,Grant Golden,d_rim_contest_per100,6,58,10.34483,8.16753,2.78678,0.56703
 18503,Grant Golden,d_scr_depth,74.00289,18,4.11127,4.04981,0.69022,0.78488
-18503,Grant Golden,d_scr_show_share,3,17,0.17647,0.25972,0.11844,0.62901
 18503,Grant Golden,d_scr_drop_share,11,17,0.64706,0.53517,0.12875,0.49831
+18503,Grant Golden,d_scr_show_share,3,17,0.17647,0.25972,0.11844,0.62901
 18503,Grant Golden,d_scr_switch_share,3,17,0.17647,0.17361,0.08728,0.6084
 18503,Grant Golden,d_speed,13458.09873,2987,4.50556,4.54079,0.24542,0.77106
 18503,Grant Golden,d_switch_per100,18,55,32.72727,32.45471,7.41593,0.49419
@@ -10200,8 +10200,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59191,Guillem Ferrando Porro,d_post_per100,0,13,0,0.84842,2.77257,0.20026
 59191,Guillem Ferrando Porro,d_rim_contest_per100,1,13,7.69231,5.85533,5.88633,0.22692
 59191,Guillem Ferrando Porro,d_scr_depth,0,0,,3.82554,Inf,0
-59191,Guillem Ferrando Porro,d_scr_show_share,0,0,,0.40086,Inf,0
 59191,Guillem Ferrando Porro,d_scr_drop_share,0,0,,0.42403,Inf,0
+59191,Guillem Ferrando Porro,d_scr_show_share,0,0,,0.40086,Inf,0
 59191,Guillem Ferrando Porro,d_scr_switch_share,0,0,,0.16916,Inf,0
 59191,Guillem Ferrando Porro,d_speed,2771.66193,446,6.21449,5.17977,0.63512,0.33461
 59191,Guillem Ferrando Porro,d_switch_per100,3,11,27.27273,31.38488,16.58253,0.16346
@@ -10330,8 +10330,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59098,Guillem Vives,d_post_per100,0,16,0,0.81094,2.49916,0.23559
 59098,Guillem Vives,d_rim_contest_per100,1,16,6.25,5.56396,5.30586,0.26539
 59098,Guillem Vives,d_scr_depth,0,0,,3.82554,Inf,0
-59098,Guillem Vives,d_scr_show_share,0,0,,0.40086,Inf,0
 59098,Guillem Vives,d_scr_drop_share,0,0,,0.42403,Inf,0
+59098,Guillem Vives,d_scr_show_share,0,0,,0.40086,Inf,0
 59098,Guillem Vives,d_scr_switch_share,0,0,,0.16916,Inf,0
 59098,Guillem Vives,d_speed,3937.90147,776,5.07462,4.85318,0.48149,0.46665
 59098,Guillem Vives,d_switch_per100,0,16,0,25.06443,13.7495,0.22132
@@ -10580,8 +10580,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59136,Gytis Radzevicius,d_post_per100,1,40,2.5,1.68717,1.58061,0.43519
 59136,Gytis Radzevicius,d_rim_contest_per100,3,40,7.5,6.35251,3.35572,0.47456
 59136,Gytis Radzevicius,d_scr_depth,4.5919,1,4.5919,3.9547,2.92834,0.16854
-59136,Gytis Radzevicius,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59136,Gytis Radzevicius,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59136,Gytis Radzevicius,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59136,Gytis Radzevicius,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59136,Gytis Radzevicius,d_speed,11303.60705,2424,4.6632,4.6622,0.27243,0.73213
 59136,Gytis Radzevicius,d_switch_per100,9,39,23.07692,28.45941,8.80673,0.40926
@@ -10790,8 +10790,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59121,Hector Alderete Diaz,d_post_per100,1,9,11.11111,2.54579,3.33221,0.14775
 59121,Hector Alderete Diaz,d_rim_contest_per100,0,9,0,4.41826,7.07448,0.16889
 59121,Hector Alderete Diaz,d_scr_depth,0.26353,1,0.26353,3.22521,2.92834,0.16854
-59121,Hector Alderete Diaz,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59121,Hector Alderete Diaz,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59121,Hector Alderete Diaz,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59121,Hector Alderete Diaz,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59121,Hector Alderete Diaz,d_speed,1123.13073,215,5.22386,4.76957,0.91475,0.19512
 59121,Hector Alderete Diaz,d_switch_per100,0,9,0,27.75156,18.33267,0.13784
@@ -10920,8 +10920,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 34905,Henri Drell,d_post_per100,0,32,0,0.65632,1.76717,0.38134
 34905,Henri Drell,d_rim_contest_per100,2,32,6.25,5.70785,3.75181,0.41946
 34905,Henri Drell,d_scr_depth,22.84425,7,3.26346,3.49583,1.10681,0.58659
-34905,Henri Drell,d_scr_show_share,2,7,0.28571,0.35352,0.18458,0.41112
 34905,Henri Drell,d_scr_drop_share,4,7,0.57143,0.46682,0.20064,0.29027
+34905,Henri Drell,d_scr_show_share,2,7,0.28571,0.35352,0.18458,0.41112
 34905,Henri Drell,d_scr_switch_share,1,7,0.14286,0.1589,0.13602,0.39015
 34905,Henri Drell,d_speed,6692.55662,1480,4.522,4.5735,0.34865,0.62529
 34905,Henri Drell,d_switch_per100,10,29,34.48276,32.9685,10.21287,0.34
@@ -11050,8 +11050,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59036,Howard Sant-Roos,d_post_per100,2,54,3.7037,2.40831,1.36037,0.50985
 59036,Howard Sant-Roos,d_rim_contest_per100,0,54,0,2.39542,2.88815,0.5494
 59036,Howard Sant-Roos,d_scr_depth,9.67637,3,3.22546,3.59862,1.69068,0.37815
-59036,Howard Sant-Roos,d_scr_show_share,1,3,0.33333,0.38531,0.28195,0.2303
 59036,Howard Sant-Roos,d_scr_drop_share,1,3,0.33333,0.4105,0.30649,0.14914
+59036,Howard Sant-Roos,d_scr_show_share,1,3,0.33333,0.38531,0.28195,0.2303
 59036,Howard Sant-Roos,d_scr_switch_share,1,3,0.33333,0.20449,0.20778,0.21518
 59036,Howard Sant-Roos,d_speed,13957.29954,3010,4.63698,4.64209,0.24448,0.77241
 59036,Howard Sant-Roos,d_switch_per100,26,51,50.98039,41.12088,7.70126,0.47533
@@ -11180,8 +11180,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59183,Hugo Benitez,d_post_per100,0,67,0,0.46315,1.22128,0.56343
 59183,Hugo Benitez,d_rim_contest_per100,1,67,1.49254,3.01417,2.59286,0.60204
 59183,Hugo Benitez,d_scr_depth,0,0,,3.82554,Inf,0
-59183,Hugo Benitez,d_scr_show_share,0,0,,0.40086,Inf,0
 59183,Hugo Benitez,d_scr_drop_share,0,0,,0.42403,Inf,0
+59183,Hugo Benitez,d_scr_show_share,0,0,,0.40086,Inf,0
 59183,Hugo Benitez,d_scr_switch_share,0,0,,0.16916,Inf,0
 59183,Hugo Benitez,d_speed,19593.71531,3533,5.54591,5.36803,0.22566,0.79934
 59183,Hugo Benitez,d_switch_per100,15,63,23.80952,27.76343,6.9291,0.52811
@@ -11430,8 +11430,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35475,Isaac Nogues,d_post_per100,0,12,0,0.8617,2.88578,0.18775
 35475,Isaac Nogues,d_rim_contest_per100,0,12,0,4.18278,6.12668,0.21319
 35475,Isaac Nogues,d_scr_depth,0,0,,3.82554,Inf,0
-35475,Isaac Nogues,d_scr_show_share,0,0,,0.40086,Inf,0
 35475,Isaac Nogues,d_scr_drop_share,0,0,,0.42403,Inf,0
+35475,Isaac Nogues,d_scr_show_share,0,0,,0.40086,Inf,0
 35475,Isaac Nogues,d_scr_switch_share,0,0,,0.16916,Inf,0
 35475,Isaac Nogues,d_speed,4135.73315,742,5.57376,5.07594,0.4924,0.45552
 35475,Isaac Nogues,d_switch_per100,4,11,36.36364,32.87091,16.58253,0.16346
@@ -11600,8 +11600,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 15347,Isaiah Wong,d_post_per100,2,112,1.78571,1.55615,0.94459,0.68328
 15347,Isaiah Wong,d_rim_contest_per100,6,112,5.35714,5.34552,2.00543,0.71662
 15347,Isaiah Wong,d_scr_depth,0,0,,3.82554,Inf,0
-15347,Isaiah Wong,d_scr_show_share,0,0,,0.40086,Inf,0
 15347,Isaiah Wong,d_scr_drop_share,0,0,,0.42403,Inf,0
+15347,Isaiah Wong,d_scr_show_share,0,0,,0.40086,Inf,0
 15347,Isaiah Wong,d_scr_switch_share,0,0,,0.16916,Inf,0
 15347,Isaiah Wong,d_speed,27032.02224,5896,4.58481,4.59457,0.17468,0.86924
 15347,Isaiah Wong,d_switch_per100,28,109,25.68807,27.90186,5.26785,0.65943
@@ -11730,8 +11730,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 25326,Ivan Aurrecoechea,d_post_per100,0,15,0,0.82306,2.58112,0.22417
 25326,Ivan Aurrecoechea,d_rim_contest_per100,2,15,13.33333,7.34449,5.47987,0.253
 25326,Ivan Aurrecoechea,d_scr_depth,6.17181,7,0.88169,2.09871,1.10681,0.58659
-25326,Ivan Aurrecoechea,d_scr_show_share,5,7,0.71429,0.52972,0.18458,0.41112
 25326,Ivan Aurrecoechea,d_scr_drop_share,2,7,0.28571,0.38388,0.20064,0.29027
+25326,Ivan Aurrecoechea,d_scr_show_share,5,7,0.71429,0.52972,0.18458,0.41112
 25326,Ivan Aurrecoechea,d_scr_switch_share,0,7,0,0.10316,0.13602,0.39015
 25326,Ivan Aurrecoechea,d_speed,2489.20597,448,5.55626,4.96042,0.6337,0.3356
 25326,Ivan Aurrecoechea,d_switch_per100,5,15,33.33333,32.4293,14.20043,0.2104
@@ -11860,8 +11860,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59386,Ivan Cruz Uceda,d_post_per100,0,7,0,0.93483,3.77837,0.11882
 59386,Ivan Cruz Uceda,d_rim_contest_per100,1,7,14.28571,6.54032,8.02171,0.13648
 59386,Ivan Cruz Uceda,d_scr_depth,-0.30928,1,-0.30928,3.12867,2.92834,0.16854
-59386,Ivan Cruz Uceda,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59386,Ivan Cruz Uceda,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59386,Ivan Cruz Uceda,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59386,Ivan Cruz Uceda,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59386,Ivan Cruz Uceda,d_speed,1173.43655,210,5.58779,4.83717,0.92557,0.19145
 59386,Ivan Cruz Uceda,d_switch_per100,2,7,28.57143,31.78839,20.7873,0.1106
@@ -12110,8 +12110,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59116,Jaime Fernandez Bernabe,d_post_per100,0,39,0,0.60579,1.60074,0.42898
 59116,Jaime Fernandez Bernabe,d_rim_contest_per100,0,39,0,2.82683,3.39847,0.46825
 59116,Jaime Fernandez Bernabe,d_scr_depth,2.27154,2,1.13577,3.04965,2.07065,0.28846
-59116,Jaime Fernandez Bernabe,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59116,Jaime Fernandez Bernabe,d_scr_drop_share,0,2,0,0.37967,0.37537,0.10463
+59116,Jaime Fernandez Bernabe,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59116,Jaime Fernandez Bernabe,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 59116,Jaime Fernandez Bernabe,d_speed,9529.83744,1700,5.60579,5.28134,0.32531,0.65715
 59116,Jaime Fernandez Bernabe,d_switch_per100,19,39,48.71795,38.95336,8.80673,0.40926
@@ -12240,8 +12240,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59527,Jaime Fernandez Manzanares,d_post_per100,0,35,0,0.63367,1.68974,0.4027
 59527,Jaime Fernandez Manzanares,d_rim_contest_per100,3,35,8.57143,6.7531,3.58742,0.44143
 59527,Jaime Fernandez Manzanares,d_scr_depth,5.47467,2,2.73733,3.51164,2.07065,0.28846
-59527,Jaime Fernandez Manzanares,d_scr_show_share,2,2,1,0.5005,0.34531,0.1663
 59527,Jaime Fernandez Manzanares,d_scr_drop_share,0,2,0,0.37967,0.37537,0.10463
+59527,Jaime Fernandez Manzanares,d_scr_show_share,2,2,1,0.5005,0.34531,0.1663
 59527,Jaime Fernandez Manzanares,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 59527,Jaime Fernandez Manzanares,d_speed,5750.73952,1416,4.06126,4.29163,0.35644,0.61487
 59527,Jaime Fernandez Manzanares,d_switch_per100,14,34,41.17647,35.57288,9.43208,0.37655
@@ -12370,8 +12370,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59141,Jaime Pradilla,d_post_per100,1,56,1.78571,1.43702,1.33586,0.51893
 59141,Jaime Pradilla,d_rim_contest_per100,1,56,1.78571,3.34477,2.8361,0.55839
 59141,Jaime Pradilla,d_scr_depth,48.19744,12,4.01645,3.96083,0.84534,0.70866
-59141,Jaime Pradilla,d_scr_show_share,7,12,0.58333,0.50027,0.14097,0.5448
 59141,Jaime Pradilla,d_scr_drop_share,5,12,0.41667,0.421,0.15324,0.41216
+59141,Jaime Pradilla,d_scr_show_share,7,12,0.58333,0.50027,0.14097,0.5448
 59141,Jaime Pradilla,d_scr_switch_share,0,12,0,0.08068,0.10389,0.52306
 59141,Jaime Pradilla,d_speed,17652.68866,3784,4.66509,4.66402,0.21804,0.81012
 59141,Jaime Pradilla,d_switch_per100,10,52,19.23077,25.96643,7.62685,0.48018
@@ -12580,8 +12580,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35326,James Webb,d_post_per100,0,51,0,0.53515,1.39981,0.49556
 35326,James Webb,d_rim_contest_per100,3,51,5.88235,5.61918,2.97188,0.53522
 35326,James Webb,d_scr_depth,22.54004,8,2.81751,3.20202,1.03533,0.61855
-35326,James Webb,d_scr_show_share,5,8,0.625,0.50033,0.17266,0.44379
 35326,James Webb,d_scr_drop_share,2,8,0.25,0.3686,0.18768,0.31853
+35326,James Webb,d_scr_show_share,5,8,0.625,0.50033,0.17266,0.44379
 35326,James Webb,d_scr_switch_share,1,8,0.125,0.15051,0.12724,0.42234
 35326,James Webb,d_speed,12088.6741,2671,4.5259,4.55919,0.25953,0.75072
 35326,James Webb,d_switch_per100,18,48,37.5,34.63303,7.93828,0.46024
@@ -12870,8 +12870,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59144,Jean Claudio Montero,d_post_per100,0,61,0,0.48776,1.27994,0.54023
 59144,Jean Claudio Montero,d_rim_contest_per100,1,61,1.63934,3.18593,2.71738,0.57936
 59144,Jean Claudio Montero,d_scr_depth,2.20796,2,1.10398,3.04048,2.07065,0.28846
-59144,Jean Claudio Montero,d_scr_show_share,2,2,1,0.5005,0.34531,0.1663
 59144,Jean Claudio Montero,d_scr_drop_share,0,2,0,0.37967,0.37537,0.10463
+59144,Jean Claudio Montero,d_scr_show_share,2,2,1,0.5005,0.34531,0.1663
 59144,Jean Claudio Montero,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 59144,Jean Claudio Montero,d_speed,17623.24234,3528,4.99525,4.92779,0.22582,0.79911
 59144,Jean Claudio Montero,d_switch_per100,14,58,24.13793,28.10306,7.22159,0.50747
@@ -13000,8 +13000,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 18363,Jermaine Samuels,d_post_per100,0,71,0,0.44807,1.18638,0.57764
 18363,Jermaine Samuels,d_rim_contest_per100,2,71,2.8169,3.77698,2.51876,0.61585
 18363,Jermaine Samuels,d_scr_depth,29.54532,6,4.92422,4.42847,1.19549,0.54878
-18363,Jermaine Samuels,d_scr_show_share,1,6,0.16667,0.31318,0.19937,0.37438
 18363,Jermaine Samuels,d_scr_drop_share,3,6,0.5,0.44375,0.21672,0.25957
+18363,Jermaine Samuels,d_scr_show_share,1,6,0.16667,0.31318,0.19937,0.37438
 18363,Jermaine Samuels,d_scr_switch_share,2,6,0.33333,0.2273,0.14692,0.35415
 18363,Jermaine Samuels,d_speed,13307.27394,3797,3.50468,3.72334,0.21767,0.81065
 18363,Jermaine Samuels,d_switch_per100,26,65,40,36.37458,6.82166,0.53589
@@ -13170,8 +13170,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 22895,Jhivvan Jameel Jackson Melendez,d_post_per100,0,58,0,0.50107,1.31262,0.52768
 22895,Jhivvan Jameel Jackson Melendez,d_rim_contest_per100,2,58,3.44828,4.257,2.78678,0.56703
 22895,Jhivvan Jameel Jackson Melendez,d_scr_depth,0,0,,3.82554,Inf,0
-22895,Jhivvan Jameel Jackson Melendez,d_scr_show_share,0,0,,0.40086,Inf,0
 22895,Jhivvan Jameel Jackson Melendez,d_scr_drop_share,0,0,,0.42403,Inf,0
+22895,Jhivvan Jameel Jackson Melendez,d_scr_show_share,0,0,,0.40086,Inf,0
 22895,Jhivvan Jameel Jackson Melendez,d_scr_switch_share,0,0,,0.16916,Inf,0
 22895,Jhivvan Jameel Jackson Melendez,d_speed,14948.26624,3308,4.51882,4.54855,0.2332,0.78857
 22895,Jhivvan Jameel Jackson Melendez,d_switch_per100,14,53,26.41509,29.38873,7.55456,0.48493
@@ -13300,8 +13300,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59112,Joan Sastre,d_post_per100,0,31,0,0.66424,1.79545,0.37388
 59112,Joan Sastre,d_rim_contest_per100,2,31,6.45161,5.78366,3.81184,0.41175
 59112,Joan Sastre,d_scr_depth,8.85579,1,8.85579,4.67333,2.92834,0.16854
-59112,Joan Sastre,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59112,Joan Sastre,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59112,Joan Sastre,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59112,Joan Sastre,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59112,Joan Sastre,d_speed,4317.87348,854,5.05606,4.854,0.45898,0.49055
 59112,Joan Sastre,d_switch_per100,5,30,16.66667,26.79224,10.04122,0.34765
@@ -13430,8 +13430,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59208,Joaquin Nazar Rodriguez Olivera,d_post_per100,0,44,0,0.57421,1.50705,0.45874
 59208,Joaquin Nazar Rodriguez Olivera,d_rim_contest_per100,3,44,6.81818,6.0647,3.19956,0.49837
 59208,Joaquin Nazar Rodriguez Olivera,d_scr_depth,4.41967,1,4.41967,3.92567,2.92834,0.16854
-59208,Joaquin Nazar Rodriguez Olivera,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59208,Joaquin Nazar Rodriguez Olivera,d_scr_drop_share,1,1,1,0.45583,0.53085,0.0552
+59208,Joaquin Nazar Rodriguez Olivera,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59208,Joaquin Nazar Rodriguez Olivera,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59208,Joaquin Nazar Rodriguez Olivera,d_speed,10722.00642,2232,4.80377,4.76273,0.28391,0.71563
 59208,Joaquin Nazar Rodriguez Olivera,d_switch_per100,21,43,48.83721,39.39837,8.38712,0.43306
@@ -13600,8 +13600,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59164,Joel Parra Lopez,d_post_per100,0,42,0,0.58644,1.54251,0.44722
 59164,Joel Parra Lopez,d_rim_contest_per100,1,42,2.38095,3.88745,3.27485,0.48674
 59164,Joel Parra Lopez,d_scr_depth,0,0,,3.82554,Inf,0
-59164,Joel Parra Lopez,d_scr_show_share,0,0,,0.40086,Inf,0
 59164,Joel Parra Lopez,d_scr_drop_share,0,0,,0.42403,Inf,0
+59164,Joel Parra Lopez,d_scr_show_share,0,0,,0.40086,Inf,0
 59164,Joel Parra Lopez,d_scr_switch_share,0,0,,0.16916,Inf,0
 59164,Joel Parra Lopez,d_speed,10409.80564,2429,4.28563,4.38562,0.27215,0.73253
 59164,Joel Parra Lopez,d_switch_per100,13,40,32.5,32.31785,8.69595,0.4154
@@ -13730,8 +13730,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 23482,Joel Soriano,d_post_per100,0,57,0,0.50567,1.32409,0.52335
 23482,Joel Soriano,d_rim_contest_per100,4,57,7.01754,6.2736,2.81111,0.56275
 23482,Joel Soriano,d_scr_depth,97.67638,25,3.90706,3.89362,0.58567,0.83519
-23482,Joel Soriano,d_scr_show_share,7,25,0.28,0.3146,0.09767,0.71374
 23482,Joel Soriano,d_scr_drop_share,15,25,0.6,0.52849,0.10617,0.59361
+23482,Joel Soriano,d_scr_show_share,7,25,0.28,0.3146,0.09767,0.71374
 23482,Joel Soriano,d_scr_switch_share,3,25,0.12,0.13497,0.07198,0.69557
 23482,Joel Soriano,d_speed,11255.28964,2448,4.59775,4.61416,0.27109,0.73405
 23482,Joel Soriano,d_switch_per100,20,54,37.03704,34.56232,7.48428,0.4896
@@ -13900,8 +13900,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 24684,Jon Axel Gudmundsson,d_post_per100,0,59,0,0.49655,1.30145,0.53194
 24684,Jon Axel Gudmundsson,d_rim_contest_per100,5,59,8.47458,7.12029,2.76306,0.57122
 24684,Jon Axel Gudmundsson,d_scr_depth,6.69226,2,3.34613,3.68725,2.07065,0.28846
-24684,Jon Axel Gudmundsson,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 24684,Jon Axel Gudmundsson,d_scr_drop_share,0,2,0,0.37967,0.37537,0.10463
+24684,Jon Axel Gudmundsson,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 24684,Jon Axel Gudmundsson,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 24684,Jon Axel Gudmundsson,d_speed,17080.46489,3195,5.346,5.19683,0.23729,0.78272
 24684,Jon Axel Gudmundsson,d_switch_per100,33,56,58.92857,45.5236,7.34942,0.4987
@@ -14030,8 +14030,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 24504,Jonah Radebaugh,d_post_per100,0,36,0,0.62646,1.6661,0.40949
 24504,Jonah Radebaugh,d_rim_contest_per100,2,36,5.55556,5.42348,3.53724,0.44838
 24504,Jonah Radebaugh,d_scr_depth,7.75299,3,2.58433,3.35618,1.69068,0.37815
-24504,Jonah Radebaugh,d_scr_show_share,1,3,0.33333,0.38531,0.28195,0.2303
 24504,Jonah Radebaugh,d_scr_drop_share,2,3,0.66667,0.46022,0.30649,0.14914
+24504,Jonah Radebaugh,d_scr_show_share,1,3,0.33333,0.38531,0.28195,0.2303
 24504,Jonah Radebaugh,d_scr_switch_share,0,3,0,0.13276,0.20778,0.21518
 24504,Jonah Radebaugh,d_speed,8396.82456,1984,4.23227,4.36424,0.30113,0.69107
 24504,Jonah Radebaugh,d_switch_per100,10,34,29.41176,31.14286,9.43208,0.37655
@@ -14160,8 +14160,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59125,Jonathan Barreiro,d_post_per100,0,51,0,0.53515,1.39981,0.49556
 59125,Jonathan Barreiro,d_rim_contest_per100,0,51,0,2.47083,2.97188,0.53522
 59125,Jonathan Barreiro,d_scr_depth,0,0,,3.82554,Inf,0
-59125,Jonathan Barreiro,d_scr_show_share,0,0,,0.40086,Inf,0
 59125,Jonathan Barreiro,d_scr_drop_share,0,0,,0.42403,Inf,0
+59125,Jonathan Barreiro,d_scr_show_share,0,0,,0.40086,Inf,0
 59125,Jonathan Barreiro,d_scr_switch_share,0,0,,0.16916,Inf,0
 59125,Jonathan Barreiro,d_speed,12178.62175,2832,4.30036,4.386,0.25204,0.76151
 59125,Jonathan Barreiro,d_switch_per100,11,49,22.44898,27.65599,7.85686,0.46537
@@ -14290,8 +14290,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59220,Jonathan Rousselle,d_post_per100,0,54,0,0.51999,1.36037,0.50985
 59220,Jonathan Rousselle,d_rim_contest_per100,3,54,5.55556,5.44767,2.88815,0.5494
 59220,Jonathan Rousselle,d_scr_depth,5.01207,2,2.50603,3.44492,2.07065,0.28846
-59220,Jonathan Rousselle,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 59220,Jonathan Rousselle,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+59220,Jonathan Rousselle,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 59220,Jonathan Rousselle,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 59220,Jonathan Rousselle,d_speed,15200.02969,2861,5.31284,5.15822,0.25076,0.76336
 59220,Jonathan Rousselle,d_switch_per100,22,52,42.30769,37.04748,7.62685,0.48018
@@ -14420,8 +14420,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59106,Jordan Sakho,d_post_per100,0,54,0,0.51999,1.36037,0.50985
 59106,Jordan Sakho,d_rim_contest_per100,6,54,11.11111,8.49992,2.88815,0.5494
 59106,Jordan Sakho,d_scr_depth,46.34411,26,1.78247,2.1083,0.5743,0.84052
-59106,Jordan Sakho,d_scr_show_share,20,26,0.76923,0.66671,0.09577,0.72169
 59106,Jordan Sakho,d_scr_drop_share,4,26,0.15385,0.2611,0.10411,0.60304
+59106,Jordan Sakho,d_scr_show_share,20,26,0.76923,0.66671,0.09577,0.72169
 59106,Jordan Sakho,d_scr_switch_share,2,26,0.07692,0.10424,0.07058,0.70381
 59106,Jordan Sakho,d_speed,11203.90046,2467,4.54151,4.5727,0.27004,0.73556
 59106,Jordan Sakho,d_switch_per100,19,50,38,34.92217,7.77789,0.4704
@@ -14550,8 +14550,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 63998,Jordan Walker,d_post_per100,0,23,0,0.73517,2.08444,0.30702
 63998,Jordan Walker,d_rim_contest_per100,1,23,4.34783,4.98514,4.42539,0.34181
 63998,Jordan Walker,d_scr_depth,2.89945,1,2.89945,3.66946,2.92834,0.16854
-63998,Jordan Walker,d_scr_show_share,0,0,,0.40086,Inf,0
 63998,Jordan Walker,d_scr_drop_share,0,0,,0.42403,Inf,0
+63998,Jordan Walker,d_scr_show_share,0,0,,0.40086,Inf,0
 63998,Jordan Walker,d_scr_switch_share,0,0,,0.16916,Inf,0
 63998,Jordan Walker,d_speed,6224.97377,1273,4.89,4.79533,0.37593,0.58938
 63998,Jordan Walker,d_switch_per100,9,19,47.36842,36.01905,12.61741,0.25235
@@ -14680,8 +14680,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59167,Jose Francisco Ortega Soriano,d_post_per100,0,56,0,0.51036,1.33586,0.51893
 59167,Jose Francisco Ortega Soriano,d_rim_contest_per100,2,56,3.57143,4.3419,2.8361,0.55839
 59167,Jose Francisco Ortega Soriano,d_scr_depth,4.64178,2,2.32089,3.39151,2.07065,0.28846
-59167,Jose Francisco Ortega Soriano,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59167,Jose Francisco Ortega Soriano,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+59167,Jose Francisco Ortega Soriano,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59167,Jose Francisco Ortega Soriano,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 59167,Jose Francisco Ortega Soriano,d_speed,15927.92947,2970,5.36294,5.20117,0.24612,0.77005
 59167,Jose Francisco Ortega Soriano,d_switch_per100,21,54,38.88889,35.469,7.48428,0.4896
@@ -14810,8 +14810,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59187,Jose Ignacio Vildoza,d_post_per100,0,35,0,0.63367,1.68974,0.4027
 59187,Jose Ignacio Vildoza,d_rim_contest_per100,1,35,2.85714,4.23066,3.58742,0.44143
 59187,Jose Ignacio Vildoza,d_scr_depth,0,0,,3.82554,Inf,0
-59187,Jose Ignacio Vildoza,d_scr_show_share,0,0,,0.40086,Inf,0
 59187,Jose Ignacio Vildoza,d_scr_drop_share,0,0,,0.42403,Inf,0
+59187,Jose Ignacio Vildoza,d_scr_show_share,0,0,,0.40086,Inf,0
 59187,Jose Ignacio Vildoza,d_scr_switch_share,0,0,,0.16916,Inf,0
 59187,Jose Ignacio Vildoza,d_speed,9115.68553,1840,4.95418,4.85832,0.31269,0.67476
 59187,Jose Ignacio Vildoza,d_switch_per100,11,34,32.35294,32.25037,9.43208,0.37655
@@ -14940,8 +14940,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59189,Josep Busquets,d_post_per100,1,54,1.85185,1.46415,1.36037,0.50985
 59189,Josep Busquets,d_rim_contest_per100,2,54,3.7037,4.43025,2.88815,0.5494
 59189,Josep Busquets,d_scr_depth,0,0,,3.82554,Inf,0
-59189,Josep Busquets,d_scr_show_share,0,0,,0.40086,Inf,0
 59189,Josep Busquets,d_scr_drop_share,0,0,,0.42403,Inf,0
+59189,Josep Busquets,d_scr_show_share,0,0,,0.40086,Inf,0
 59189,Josep Busquets,d_scr_switch_share,0,0,,0.16916,Inf,0
 59189,Josep Busquets,d_speed,12045.55929,2642,4.55926,4.58444,0.26095,0.74867
 59189,Josep Busquets,d_switch_per100,30,51,58.82353,44.84898,7.70126,0.47533
@@ -15070,8 +15070,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59140,Josep Puerto,d_post_per100,0,38,0,0.61252,1.62167,0.42263
 59140,Josep Puerto,d_rim_contest_per100,3,38,7.89474,6.5069,3.4429,0.46179
 59140,Josep Puerto,d_scr_depth,0,0,,3.82554,Inf,0
-59140,Josep Puerto,d_scr_show_share,0,0,,0.40086,Inf,0
 59140,Josep Puerto,d_scr_drop_share,0,0,,0.42403,Inf,0
+59140,Josep Puerto,d_scr_show_share,0,0,,0.40086,Inf,0
 59140,Josep Puerto,d_scr_switch_share,0,0,,0.16916,Inf,0
 59140,Josep Puerto,d_speed,9659.84064,2624,3.68134,3.92843,0.26184,0.74738
 59140,Josep Puerto,d_switch_per100,11,36,30.55556,31.5515,9.16634,0.39006
@@ -15240,8 +15240,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59221,Jovan Kljajic,d_post_per100,1,43,2.32558,1.63384,1.52447,0.45304
 59221,Jovan Kljajic,d_rim_contest_per100,2,43,4.65116,4.98855,3.23655,0.49262
 59221,Jovan Kljajic,d_scr_depth,3.82182,1,3.82182,3.82491,2.92834,0.16854
-59221,Jovan Kljajic,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59221,Jovan Kljajic,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59221,Jovan Kljajic,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59221,Jovan Kljajic,d_scr_switch_share,1,1,1,0.23873,0.35988,0.08374
 59221,Jovan Kljajic,d_speed,9094.71841,2167,4.19692,4.33124,0.28813,0.70958
 59221,Jovan Kljajic,d_switch_per100,14,42,33.33333,32.67763,8.48638,0.42729
@@ -15370,8 +15370,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59192,Juan Fernandez,d_post_per100,2,45,4.44444,2.63196,1.49021,0.46433
 59192,Juan Fernandez,d_rim_contest_per100,6,45,13.33333,9.35668,3.1638,0.50399
 59192,Juan Fernandez,d_scr_depth,29.129,4,7.28225,5.37331,1.46417,0.44776
-59192,Juan Fernandez,d_scr_show_share,1,4,0.25,0.35784,0.24417,0.28517
 59192,Juan Fernandez,d_scr_drop_share,3,4,0.75,0.48578,0.26543,0.18944
+59192,Juan Fernandez,d_scr_show_share,1,4,0.25,0.35784,0.24417,0.28517
 59192,Juan Fernandez,d_scr_switch_share,0,4,0,0.12388,0.17994,0.2677
 59192,Juan Fernandez,d_speed,8990.19573,2140,4.20103,4.33535,0.28994,0.70699
 59192,Juan Fernandez,d_switch_per100,20,41,48.78049,39.18044,8.58925,0.42141
@@ -15500,8 +15500,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59161,Juan Ignacio Marcos,d_post_per100,1,41,2.43902,1.66901,1.56121,0.44127
 59161,Juan Ignacio Marcos,d_rim_contest_per100,1,41,2.43902,3.93303,3.31455,0.48072
 59161,Juan Ignacio Marcos,d_scr_depth,1.05951,1,1.05951,3.35936,2.92834,0.16854
-59161,Juan Ignacio Marcos,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59161,Juan Ignacio Marcos,d_scr_drop_share,1,1,1,0.45583,0.53085,0.0552
+59161,Juan Ignacio Marcos,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59161,Juan Ignacio Marcos,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59161,Juan Ignacio Marcos,d_speed,14662.99909,2750,5.332,5.16799,0.25577,0.75614
 59161,Juan Ignacio Marcos,d_switch_per100,13,39,33.33333,32.65699,8.80673,0.40926
@@ -15630,8 +15630,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59290,Juan Nunez Garcia,d_post_per100,1,44,2.27273,1.61681,1.50705,0.45874
 59290,Juan Nunez Garcia,d_rim_contest_per100,1,44,2.27273,3.79939,3.19956,0.49837
 59290,Juan Nunez Garcia,d_scr_depth,2.00146,1,2.00146,3.51811,2.92834,0.16854
-59290,Juan Nunez Garcia,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59290,Juan Nunez Garcia,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59290,Juan Nunez Garcia,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59290,Juan Nunez Garcia,d_scr_switch_share,1,1,1,0.23873,0.35988,0.08374
 59290,Juan Nunez Garcia,d_speed,16502.69594,2952,5.59034,5.37528,0.24687,0.76897
 59290,Juan Nunez Garcia,d_switch_per100,25,42,59.52381,43.86866,8.48638,0.42729
@@ -15760,8 +15760,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59201,Juan Rubio,d_post_per100,0,18,0,0.78775,2.35623,0.25746
 59201,Juan Rubio,d_rim_contest_per100,3,18,16.66667,8.59619,5.00241,0.28898
 59201,Juan Rubio,d_scr_depth,4.67893,2,2.33946,3.39687,2.07065,0.28846
-59201,Juan Rubio,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 59201,Juan Rubio,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+59201,Juan Rubio,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 59201,Juan Rubio,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 59201,Juan Rubio,d_speed,3686.66116,757,4.87009,4.75645,0.4875,0.46049
 59201,Juan Rubio,d_switch_per100,6,16,37.5,33.36398,13.7495,0.22132
@@ -15890,8 +15890,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 58359,Justin Cobbs,d_post_per100,1,14,7.14286,2.35267,2.67171,0.2124
 58359,Justin Cobbs,d_rim_contest_per100,1,14,7.14286,5.75488,5.67221,0.24019
 58359,Justin Cobbs,d_scr_depth,2.98105,1,2.98105,3.68321,2.92834,0.16854
-58359,Justin Cobbs,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 58359,Justin Cobbs,d_scr_drop_share,1,1,1,0.45583,0.53085,0.0552
+58359,Justin Cobbs,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 58359,Justin Cobbs,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 58359,Justin Cobbs,d_speed,3858.44995,932,4.13997,4.39327,0.43935,0.5124
 58359,Justin Cobbs,d_switch_per100,6,14,42.85714,34.31327,14.69884,0.19917
@@ -16020,8 +16020,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 23056,Justin Jaworski,d_post_per100,1,80,1.25,1.17557,1.11766,0.60645
 23056,Justin Jaworski,d_rim_contest_per100,2,80,2.5,3.50348,2.37285,0.64367
 23056,Justin Jaworski,d_scr_depth,3.35122,1,3.35122,3.7456,2.92834,0.16854
-23056,Justin Jaworski,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 23056,Justin Jaworski,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+23056,Justin Jaworski,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 23056,Justin Jaworski,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 23056,Justin Jaworski,d_speed,18731.21428,4101,4.56747,4.58383,0.20945,0.82219
 23056,Justin Jaworski,d_switch_per100,14,76,18.42105,24.27931,6.3087,0.57448
@@ -16150,8 +16150,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 11845,Justin McKoy,d_post_per100,0,75,0,0.43395,1.15431,0.59095
 11845,Justin McKoy,d_rim_contest_per100,1,75,1.33333,2.81202,2.45067,0.62873
 11845,Justin McKoy,d_scr_depth,22.35704,8,2.79463,3.18787,1.03533,0.61855
-11845,Justin McKoy,d_scr_show_share,4,8,0.5,0.44486,0.17266,0.44379
 11845,Justin McKoy,d_scr_drop_share,2,8,0.25,0.3686,0.18768,0.31853
+11845,Justin McKoy,d_scr_show_share,4,8,0.5,0.44486,0.17266,0.44379
 11845,Justin McKoy,d_scr_switch_share,2,8,0.25,0.2033,0.12724,0.42234
 11845,Justin McKoy,d_speed,19242.62391,4212,4.56852,4.58434,0.20667,0.82606
 11845,Justin McKoy,d_switch_per100,24,69,34.78261,33.61706,6.62098,0.55071
@@ -16280,8 +16280,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 28857,Justin Wright-Foreman,d_post_per100,0,49,0,0.54576,1.42809,0.48556
 28857,Justin Wright-Foreman,d_rim_contest_per100,3,49,6.12245,5.73965,3.03192,0.52525
 28857,Justin Wright-Foreman,d_scr_depth,2.81918,1,2.81918,3.65593,2.92834,0.16854
-28857,Justin Wright-Foreman,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 28857,Justin Wright-Foreman,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+28857,Justin Wright-Foreman,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 28857,Justin Wright-Foreman,d_scr_switch_share,1,1,1,0.23873,0.35988,0.08374
 28857,Justin Wright-Foreman,d_speed,11254.47368,2421,4.64869,4.65157,0.2726,0.73188
 28857,Justin Wright-Foreman,d_switch_per100,13,46,28.26087,30.42224,8.10901,0.44969
@@ -16410,8 +16410,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 11247,Kameron Milton Allante Taylor,d_post_per100,0,54,0,0.51999,1.36037,0.50985
 11247,Kameron Milton Allante Taylor,d_rim_contest_per100,4,54,7.40741,6.46508,2.88815,0.5494
 11247,Kameron Milton Allante Taylor,d_scr_depth,2.68284,1,2.68284,3.63295,2.92834,0.16854
-11247,Kameron Milton Allante Taylor,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 11247,Kameron Milton Allante Taylor,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+11247,Kameron Milton Allante Taylor,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 11247,Kameron Milton Allante Taylor,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 11247,Kameron Milton Allante Taylor,d_speed,12068.9402,2874,4.19935,4.30785,0.25019,0.76418
 11247,Kameron Milton Allante Taylor,d_switch_per100,11,51,21.56863,27.14047,7.70126,0.47533
@@ -16540,8 +16540,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 15630,Kaodirichi Akobundu-Ehiogu,d_post_per100,1,54,1.85185,1.46415,1.36037,0.50985
 15630,Kaodirichi Akobundu-Ehiogu,d_rim_contest_per100,8,54,14.81481,10.53475,2.88815,0.5494
 15630,Kaodirichi Akobundu-Ehiogu,d_scr_depth,119.74475,24,4.98936,4.79092,0.59775,0.82949
-15630,Kaodirichi Akobundu-Ehiogu,d_scr_show_share,10,24,0.41667,0.41201,0.09968,0.70533
 15630,Kaodirichi Akobundu-Ehiogu,d_scr_drop_share,13,24,0.54167,0.4927,0.10836,0.58373
+15630,Kaodirichi Akobundu-Ehiogu,d_scr_show_share,10,24,0.41667,0.41201,0.09968,0.70533
 15630,Kaodirichi Akobundu-Ehiogu,d_scr_switch_share,1,24,0.04167,0.08159,0.07346,0.68685
 15630,Kaodirichi Akobundu-Ehiogu,d_speed,12615.23419,2560,4.92783,4.85877,0.26509,0.74269
 15630,Kaodirichi Akobundu-Ehiogu,d_switch_per100,5,54,9.25926,20.96219,7.48428,0.4896
@@ -16670,8 +16670,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 32336,Kassius Robertson,d_post_per100,3,109,2.75229,2.20661,0.9575,0.67738
 32336,Kassius Robertson,d_rim_contest_per100,1,109,0.91743,2.1883,2.03284,0.71108
 32336,Kassius Robertson,d_scr_depth,2.25367,3,0.75122,2.66299,1.69068,0.37815
-32336,Kassius Robertson,d_scr_show_share,2,3,0.66667,0.46208,0.28195,0.2303
 32336,Kassius Robertson,d_scr_drop_share,1,3,0.33333,0.4105,0.30649,0.14914
+32336,Kassius Robertson,d_scr_show_share,2,3,0.66667,0.46208,0.28195,0.2303
 32336,Kassius Robertson,d_scr_switch_share,0,3,0,0.13276,0.20778,0.21518
 32336,Kassius Robertson,d_speed,26694.05002,5722,4.66516,4.66439,0.17732,0.8658
 32336,Kassius Robertson,d_switch_per100,32,103,31.06796,31.46392,5.41912,0.64661
@@ -16800,8 +16800,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 24280,Keandre Cook,d_post_per100,0,40,0,0.5992,1.58061,0.43519
 24280,Keandre Cook,d_rim_contest_per100,2,40,5,5.1661,3.35572,0.47456
 24280,Keandre Cook,d_scr_depth,0,0,,3.82554,Inf,0
-24280,Keandre Cook,d_scr_show_share,0,0,,0.40086,Inf,0
 24280,Keandre Cook,d_scr_drop_share,0,0,,0.42403,Inf,0
+24280,Keandre Cook,d_scr_show_share,0,0,,0.40086,Inf,0
 24280,Keandre Cook,d_scr_switch_share,0,0,,0.16916,Inf,0
 24280,Keandre Cook,d_speed,7347.63486,1636,4.49122,4.55036,0.33161,0.64846
 24280,Keandre Cook,d_switch_per100,12,40,30,31.27935,8.69595,0.4154
@@ -16970,8 +16970,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59213,Kendrick Perry,d_post_per100,0,47,0,0.55679,1.45816,0.47516
 59213,Kendrick Perry,d_rim_contest_per100,4,47,8.51064,6.96083,3.09576,0.51485
 59213,Kendrick Perry,d_scr_depth,-1.31452,1,-1.31452,2.95925,2.92834,0.16854
-59213,Kendrick Perry,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59213,Kendrick Perry,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59213,Kendrick Perry,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59213,Kendrick Perry,d_scr_switch_share,1,1,1,0.23873,0.35988,0.08374
 59213,Kendrick Perry,d_speed,10326.39831,2198,4.69809,4.68698,0.28609,0.7125
 59213,Kendrick Perry,d_switch_per100,19,45,42.22222,36.64599,8.19862,0.44426
@@ -17100,8 +17100,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59163,Kevin Punter,d_post_per100,1,46,2.17391,1.58378,1.47392,0.4698
 59163,Kevin Punter,d_rim_contest_per100,0,46,0,2.60766,3.12923,0.50948
 59163,Kevin Punter,d_scr_depth,8.52705,2,4.26352,3.95188,2.07065,0.28846
-59163,Kevin Punter,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 59163,Kevin Punter,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+59163,Kevin Punter,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 59163,Kevin Punter,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 59163,Kevin Punter,d_speed,14782.0785,3273,4.51637,4.54687,0.23445,0.7868
 59163,Kevin Punter,d_switch_per100,15,44,34.09091,33.02307,8.29126,0.43871
@@ -17270,8 +17270,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59138,Khalifa Diop,d_post_per100,0,42,0,0.58644,1.54251,0.44722
 59138,Khalifa Diop,d_rim_contest_per100,5,42,11.90476,8.52308,3.27485,0.48674
 59138,Khalifa Diop,d_scr_depth,122.01445,24,5.08394,4.86937,0.59775,0.82949
-59138,Khalifa Diop,d_scr_show_share,11,24,0.45833,0.4414,0.09968,0.70533
 59138,Khalifa Diop,d_scr_drop_share,8,24,0.33333,0.37109,0.10836,0.58373
+59138,Khalifa Diop,d_scr_show_share,11,24,0.45833,0.4414,0.09968,0.70533
 59138,Khalifa Diop,d_scr_switch_share,3,24,0.125,0.13883,0.07346,0.68685
 59138,Khalifa Diop,d_speed,13468.78134,2816,4.78295,4.75337,0.25276,0.76048
 59138,Khalifa Diop,d_switch_per100,10,39,25.64103,29.5088,8.80673,0.40926
@@ -17440,8 +17440,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 24056,Killian Tillie,d_post_per100,1,43,2.32558,1.63384,1.52447,0.45304
 24056,Killian Tillie,d_rim_contest_per100,4,43,9.30233,7.27981,3.23655,0.49262
 24056,Killian Tillie,d_scr_depth,34.97661,8,4.37208,4.1636,1.03533,0.61855
-24056,Killian Tillie,d_scr_show_share,2,8,0.25,0.33391,0.17266,0.44379
 24056,Killian Tillie,d_scr_drop_share,2,8,0.25,0.3686,0.18768,0.31853
+24056,Killian Tillie,d_scr_show_share,2,8,0.25,0.33391,0.17266,0.44379
 24056,Killian Tillie,d_scr_switch_share,4,8,0.5,0.30889,0.12724,0.42234
 24056,Killian Tillie,d_speed,10323.75954,2137,4.83096,4.78065,0.29015,0.7067
 24056,Killian Tillie,d_switch_per100,12,42,28.57143,30.6429,8.48638,0.42729
@@ -17610,8 +17610,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59211,Konstantin Iroslavov Kostadinov,d_post_per100,1,31,3.22581,1.8703,1.79545,0.37388
 59211,Konstantin Iroslavov Kostadinov,d_rim_contest_per100,2,31,6.45161,5.78366,3.81184,0.41175
 59211,Konstantin Iroslavov Kostadinov,d_scr_depth,50.41918,16,3.1512,3.31012,0.73209,0.76433
-59211,Konstantin Iroslavov Kostadinov,d_scr_show_share,8,16,0.5,0.46181,0.12209,0.61476
 59211,Konstantin Iroslavov Kostadinov,d_scr_drop_share,6,16,0.375,0.40034,0.13271,0.48316
+59211,Konstantin Iroslavov Kostadinov,d_scr_show_share,8,16,0.5,0.46181,0.12209,0.61476
 59211,Konstantin Iroslavov Kostadinov,d_scr_switch_share,2,16,0.125,0.14294,0.08997,0.59387
 59211,Konstantin Iroslavov Kostadinov,d_speed,8720.50814,1772,4.92128,4.83394,0.31863,0.66644
 59211,Konstantin Iroslavov Kostadinov,d_switch_per100,13,28,46.42857,36.91863,10.39365,0.33217
@@ -17780,8 +17780,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 19426,Kur Kuath,d_post_per100,0,73,0,0.4409,1.17002,0.5844
 19426,Kur Kuath,d_rim_contest_per100,6,73,8.21918,7.12298,2.48402,0.6224
 19426,Kur Kuath,d_scr_depth,125.3607,35,3.58173,3.61185,0.49498,0.87646
-19426,Kur Kuath,d_scr_show_share,22,35,0.62857,0.57786,0.08255,0.77732
 19426,Kur Kuath,d_scr_drop_share,11,35,0.31429,0.35033,0.08973,0.67159
+19426,Kur Kuath,d_scr_show_share,22,35,0.62857,0.57786,0.08255,0.77732
 19426,Kur Kuath,d_scr_switch_share,1,35,0.02857,0.06206,0.06083,0.76183
 19426,Kur Kuath,d_speed,17518.45728,3707,4.72578,4.71297,0.2203,0.80694
 19426,Kur Kuath,d_switch_per100,25,71,35.21127,33.87447,6.52706,0.55777
@@ -17910,8 +17910,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59374,Kyle Kuric,d_post_per100,1,35,2.85714,1.78423,1.68974,0.4027
 59374,Kyle Kuric,d_rim_contest_per100,1,35,2.85714,4.23066,3.58742,0.44143
 59374,Kyle Kuric,d_scr_depth,0,0,,3.82554,Inf,0
-59374,Kyle Kuric,d_scr_show_share,0,0,,0.40086,Inf,0
 59374,Kyle Kuric,d_scr_drop_share,0,0,,0.42403,Inf,0
+59374,Kyle Kuric,d_scr_show_share,0,0,,0.40086,Inf,0
 59374,Kyle Kuric,d_scr_switch_share,0,0,,0.16916,Inf,0
 59374,Kyle Kuric,d_speed,6259.02076,1761,3.55424,3.92443,0.31962,0.66505
 59374,Kyle Kuric,d_switch_per100,16,33,48.48485,38.21108,9.57393,0.36957
@@ -18040,8 +18040,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59133,Leonardo Simoes Meindl,d_post_per100,1,44,2.27273,1.61681,1.50705,0.45874
 59133,Leonardo Simoes Meindl,d_rim_contest_per100,2,44,4.54545,4.93204,3.19956,0.49837
 59133,Leonardo Simoes Meindl,d_scr_depth,31.69209,6,5.28201,4.62482,1.19549,0.54878
-59133,Leonardo Simoes Meindl,d_scr_show_share,0,6,0,0.25079,0.19937,0.37438
 59133,Leonardo Simoes Meindl,d_scr_drop_share,4,6,0.66667,0.48701,0.21672,0.25957
+59133,Leonardo Simoes Meindl,d_scr_show_share,0,6,0,0.25079,0.19937,0.37438
 59133,Leonardo Simoes Meindl,d_scr_switch_share,2,6,0.33333,0.2273,0.14692,0.35415
 59133,Leonardo Simoes Meindl,d_speed,8910.71867,2067,4.31094,4.41558,0.29502,0.69975
 59133,Leonardo Simoes Meindl,d_switch_per100,15,40,37.5,34.39484,8.69595,0.4154
@@ -18210,8 +18210,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59159,Loucas Nzambi Maniema,d_post_per100,0,4,0,0.98498,4.99831,0.07154
 59159,Loucas Nzambi Maniema,d_rim_contest_per100,0,4,0,4.87575,10.61172,0.08284
 59159,Loucas Nzambi Maniema,d_scr_depth,0,0,,3.82554,Inf,0
-59159,Loucas Nzambi Maniema,d_scr_show_share,0,0,,0.40086,Inf,0
 59159,Loucas Nzambi Maniema,d_scr_drop_share,0,0,,0.42403,Inf,0
+59159,Loucas Nzambi Maniema,d_scr_show_share,0,0,,0.40086,Inf,0
 59159,Loucas Nzambi Maniema,d_scr_switch_share,0,0,,0.16916,Inf,0
 59159,Loucas Nzambi Maniema,d_speed,588.51916,210,2.80247,4.30393,0.92557,0.19145
 59159,Loucas Nzambi Maniema,d_switch_per100,1,2,50,32.79952,38.88947,0.03431
@@ -18340,8 +18340,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59153,Louis Labeyrie,d_post_per100,0,25,0,0.71605,1.99933,0.32504
 59153,Louis Labeyrie,d_rim_contest_per100,0,25,0,3.398,4.24469,0.36081
 59153,Louis Labeyrie,d_scr_depth,12.13256,2,6.06628,4.4719,2.07065,0.28846
-59153,Louis Labeyrie,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 59153,Louis Labeyrie,d_scr_drop_share,2,2,1,0.4843,0.37537,0.10463
+59153,Louis Labeyrie,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 59153,Louis Labeyrie,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 59153,Louis Labeyrie,d_speed,4313.77069,993,4.34418,4.49292,0.42564,0.52822
 59153,Louis Labeyrie,d_switch_per100,7,24,29.16667,31.2852,11.22642,0.29891
@@ -18470,8 +18470,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59179,Louis Olinde,d_post_per100,8,46,17.3913,8.7329,1.47392,0.4698
 59179,Louis Olinde,d_rim_contest_per100,7,46,15.21739,10.36062,3.12923,0.50948
 59179,Louis Olinde,d_scr_depth,11.50818,9,1.27869,2.18045,0.97611,0.64593
-59179,Louis Olinde,d_scr_show_share,6,8,0.75,0.55581,0.17266,0.44379
 59179,Louis Olinde,d_scr_drop_share,0,8,0,0.28896,0.18768,0.31853
+59179,Louis Olinde,d_scr_show_share,6,8,0.75,0.55581,0.17266,0.44379
 59179,Louis Olinde,d_scr_switch_share,2,8,0.25,0.2033,0.12724,0.42234
 59179,Louis Olinde,d_speed,10396.58116,2361,4.40347,4.47337,0.27604,0.72693
 59179,Louis Olinde,d_switch_per100,9,46,19.56522,26.51191,8.10901,0.44969
@@ -18640,8 +18640,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59099,Ludvig Hakanson,d_post_per100,2,59,3.38983,2.29975,1.30145,0.53194
 59099,Ludvig Hakanson,d_rim_contest_per100,3,59,5.08475,5.18395,2.76306,0.57122
 59099,Ludvig Hakanson,d_scr_depth,6.85395,3,2.28465,3.24285,1.69068,0.37815
-59099,Ludvig Hakanson,d_scr_show_share,1,3,0.33333,0.38531,0.28195,0.2303
 59099,Ludvig Hakanson,d_scr_drop_share,0,3,0,0.36079,0.30649,0.14914
+59099,Ludvig Hakanson,d_scr_show_share,1,3,0.33333,0.38531,0.28195,0.2303
 59099,Ludvig Hakanson,d_scr_switch_share,2,3,0.66667,0.27621,0.20778,0.21518
 59099,Ludvig Hakanson,d_speed,16708.1939,2921,5.72003,5.473,0.24817,0.76709
 59099,Ludvig Hakanson,d_switch_per100,15,53,28.30189,30.3037,7.55456,0.48493
@@ -18770,8 +18770,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59217,Luka Bozic,d_post_per100,0,64,0,0.47513,1.24958,0.55213
 59217,Luka Bozic,d_rim_contest_per100,1,64,1.5625,3.09767,2.65293,0.59102
 59217,Luka Bozic,d_scr_depth,19.7323,9,2.19248,2.7707,0.97611,0.64593
-59217,Luka Bozic,d_scr_show_share,6,9,0.66667,0.52659,0.16278,0.47302
 59217,Luka Bozic,d_scr_drop_share,1,9,0.11111,0.31619,0.17695,0.34463
+59217,Luka Bozic,d_scr_show_share,6,9,0.66667,0.52659,0.16278,0.47302
 59217,Luka Bozic,d_scr_switch_share,2,9,0.22222,0.19311,0.11996,0.45131
 59217,Luka Bozic,d_speed,14593.79749,3285,4.44256,4.48866,0.23402,0.78741
 59217,Luka Bozic,d_switch_per100,21,63,33.33333,32.79306,6.9291,0.52811
@@ -18940,8 +18940,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59132,Luke Fischer,d_post_per100,0,45,0,0.56828,1.49021,0.46433
 59132,Luke Fischer,d_rim_contest_per100,2,45,4.44444,4.87681,3.1638,0.50399
 59132,Luke Fischer,d_scr_depth,114.0566,28,4.07345,4.03631,0.5534,0.8502
-59132,Luke Fischer,d_scr_show_share,11,28,0.39286,0.39497,0.09229,0.73633
 59132,Luke Fischer,d_scr_drop_share,11,28,0.39286,0.40468,0.10032,0.62064
+59132,Luke Fischer,d_scr_show_share,11,28,0.39286,0.39497,0.09229,0.73633
 59132,Luke Fischer,d_scr_switch_share,6,28,0.21429,0.20161,0.06801,0.71902
 59132,Luke Fischer,d_speed,8148.60511,1977,4.1217,4.28823,0.30166,0.69032
 59132,Luke Fischer,d_switch_per100,8,43,18.60465,26.30581,8.38712,0.43306
@@ -19070,8 +19070,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35821,Luke Petrasek,d_post_per100,3,64,4.6875,3.06325,1.24958,0.55213
 35821,Luke Petrasek,d_rim_contest_per100,0,64,0,2.17421,2.65293,0.59102
 35821,Luke Petrasek,d_scr_depth,35.36055,12,2.94671,3.20275,0.84534,0.70866
-35821,Luke Petrasek,d_scr_show_share,6,12,0.5,0.45487,0.14097,0.5448
 35821,Luke Petrasek,d_scr_drop_share,5,12,0.41667,0.421,0.15324,0.41216
+35821,Luke Petrasek,d_scr_show_share,6,12,0.5,0.45487,0.14097,0.5448
 35821,Luke Petrasek,d_scr_switch_share,1,12,0.08333,0.12427,0.10389,0.52306
 35821,Luke Petrasek,d_speed,13122.97385,2959,4.43494,4.48671,0.24657,0.76939
 35821,Luke Petrasek,d_switch_per100,16,60,26.66667,29.33953,7.10021,0.51594
@@ -19200,8 +19200,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 24597,Mamadi Diakite,d_post_per100,0,33,0,0.64859,1.74019,0.38863
 24597,Mamadi Diakite,d_rim_contest_per100,6,33,18.18182,10.80943,3.69453,0.42697
 24597,Mamadi Diakite,d_scr_depth,98.2471,25,3.92988,3.91269,0.58567,0.83519
-24597,Mamadi Diakite,d_scr_show_share,8,25,0.32,0.34315,0.09767,0.71374
 24597,Mamadi Diakite,d_scr_drop_share,14,25,0.56,0.50474,0.10617,0.59361
+24597,Mamadi Diakite,d_scr_show_share,8,25,0.32,0.34315,0.09767,0.71374
 24597,Mamadi Diakite,d_scr_switch_share,2,25,0.08,0.10714,0.07198,0.69557
 24597,Mamadi Diakite,d_speed,10273.82456,2306,4.45526,4.51198,0.27931,0.72223
 24597,Mamadi Diakite,d_switch_per100,11,31,35.48387,33.35872,9.87793,0.35513
@@ -19330,8 +19330,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59122,Marcelinho Huertas,d_post_per100,0,61,0,0.48776,1.27994,0.54023
 59122,Marcelinho Huertas,d_rim_contest_per100,3,61,4.91803,5.08548,2.71738,0.57936
 59122,Marcelinho Huertas,d_scr_depth,45.21872,14,3.22991,3.38511,0.78263,0.73943
-59122,Marcelinho Huertas,d_scr_show_share,9,14,0.64286,0.54187,0.13052,0.58269
 59122,Marcelinho Huertas,d_scr_drop_share,2,14,0.14286,0.29752,0.14188,0.44994
+59122,Marcelinho Huertas,d_scr_show_share,9,14,0.64286,0.54187,0.13052,0.58269
 59122,Marcelinho Huertas,d_scr_switch_share,3,14,0.21429,0.19449,0.09618,0.5613
 59122,Marcelinho Huertas,d_speed,11765.94604,2386,4.93124,4.85759,0.27459,0.72902
 59122,Marcelinho Huertas,d_switch_per100,21,57,36.84211,34.52978,7.28466,0.50312
@@ -19460,8 +19460,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59181,Marcis Steinbergs,d_post_per100,2,68,2.94118,2.12714,1.21227,0.56707
 59181,Marcis Steinbergs,d_rim_contest_per100,4,68,5.88235,5.65902,2.57372,0.60558
 59181,Marcis Steinbergs,d_scr_depth,18.64085,12,1.5534,2.21537,0.84534,0.70866
-59181,Marcis Steinbergs,d_scr_show_share,10,12,0.83333,0.63647,0.14097,0.5448
 59181,Marcis Steinbergs,d_scr_drop_share,1,12,0.08333,0.28361,0.15324,0.41216
+59181,Marcis Steinbergs,d_scr_show_share,10,12,0.83333,0.63647,0.14097,0.5448
 59181,Marcis Steinbergs,d_scr_switch_share,1,12,0.08333,0.12427,0.10389,0.52306
 59181,Marcis Steinbergs,d_speed,14920.92,3346,4.45933,4.50126,0.23188,0.79047
 59181,Marcis Steinbergs,d_switch_per100,16,64,25,28.36393,6.87475,0.53203
@@ -19590,8 +19590,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59207,Marco Spissu,d_post_per100,0,104,0,0.35324,0.98025,0.66703
 59207,Marco Spissu,d_rim_contest_per100,3,104,2.88462,3.61082,2.08113,0.70134
 59207,Marco Spissu,d_scr_depth,2.19037,1,2.19037,3.54995,2.92834,0.16854
-59207,Marco Spissu,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59207,Marco Spissu,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59207,Marco Spissu,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59207,Marco Spissu,d_scr_switch_share,1,1,1,0.23873,0.35988,0.08374
 59207,Marco Spissu,d_speed,23571.20551,4762,4.94985,4.90426,0.19437,0.84299
 59207,Marco Spissu,d_switch_per100,33,99,33.33333,32.91831,5.52751,0.6375
@@ -19760,8 +19760,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59146,Margiris Normantas,d_post_per100,1,59,1.69492,1.39815,1.30145,0.53194
 59146,Margiris Normantas,d_rim_contest_per100,2,59,3.38983,4.21579,2.76306,0.57122
 59146,Margiris Normantas,d_scr_depth,0,0,,3.82554,Inf,0
-59146,Margiris Normantas,d_scr_show_share,0,0,,0.40086,Inf,0
 59146,Margiris Normantas,d_scr_drop_share,0,0,,0.42403,Inf,0
+59146,Margiris Normantas,d_scr_show_share,0,0,,0.40086,Inf,0
 59146,Margiris Normantas,d_scr_switch_share,0,0,,0.16916,Inf,0
 59146,Margiris Normantas,d_speed,15660.21583,2879,5.43946,5.25576,0.24998,0.76449
 59146,Margiris Normantas,d_switch_per100,20,54,37.03704,34.56232,7.48428,0.4896
@@ -19930,8 +19930,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 28390,Mark Hughes,d_post_per100,0,54,0,0.51999,1.36037,0.50985
 28390,Mark Hughes,d_rim_contest_per100,5,54,9.25926,7.4825,2.88815,0.5494
 28390,Mark Hughes,d_scr_depth,3.59298,1,3.59298,3.78634,2.92834,0.16854
-28390,Mark Hughes,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 28390,Mark Hughes,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+28390,Mark Hughes,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 28390,Mark Hughes,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 28390,Mark Hughes,d_speed,13041.09141,2725,4.78572,4.75471,0.25694,0.75445
 28390,Mark Hughes,d_switch_per100,20,50,40,35.86297,7.77789,0.4704
@@ -20100,8 +20100,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 24949,Markus Howard,d_post_per100,0,44,0,0.57421,1.50705,0.45874
 24949,Markus Howard,d_rim_contest_per100,0,44,0,2.66674,3.19956,0.49837
 24949,Markus Howard,d_scr_depth,4.97157,1,4.97157,4.01869,2.92834,0.16854
-24949,Markus Howard,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 24949,Markus Howard,d_scr_drop_share,1,1,1,0.45583,0.53085,0.0552
+24949,Markus Howard,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 24949,Markus Howard,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 24949,Markus Howard,d_speed,12633.23176,2616,4.82922,4.78623,0.26224,0.74681
 24949,Markus Howard,d_switch_per100,9,42,21.42857,27.5908,8.48638,0.42729
@@ -20230,8 +20230,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 28155,Martin Krampelj,d_post_per100,0,45,0,0.56828,1.49021,0.46433
 28155,Martin Krampelj,d_rim_contest_per100,1,45,2.22222,3.75684,3.1638,0.50399
 28155,Martin Krampelj,d_scr_depth,28.71065,6,4.78511,4.35213,1.19549,0.54878
-28155,Martin Krampelj,d_scr_show_share,2,6,0.33333,0.37558,0.19937,0.37438
 28155,Martin Krampelj,d_scr_drop_share,1,6,0.16667,0.35723,0.21672,0.25957
+28155,Martin Krampelj,d_scr_show_share,2,6,0.33333,0.37558,0.19937,0.37438
 28155,Martin Krampelj,d_scr_switch_share,3,6,0.5,0.28633,0.14692,0.35415
 28155,Martin Krampelj,d_speed,9038.35666,2071,4.36425,4.45276,0.29473,0.70016
 28155,Martin Krampelj,d_switch_per100,8,41,19.5122,26.84656,8.58925,0.42141
@@ -20360,8 +20360,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 31700,Martinas Geben,d_post_per100,1,56,1.78571,1.43702,1.33586,0.51893
 31700,Martinas Geben,d_rim_contest_per100,6,56,10.71429,8.33041,2.8361,0.55839
 31700,Martinas Geben,d_scr_depth,50.71241,22,2.30511,2.58361,0.62432,0.81683
-31700,Martinas Geben,d_scr_show_share,19,22,0.86364,0.71876,0.10412,0.68693
 31700,Martinas Geben,d_scr_drop_share,3,22,0.13636,0.26223,0.11318,0.56244
+31700,Martinas Geben,d_scr_show_share,19,22,0.86364,0.71876,0.10412,0.68693
 31700,Martinas Geben,d_scr_switch_share,0,22,0,0.05619,0.07673,0.66784
 31700,Martinas Geben,d_speed,13301.43698,2598,5.11988,5.0027,0.26315,0.7455
 31700,Martinas Geben,d_switch_per100,14,55,25.45455,28.8606,7.41593,0.49419
@@ -20570,8 +20570,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35028,Matt Thomas,d_post_per100,0,77,0,0.42722,1.13922,0.5973
 35028,Matt Thomas,d_rim_contest_per100,4,77,5.19481,5.2391,2.41864,0.63485
 35028,Matt Thomas,d_scr_depth,3.51828,2,1.75914,3.22947,2.07065,0.28846
-35028,Matt Thomas,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 35028,Matt Thomas,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+35028,Matt Thomas,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 35028,Matt Thomas,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 35028,Matt Thomas,d_speed,17574.97578,3731,4.71053,4.70072,0.21959,0.80794
 35028,Matt Thomas,d_switch_per100,28,74,37.83784,35.39701,6.39339,0.56795
@@ -20700,8 +20700,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59135,Matteo Spagnolo,d_post_per100,0,65,0,0.47107,1.23993,0.55596
 59135,Matteo Spagnolo,d_rim_contest_per100,1,65,1.53846,3.06933,2.63244,0.59476
 59135,Matteo Spagnolo,d_scr_depth,1.92699,1,1.92699,3.50556,2.92834,0.16854
-59135,Matteo Spagnolo,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59135,Matteo Spagnolo,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59135,Matteo Spagnolo,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59135,Matteo Spagnolo,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59135,Matteo Spagnolo,d_speed,19562.76503,4038,4.84467,4.81131,0.21108,0.81991
 59135,Matteo Spagnolo,d_switch_per100,16,60,26.66667,29.33953,7.10021,0.51594
@@ -20870,8 +20870,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59186,Max Gaspa,d_post_per100,0,23,0,0.73517,2.08444,0.30702
 59186,Max Gaspa,d_rim_contest_per100,0,23,0,3.499,4.42539,0.34181
 59186,Max Gaspa,d_scr_depth,0,0,,3.82554,Inf,0
-59186,Max Gaspa,d_scr_show_share,0,0,,0.40086,Inf,0
 59186,Max Gaspa,d_scr_drop_share,0,0,,0.42403,Inf,0
+59186,Max Gaspa,d_scr_show_share,0,0,,0.40086,Inf,0
 59186,Max Gaspa,d_scr_switch_share,0,0,,0.16916,Inf,0
 59186,Max Gaspa,d_speed,5711.76839,1105,5.16902,4.94213,0.4035,0.55474
 59186,Max Gaspa,d_switch_per100,1,20,5,25.06105,12.29793,0.26215
@@ -21160,8 +21160,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59151,Melwin Jan Pantzar,d_post_per100,1,80,1.25,1.17557,1.11766,0.60645
 59151,Melwin Jan Pantzar,d_rim_contest_per100,2,80,2.5,3.50348,2.37285,0.64367
 59151,Melwin Jan Pantzar,d_scr_depth,6.56522,2,3.28261,3.66893,2.07065,0.28846
-59151,Melwin Jan Pantzar,d_scr_show_share,2,2,1,0.5005,0.34531,0.1663
 59151,Melwin Jan Pantzar,d_scr_drop_share,0,2,0,0.37967,0.37537,0.10463
+59151,Melwin Jan Pantzar,d_scr_show_share,2,2,1,0.5005,0.34531,0.1663
 59151,Melwin Jan Pantzar,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 59151,Melwin Jan Pantzar,d_speed,15442.66668,3477,4.44138,4.4857,0.22747,0.79676
 59151,Melwin Jan Pantzar,d_switch_per100,17,75,22.66667,26.7492,6.35062,0.57124
@@ -21290,8 +21290,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 94471,Mervedi Kasekelayi Miteo,d_post_per100,1,14,7.14286,2.35267,2.67171,0.2124
 94471,Mervedi Kasekelayi Miteo,d_rim_contest_per100,1,14,7.14286,5.75488,5.67221,0.24019
 94471,Mervedi Kasekelayi Miteo,d_scr_depth,51.06847,12,4.25571,4.13038,0.84534,0.70866
-94471,Mervedi Kasekelayi Miteo,d_scr_show_share,1,12,0.08333,0.22787,0.14097,0.5448
 94471,Mervedi Kasekelayi Miteo,d_scr_drop_share,9,12,0.75,0.55838,0.15324,0.41216
+94471,Mervedi Kasekelayi Miteo,d_scr_show_share,1,12,0.08333,0.22787,0.14097,0.5448
 94471,Mervedi Kasekelayi Miteo,d_scr_switch_share,2,12,0.16667,0.16786,0.10389,0.52306
 94471,Mervedi Kasekelayi Miteo,d_speed,2641.72951,565,4.67563,4.66574,0.56428,0.38914
 94471,Mervedi Kasekelayi Miteo,d_switch_per100,7,13,53.84615,36.2516,15.2537,0.18761
@@ -21420,8 +21420,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59233,Micah Speight,d_post_per100,0,45,0,0.56828,1.49021,0.46433
 59233,Micah Speight,d_rim_contest_per100,1,45,2.22222,3.75684,3.1638,0.50399
 59233,Micah Speight,d_scr_depth,0,0,,3.82554,Inf,0
-59233,Micah Speight,d_scr_show_share,0,0,,0.40086,Inf,0
 59233,Micah Speight,d_scr_drop_share,0,0,,0.42403,Inf,0
+59233,Micah Speight,d_scr_show_share,0,0,,0.40086,Inf,0
 59233,Micah Speight,d_scr_switch_share,0,0,,0.16916,Inf,0
 59233,Micah Speight,d_speed,12096.70388,2184,5.53878,5.28482,0.28701,0.71119
 59233,Micah Speight,d_switch_per100,9,44,20.45455,27.0406,8.29126,0.43871
@@ -21550,8 +21550,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 15362,Michael Forrest,d_post_per100,0,33,0,0.64859,1.74019,0.38863
 15362,Michael Forrest,d_rim_contest_per100,1,33,3.0303,4.34014,3.69453,0.42697
 15362,Michael Forrest,d_scr_depth,9.9904,3,3.33013,3.6382,1.69068,0.37815
-15362,Michael Forrest,d_scr_show_share,0,3,0,0.30854,0.28195,0.2303
 15362,Michael Forrest,d_scr_drop_share,0,3,0,0.36079,0.30649,0.14914
+15362,Michael Forrest,d_scr_show_share,0,3,0,0.30854,0.28195,0.2303
 15362,Michael Forrest,d_scr_switch_share,3,3,1,0.34794,0.20778,0.21518
 15362,Michael Forrest,d_speed,9676.38605,2092,4.62542,4.63555,0.29325,0.70227
 15362,Michael Forrest,d_switch_per100,10,31,32.25806,32.21315,9.87793,0.35513
@@ -21680,8 +21680,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59102,Michael Ruzic,d_post_per100,0,35,0,0.63367,1.68974,0.4027
 59102,Michael Ruzic,d_rim_contest_per100,3,35,8.57143,6.7531,3.58742,0.44143
 59102,Michael Ruzic,d_scr_depth,59.38306,18,3.29906,3.41231,0.69022,0.78488
-59102,Michael Ruzic,d_scr_show_share,7,18,0.38889,0.39317,0.1151,0.64225
 59102,Michael Ruzic,d_scr_drop_share,8,18,0.44444,0.4345,0.12512,0.5126
+59102,Michael Ruzic,d_scr_show_share,7,18,0.38889,0.39317,0.1151,0.64225
 59102,Michael Ruzic,d_scr_switch_share,3,18,0.16667,0.16761,0.08482,0.62193
 59102,Michael Ruzic,d_speed,7258.59823,1618,4.48615,4.54751,0.33345,0.64593
 59102,Michael Ruzic,d_switch_per100,9,33,27.27273,30.37173,9.57393,0.36957
@@ -21810,8 +21810,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59101,Miguel Allen Montesdeoca,d_post_per100,0,60,0,0.49211,1.29056,0.53613
 59101,Miguel Allen Montesdeoca,d_rim_contest_per100,1,60,1.66667,3.21648,2.73994,0.57533
 59101,Miguel Allen Montesdeoca,d_scr_depth,57.40613,11,5.21874,4.78737,0.88293,0.69037
-59101,Miguel Allen Montesdeoca,d_scr_show_share,1,11,0.09091,0.23871,0.14724,0.52315
 59101,Miguel Allen Montesdeoca,d_scr_drop_share,7,11,0.63636,0.50711,0.16006,0.39125
+59101,Miguel Allen Montesdeoca,d_scr_show_share,1,11,0.09091,0.23871,0.14724,0.52315
 59101,Miguel Allen Montesdeoca,d_scr_switch_share,3,11,0.27273,0.22108,0.10851,0.50132
 59101,Miguel Allen Montesdeoca,d_speed,11827.65207,2781,4.25302,4.3513,0.25434,0.7582
 59101,Miguel Allen Montesdeoca,d_switch_per100,15,55,27.27273,29.75913,7.41593,0.49419
@@ -21940,8 +21940,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59206,Miguel Gonzalez,d_post_per100,0,93,0,0.38005,1.0366,0.64176
 59206,Miguel Gonzalez,d_rim_contest_per100,3,93,3.22581,3.90013,2.20077,0.67741
 59206,Miguel Gonzalez,d_scr_depth,8.38516,5,1.67703,2.74408,1.30959,0.50335
-59206,Miguel Gonzalez,d_scr_show_share,1,5,0.2,0.33403,0.2184,0.33274
 59206,Miguel Gonzalez,d_scr_drop_share,2,5,0.4,0.4186,0.2374,0.22609
+59206,Miguel Gonzalez,d_scr_show_share,1,5,0.2,0.33403,0.2184,0.33274
 59206,Miguel Gonzalez,d_scr_switch_share,2,5,0.4,0.24156,0.16094,0.31364
 59206,Miguel Gonzalez,d_speed,21352.3329,4227,5.05142,4.98344,0.2063,0.82657
 59206,Miguel Gonzalez,d_switch_per100,44,87,50.57471,43.35161,5.89641,0.60715
@@ -22070,8 +22070,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 58771,Mihajlo Andric,d_post_per100,0,108,0,0.3444,0.96193,0.67536
 58771,Mihajlo Andric,d_rim_contest_per100,7,108,6.48148,6.14257,2.04223,0.70918
 58771,Mihajlo Andric,d_scr_depth,11.86273,5,2.37255,3.09417,1.30959,0.50335
-58771,Mihajlo Andric,d_scr_show_share,2,5,0.4,0.40057,0.2184,0.33274
 58771,Mihajlo Andric,d_scr_drop_share,1,5,0.2,0.37338,0.2374,0.22609
+58771,Mihajlo Andric,d_scr_show_share,2,5,0.4,0.40057,0.2184,0.33274
 58771,Mihajlo Andric,d_scr_switch_share,2,5,0.4,0.24156,0.16094,0.31364
 58771,Mihajlo Andric,d_speed,24854.57801,5256,4.7288,4.71879,0.18501,0.85562
 58771,Mihajlo Andric,d_switch_per100,33,101,32.67327,32.49975,5.47251,0.64211
@@ -22200,8 +22200,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59157,Mike Tobey,d_post_per100,3,65,4.61538,3.03705,1.23993,0.55596
 59157,Mike Tobey,d_rim_contest_per100,10,65,15.38462,11.30444,2.63244,0.59476
 59157,Mike Tobey,d_scr_depth,107.93693,31,3.48184,3.52902,0.52595,0.86271
-59157,Mike Tobey,d_scr_show_share,11,31,0.35484,0.36609,0.08771,0.75561
 59157,Mike Tobey,d_scr_drop_share,16,31,0.51613,0.48337,0.09534,0.64429
+59157,Mike Tobey,d_scr_show_share,11,31,0.35484,0.36609,0.08771,0.75561
 59157,Mike Tobey,d_scr_switch_share,4,31,0.12903,0.1395,0.06464,0.73912
 59157,Mike Tobey,d_speed,14269.23157,3703,3.85342,4.00917,0.22042,0.80677
 59157,Mike Tobey,d_switch_per100,23,62,37.09677,34.76099,6.98475,0.52412
@@ -22370,8 +22370,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 15680,Miles Norris,d_post_per100,1,49,2.04082,1.5367,1.42809,0.48556
 15680,Miles Norris,d_rim_contest_per100,1,49,2.04082,3.59575,3.03192,0.52525
 15680,Miles Norris,d_scr_depth,10.46924,2,5.23462,4.232,2.07065,0.28846
-15680,Miles Norris,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 15680,Miles Norris,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+15680,Miles Norris,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 15680,Miles Norris,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 15680,Miles Norris,d_speed,13407.38103,3177,4.22014,4.31601,0.23796,0.78176
 15680,Miles Norris,d_switch_per100,15,47,31.91489,32.06396,8.02228,0.45502
@@ -22540,8 +22540,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59190,Mindaugas Susinskas,d_post_per100,0,50,0,0.5404,1.41374,0.49061
 59190,Mindaugas Susinskas,d_rim_contest_per100,3,50,6,5.67877,3.00145,0.53029
 59190,Mindaugas Susinskas,d_scr_depth,4.22347,2,2.11174,3.33118,2.07065,0.28846
-59190,Mindaugas Susinskas,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59190,Mindaugas Susinskas,d_scr_drop_share,0,2,0,0.37967,0.37537,0.10463
+59190,Mindaugas Susinskas,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59190,Mindaugas Susinskas,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 59190,Mindaugas Susinskas,d_speed,10420.50072,2473,4.21371,4.33137,0.26972,0.73603
 59190,Mindaugas Susinskas,d_switch_per100,25,49,51.02041,40.95222,7.85686,0.46537
@@ -22670,8 +22670,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59155,Miquel Salvo,d_post_per100,0,29,0,0.68065,1.85633,0.3584
 59155,Miquel Salvo,d_rim_contest_per100,3,29,10.34483,7.30597,3.9411,0.3957
 59155,Miquel Salvo,d_scr_depth,0,0,,3.82554,Inf,0
-59155,Miquel Salvo,d_scr_show_share,0,0,,0.40086,Inf,0
 59155,Miquel Salvo,d_scr_drop_share,0,0,,0.42403,Inf,0
+59155,Miquel Salvo,d_scr_show_share,0,0,,0.40086,Inf,0
 59155,Miquel Salvo,d_scr_switch_share,0,0,,0.16916,Inf,0
 59155,Miquel Salvo,d_speed,5683.50493,1376,4.13045,4.33778,0.36159,0.60807
 59155,Miquel Salvo,d_switch_per100,7,28,25,29.80061,10.39365,0.33217
@@ -22880,8 +22880,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59089,Moussa Diagne,d_post_per100,0,34,0,0.64104,1.71441,0.39574
 59089,Moussa Diagne,d_rim_contest_per100,1,34,2.94118,4.2847,3.63979,0.43429
 59089,Moussa Diagne,d_scr_depth,97.70492,28,3.48946,3.53981,0.5534,0.8502
-59089,Moussa Diagne,d_scr_show_share,8,28,0.28571,0.31608,0.09229,0.73633
 59089,Moussa Diagne,d_scr_drop_share,6,28,0.21429,0.29386,0.10032,0.62064
+59089,Moussa Diagne,d_scr_show_share,8,28,0.28571,0.31608,0.09229,0.73633
 59089,Moussa Diagne,d_scr_switch_share,13,28,0.46429,0.38136,0.06801,0.71902
 59089,Moussa Diagne,d_speed,10883.62055,2432,4.47517,4.52442,0.27198,0.73277
 59089,Moussa Diagne,d_switch_per100,20,32,62.5,43.17423,9.72237,0.36243
@@ -23010,8 +23010,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 18522,Myles Cale,d_post_per100,1,43,2.32558,1.63384,1.52447,0.45304
 18522,Myles Cale,d_rim_contest_per100,2,43,4.65116,4.98855,3.23655,0.49262
 18522,Myles Cale,d_scr_depth,1.09722,4,0.2743,2.23544,1.46417,0.44776
-18522,Myles Cale,d_scr_show_share,2,4,0.5,0.42913,0.24417,0.28517
 18522,Myles Cale,d_scr_drop_share,0,4,0,0.3437,0.26543,0.18944
+18522,Myles Cale,d_scr_show_share,2,4,0.5,0.42913,0.24417,0.28517
 18522,Myles Cale,d_scr_switch_share,2,4,0.5,0.25773,0.17994,0.2677
 18522,Myles Cale,d_speed,14842.16728,3178,4.67029,4.66792,0.23793,0.78181
 18522,Myles Cale,d_switch_per100,13,41,31.70732,31.98568,8.58925,0.42141
@@ -23180,8 +23180,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 22740,Nathan Reuvers,d_post_per100,1,43,2.32558,1.63384,1.52447,0.45304
 22740,Nathan Reuvers,d_rim_contest_per100,2,43,4.65116,4.98855,3.23655,0.49262
 22740,Nathan Reuvers,d_scr_depth,53.50673,22,2.43212,2.68736,0.62432,0.81683
-22740,Nathan Reuvers,d_scr_show_share,15,22,0.68182,0.59386,0.10412,0.68693
 22740,Nathan Reuvers,d_scr_drop_share,6,22,0.27273,0.33893,0.11318,0.56244
+22740,Nathan Reuvers,d_scr_show_share,15,22,0.68182,0.59386,0.10412,0.68693
 22740,Nathan Reuvers,d_scr_switch_share,1,22,0.04545,0.08654,0.07673,0.66784
 22740,Nathan Reuvers,d_speed,11750.13292,2395,4.90611,4.83945,0.27407,0.72976
 22740,Nathan Reuvers,d_switch_per100,9,41,21.95122,27.87439,8.58925,0.42141
@@ -23310,8 +23310,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59143,Neal Sako,d_post_per100,1,38,2.63158,1.7247,1.62167,0.42263
 59143,Neal Sako,d_rim_contest_per100,2,38,5.26316,5.29166,3.4429,0.46179
 59143,Neal Sako,d_scr_depth,54.10598,24,2.25442,2.52231,0.59775,0.82949
-59143,Neal Sako,d_scr_show_share,18,24,0.75,0.64712,0.09968,0.70533
 59143,Neal Sako,d_scr_drop_share,6,24,0.25,0.32244,0.10836,0.58373
+59143,Neal Sako,d_scr_show_share,18,24,0.75,0.64712,0.09968,0.70533
 59143,Neal Sako,d_scr_switch_share,0,24,0,0.05297,0.07346,0.68685
 59143,Neal Sako,d_speed,12975.3282,2605,4.98093,4.89928,0.26279,0.74601
 59143,Neal Sako,d_switch_per100,11,36,30.55556,31.5515,9.16634,0.39006
@@ -23440,8 +23440,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35402,Nico Brussino,d_post_per100,0,118,0,0.32413,0.92026,0.69447
 35402,Nico Brussino,d_rim_contest_per100,7,118,5.9322,5.76408,1.95378,0.7271
 35402,Nico Brussino,d_scr_depth,14.24038,3,4.74679,4.17391,1.69068,0.37815
-35402,Nico Brussino,d_scr_show_share,1,3,0.33333,0.38531,0.28195,0.2303
 35402,Nico Brussino,d_scr_drop_share,1,3,0.33333,0.4105,0.30649,0.14914
+35402,Nico Brussino,d_scr_show_share,1,3,0.33333,0.38531,0.28195,0.2303
 35402,Nico Brussino,d_scr_switch_share,1,3,0.33333,0.20449,0.20778,0.21518
 35402,Nico Brussino,d_speed,24139.24535,6097,3.9592,4.04813,0.17178,0.87301
 35402,Nico Brussino,d_switch_per100,22,111,19.81982,23.98177,5.22018,0.66351
@@ -23610,8 +23610,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59129,Nihad Djedovic,d_post_per100,0,47,0,0.55679,1.45816,0.47516
 59129,Nihad Djedovic,d_rim_contest_per100,4,47,8.51064,6.96083,3.09576,0.51485
 59129,Nihad Djedovic,d_scr_depth,4.47123,1,4.47123,3.93436,2.92834,0.16854
-59129,Nihad Djedovic,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59129,Nihad Djedovic,d_scr_drop_share,1,1,1,0.45583,0.53085,0.0552
+59129,Nihad Djedovic,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59129,Nihad Djedovic,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59129,Nihad Djedovic,d_speed,10474.3759,1920,5.4554,5.2039,0.3061,0.68403
 59129,Nihad Djedovic,d_switch_per100,16,46,34.78261,33.35499,8.10901,0.44969
@@ -23780,8 +23780,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 19069,Nikola Maric,d_post_per100,1,43,2.32558,1.63384,1.52447,0.45304
 19069,Nikola Maric,d_rim_contest_per100,2,43,4.65116,4.98855,3.23655,0.49262
 19069,Nikola Maric,d_scr_depth,21.84362,19,1.14966,1.70124,0.67181,0.79387
-19069,Nikola Maric,d_scr_show_share,19,19,1,0.79304,0.11203,0.65457
 19069,Nikola Maric,d_scr_drop_share,0,19,0,0.20095,0.12179,0.5261
+19069,Nikola Maric,d_scr_show_share,19,19,1,0.79304,0.11203,0.65457
 19069,Nikola Maric,d_scr_switch_share,0,19,0,0.06182,0.08256,0.63456
 19069,Nikola Maric,d_speed,11399.66685,2084,5.47009,5.22809,0.29381,0.70147
 19069,Nikola Maric,d_switch_per100,12,38,31.57895,31.9428,8.92186,0.403
@@ -23910,8 +23910,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 15487,Omari Moore,d_post_per100,0,36,0,0.62646,1.6661,0.40949
 15487,Omari Moore,d_rim_contest_per100,0,36,0,2.93245,3.53724,0.44838
 15487,Omari Moore,d_scr_depth,7.7835,1,7.7835,4.4926,2.92834,0.16854
-15487,Omari Moore,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 15487,Omari Moore,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+15487,Omari Moore,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 15487,Omari Moore,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 15487,Omari Moore,d_speed,11322.90284,2478,4.56937,4.59311,0.26944,0.73642
 15487,Omari Moore,d_switch_per100,13,35,37.14286,34.08785,9.29636,0.38338
@@ -24120,8 +24120,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 28336,Otis Livingston II,d_post_per100,1,58,1.72414,1.41087,1.31262,0.52768
 28336,Otis Livingston II,d_rim_contest_per100,2,58,3.44828,4.257,2.78678,0.56703
 28336,Otis Livingston II,d_scr_depth,0,0,,3.82554,Inf,0
-28336,Otis Livingston II,d_scr_show_share,0,0,,0.40086,Inf,0
 28336,Otis Livingston II,d_scr_drop_share,0,0,,0.42403,Inf,0
+28336,Otis Livingston II,d_scr_show_share,0,0,,0.40086,Inf,0
 28336,Otis Livingston II,d_scr_switch_share,0,0,,0.16916,Inf,0
 28336,Otis Livingston II,d_speed,14593.58038,2874,5.07779,4.97914,0.25019,0.76418
 28336,Otis Livingston II,d_switch_per100,18,55,32.72727,32.45471,7.41593,0.49419
@@ -24250,8 +24250,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59131,Pablo Almazan Sierra,d_post_per100,0,40,0,0.5992,1.58061,0.43519
 59131,Pablo Almazan Sierra,d_rim_contest_per100,2,40,5,5.1661,3.35572,0.47456
 59131,Pablo Almazan Sierra,d_scr_depth,10.1969,2,5.09845,4.19272,2.07065,0.28846
-59131,Pablo Almazan Sierra,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59131,Pablo Almazan Sierra,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+59131,Pablo Almazan Sierra,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59131,Pablo Almazan Sierra,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 59131,Pablo Almazan Sierra,d_speed,7573.19956,1986,3.81329,4.07451,0.30098,0.69129
 59131,Pablo Almazan Sierra,d_switch_per100,6,37,16.21622,25.85384,9.04162,0.3966
@@ -24420,8 +24420,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 34854,Patty Mills,d_post_per100,0,57,0,0.50567,1.32409,0.52335
 34854,Patty Mills,d_rim_contest_per100,2,57,3.50877,4.29903,2.81111,0.56275
 34854,Patty Mills,d_scr_depth,0,0,,3.82554,Inf,0
-34854,Patty Mills,d_scr_show_share,0,0,,0.40086,Inf,0
 34854,Patty Mills,d_scr_drop_share,0,0,,0.42403,Inf,0
+34854,Patty Mills,d_scr_show_share,0,0,,0.40086,Inf,0
 34854,Patty Mills,d_scr_switch_share,0,0,,0.16916,Inf,0
 34854,Patty Mills,d_speed,9974.6133,1899,5.25256,5.06374,0.30779,0.68164
 34854,Patty Mills,d_switch_per100,18,52,34.61538,33.35379,7.62685,0.48018
@@ -24670,8 +24670,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59156,Pierre Pelos,d_post_per100,4,97,4.12371,3.05595,1.015,0.65138
 59156,Pierre Pelos,d_rim_contest_per100,10,97,10.30928,8.74412,2.15491,0.68654
 59156,Pierre Pelos,d_scr_depth,115.85904,30,3.86197,3.85682,0.53464,0.85878
-59156,Pierre Pelos,d_scr_show_share,8,30,0.26667,0.30028,0.08916,0.7495
 59156,Pierre Pelos,d_scr_drop_share,18,30,0.6,0.53608,0.09692,0.63674
+59156,Pierre Pelos,d_scr_show_share,8,30,0.26667,0.30028,0.08916,0.7495
 59156,Pierre Pelos,d_scr_switch_share,4,30,0.13333,0.14291,0.06571,0.73274
 59156,Pierre Pelos,d_speed,22098.14069,4961,4.45437,4.48547,0.19043,0.84834
 59156,Pierre Pelos,d_switch_per100,20,91,21.97802,25.88027,5.76536,0.61782
@@ -24880,8 +24880,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59139,Rafael Villar Cornago,d_post_per100,0,35,0,0.63367,1.68974,0.4027
 59139,Rafael Villar Cornago,d_rim_contest_per100,0,35,0,2.96944,3.58742,0.44143
 59139,Rafael Villar Cornago,d_scr_depth,0,0,,3.82554,Inf,0
-59139,Rafael Villar Cornago,d_scr_show_share,0,0,,0.40086,Inf,0
 59139,Rafael Villar Cornago,d_scr_drop_share,0,0,,0.42403,Inf,0
+59139,Rafael Villar Cornago,d_scr_show_share,0,0,,0.40086,Inf,0
 59139,Rafael Villar Cornago,d_scr_switch_share,0,0,,0.16916,Inf,0
 59139,Rafael Villar Cornago,d_speed,13001.07492,2427,5.35685,5.1702,0.27226,0.73237
 59139,Rafael Villar Cornago,d_switch_per100,13,31,41.93548,35.64985,9.87793,0.35513
@@ -25010,8 +25010,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 34945,Raul Neto,d_post_per100,0,56,0,0.51036,1.33586,0.51893
 34945,Raul Neto,d_rim_contest_per100,3,56,5.35714,5.33903,2.8361,0.55839
 34945,Raul Neto,d_scr_depth,0,0,,3.82554,Inf,0
-34945,Raul Neto,d_scr_show_share,0,0,,0.40086,Inf,0
 34945,Raul Neto,d_scr_drop_share,0,0,,0.42403,Inf,0
+34945,Raul Neto,d_scr_show_share,0,0,,0.40086,Inf,0
 34945,Raul Neto,d_scr_switch_share,0,0,,0.16916,Inf,0
 34945,Raul Neto,d_speed,15227.47375,2936,5.18647,5.0642,0.24754,0.768
 34945,Raul Neto,d_switch_per100,17,51,33.33333,32.73263,7.70126,0.47533
@@ -25140,8 +25140,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35806,Retin Obasohan,d_post_per100,0,65,0,0.47107,1.23993,0.55596
 35806,Retin Obasohan,d_rim_contest_per100,1,65,1.53846,3.06933,2.63244,0.59476
 35806,Retin Obasohan,d_scr_depth,0,0,,3.82554,Inf,0
-35806,Retin Obasohan,d_scr_show_share,0,0,,0.40086,Inf,0
 35806,Retin Obasohan,d_scr_drop_share,0,0,,0.42403,Inf,0
+35806,Retin Obasohan,d_scr_show_share,0,0,,0.40086,Inf,0
 35806,Retin Obasohan,d_scr_switch_share,0,0,,0.16916,Inf,0
 35806,Retin Obasohan,d_speed,14748.40374,2975,4.95745,4.88901,0.24591,0.77034
 35806,Retin Obasohan,d_switch_per100,18,61,29.5082,30.79453,7.04177,0.52007
@@ -25270,8 +25270,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 34943,Ricky Rubio,d_post_per100,0,71,0,0.44807,1.18638,0.57764
 34943,Ricky Rubio,d_rim_contest_per100,1,71,1.40845,2.90959,2.51876,0.61585
 34943,Ricky Rubio,d_scr_depth,0,0,,3.82554,Inf,0
-34943,Ricky Rubio,d_scr_show_share,0,0,,0.40086,Inf,0
 34943,Ricky Rubio,d_scr_drop_share,0,0,,0.42403,Inf,0
+34943,Ricky Rubio,d_scr_show_share,0,0,,0.40086,Inf,0
 34943,Ricky Rubio,d_scr_switch_share,0,0,,0.16916,Inf,0
 34943,Ricky Rubio,d_speed,16308.48479,3613,4.51383,4.54253,0.22314,0.80291
 34943,Ricky Rubio,d_switch_per100,16,65,24.61538,28.13009,6.82166,0.53589
@@ -25400,8 +25400,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 35096,Rodions Kurucs,d_post_per100,0,42,0,0.58644,1.54251,0.44722
 35096,Rodions Kurucs,d_rim_contest_per100,0,42,0,2.72855,3.27485,0.48674
 35096,Rodions Kurucs,d_scr_depth,47.18931,10,4.71893,4.42379,0.92602,0.66964
-35096,Rodions Kurucs,d_scr_show_share,3,10,0.3,0.3505,0.15443,0.49934
 35096,Rodions Kurucs,d_scr_drop_share,4,10,0.4,0.41517,0.16787,0.3688
+35096,Rodions Kurucs,d_scr_show_share,3,10,0.3,0.3505,0.15443,0.49934
 35096,Rodions Kurucs,d_scr_switch_share,3,10,0.3,0.23164,0.1138,0.47751
 35096,Rodions Kurucs,d_speed,9115.17138,2586,3.52481,3.81458,0.26376,0.74462
 35096,Rodions Kurucs,d_switch_per100,14,40,35,33.35634,8.69595,0.4154
@@ -25530,8 +25530,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59117,Rokas Giedraitis,d_post_per100,0,46,0,0.56248,1.47392,0.4698
 59117,Rokas Giedraitis,d_rim_contest_per100,3,46,6.52174,5.93036,3.12923,0.50948
 59117,Rokas Giedraitis,d_scr_depth,0,0,,3.82554,Inf,0
-59117,Rokas Giedraitis,d_scr_show_share,0,0,,0.40086,Inf,0
 59117,Rokas Giedraitis,d_scr_drop_share,0,0,,0.42403,Inf,0
+59117,Rokas Giedraitis,d_scr_show_share,0,0,,0.40086,Inf,0
 59117,Rokas Giedraitis,d_scr_switch_share,0,0,,0.16916,Inf,0
 59117,Rokas Giedraitis,d_speed,7266.838,1648,4.40949,4.49694,0.3304,0.65012
 59117,Rokas Giedraitis,d_switch_per100,5,42,11.90476,23.52134,8.48638,0.42729
@@ -25660,8 +25660,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 28591,Ruben Guerrero,d_post_per100,0,13,0,0.84842,2.77257,0.20026
 28591,Ruben Guerrero,d_rim_contest_per100,2,13,15.38462,7.60089,5.88633,0.22692
 28591,Ruben Guerrero,d_scr_depth,24.66641,7,3.52377,3.64853,1.10681,0.58659
-28591,Ruben Guerrero,d_scr_show_share,2,7,0.28571,0.35352,0.18458,0.41112
 28591,Ruben Guerrero,d_scr_drop_share,5,7,0.71429,0.50829,0.20064,0.29027
+28591,Ruben Guerrero,d_scr_show_share,2,7,0.28571,0.35352,0.18458,0.41112
 28591,Ruben Guerrero,d_scr_switch_share,0,7,0,0.10316,0.13602,0.39015
 28591,Ruben Guerrero,d_speed,3153.35745,584,5.39958,4.9533,0.55503,0.39703
 28591,Ruben Guerrero,d_switch_per100,1,11,9.09091,28.4128,16.58253,0.16346
@@ -25790,8 +25790,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 32852,Ruben Lopez,d_post_per100,0,1,0,1.04083,9.99663,0.0189
 32852,Ruben Lopez,d_rim_contest_per100,0,1,0,5.19873,21.22345,0.02208
 32852,Ruben Lopez,d_scr_depth,0,0,,3.82554,Inf,0
-32852,Ruben Lopez,d_scr_show_share,0,0,,0.40086,Inf,0
 32852,Ruben Lopez,d_scr_drop_share,0,0,,0.42403,Inf,0
+32852,Ruben Lopez,d_scr_show_share,0,0,,0.40086,Inf,0
 32852,Ruben Lopez,d_scr_switch_share,0,0,,0.16916,Inf,0
 32852,Ruben Lopez,d_speed,219.01742,22,9.95534,4.78763,2.85962,0.0242
 32852,Ruben Lopez,d_switch_per100,0,1,0,31.62659,54.99801,0.01745
@@ -26000,8 +26000,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59091,Sander Raieste,d_post_per100,0,53,0,0.52495,1.37314,0.50517
 59091,Sander Raieste,d_rim_contest_per100,1,53,1.88679,3.44791,2.91526,0.54477
 59091,Sander Raieste,d_scr_depth,2.50013,2,1.25006,3.08262,2.07065,0.28846
-59091,Sander Raieste,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59091,Sander Raieste,d_scr_drop_share,0,2,0,0.37967,0.37537,0.10463
+59091,Sander Raieste,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59091,Sander Raieste,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 59091,Sander Raieste,d_speed,11907.93107,2815,4.23017,4.33302,0.2528,0.76042
 59091,Sander Raieste,d_switch_per100,13,49,26.53061,29.55545,7.85686,0.46537
@@ -26130,8 +26130,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59205,Santiago Yusta,d_post_per100,0,141,0,0.28549,0.84187,0.73089
 59205,Santiago Yusta,d_rim_contest_per100,5,141,3.5461,3.96918,1.78734,0.76098
 59205,Santiago Yusta,d_scr_depth,9.91044,2,4.95522,4.15141,2.07065,0.28846
-59205,Santiago Yusta,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 59205,Santiago Yusta,d_scr_drop_share,2,2,1,0.4843,0.37537,0.10463
+59205,Santiago Yusta,d_scr_show_share,0,2,0,0.3342,0.34531,0.1663
 59205,Santiago Yusta,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 59205,Santiago Yusta,d_speed,32300.578,6971,4.63356,4.63649,0.16065,0.88713
 59205,Santiago Yusta,d_switch_per100,53,133,39.84962,37.57129,4.76893,0.70261
@@ -26260,8 +26260,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59229,Sayon Keita,d_post_per100,0,11,0,0.87539,3.0141,0.17484
 59229,Sayon Keita,d_rim_contest_per100,3,11,27.27273,9.68455,6.39911,0.19896
 59229,Sayon Keita,d_scr_depth,12.09104,5,2.41821,3.11716,1.30959,0.50335
-59229,Sayon Keita,d_scr_show_share,3,5,0.6,0.46712,0.2184,0.33274
 59229,Sayon Keita,d_scr_drop_share,1,5,0.2,0.37338,0.2374,0.22609
+59229,Sayon Keita,d_scr_show_share,3,5,0.6,0.46712,0.2184,0.33274
 59229,Sayon Keita,d_scr_switch_share,1,5,0.2,0.17883,0.16094,0.31364
 59229,Sayon Keita,d_speed,2825.27067,529,5.34078,4.914,0.58317,0.37361
 59229,Sayon Keita,d_switch_per100,9,10,90,40.90903,17.3919,0.15085
@@ -26430,8 +26430,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59188,Sergi Martinez Costa,d_post_per100,0,70,0,0.45175,1.19483,0.57417
 59188,Sergi Martinez Costa,d_rim_contest_per100,1,70,1.42857,2.93505,2.53669,0.61249
 59188,Sergi Martinez Costa,d_scr_depth,18.40295,4,4.60074,4.17264,1.46417,0.44776
-59188,Sergi Martinez Costa,d_scr_show_share,1,4,0.25,0.35784,0.24417,0.28517
 59188,Sergi Martinez Costa,d_scr_drop_share,2,4,0.5,0.43842,0.26543,0.18944
+59188,Sergi Martinez Costa,d_scr_show_share,1,4,0.25,0.35784,0.24417,0.28517
 59188,Sergi Martinez Costa,d_scr_switch_share,1,4,0.25,0.1908,0.17994,0.2677
 59188,Sergi Martinez Costa,d_speed,15376.28179,3543,4.3399,4.40388,0.22534,0.79979
 59188,Sergi Martinez Costa,d_switch_per100,29,66,43.93939,38.53027,6.76979,0.53969
@@ -26600,8 +26600,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59174,Sergio Llull,d_post_per100,1,42,2.38095,1.65124,1.54251,0.44722
 59174,Sergio Llull,d_rim_contest_per100,0,42,0,2.72855,3.27485,0.48674
 59174,Sergio Llull,d_scr_depth,1.84517,1,1.84517,3.49177,2.92834,0.16854
-59174,Sergio Llull,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59174,Sergio Llull,d_scr_drop_share,1,1,1,0.45583,0.53085,0.0552
+59174,Sergio Llull,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 59174,Sergio Llull,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59174,Sergio Llull,d_speed,8511.69395,2324,3.66252,3.93789,0.27823,0.72378
 59174,Sergio Llull,d_switch_per100,13,38,34.21053,33.00332,8.92186,0.403
@@ -26730,8 +26730,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 31457,Shannon Evans,d_post_per100,1,37,2.7027,1.74409,1.64344,0.41613
 31457,Shannon Evans,d_rim_contest_per100,3,37,8.10811,6.58695,3.48911,0.45517
 31457,Shannon Evans,d_scr_depth,15.49337,3,5.16446,4.33185,1.69068,0.37815
-31457,Shannon Evans,d_scr_show_share,2,3,0.66667,0.46208,0.28195,0.2303
 31457,Shannon Evans,d_scr_drop_share,0,3,0,0.36079,0.30649,0.14914
+31457,Shannon Evans,d_scr_show_share,2,3,0.66667,0.46208,0.28195,0.2303
 31457,Shannon Evans,d_scr_switch_share,1,3,0.33333,0.20449,0.20778,0.21518
 31457,Shannon Evans,d_speed,8969.85177,2238,4.00798,4.19288,0.28352,0.71618
 31457,Shannon Evans,d_switch_per100,9,37,24.32432,29.06952,9.04162,0.3966
@@ -26940,8 +26940,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 15369,Sir'Jabari Rice,d_post_per100,0,79,0,0.42069,1.12471,0.60345
 15369,Sir'Jabari Rice,d_rim_contest_per100,5,79,6.32911,5.96522,2.38782,0.64078
 15369,Sir'Jabari Rice,d_scr_depth,11.05311,1,11.05311,5.04366,2.92834,0.16854
-15369,Sir'Jabari Rice,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 15369,Sir'Jabari Rice,d_scr_drop_share,1,1,1,0.45583,0.53085,0.0552
+15369,Sir'Jabari Rice,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 15369,Sir'Jabari Rice,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 15369,Sir'Jabari Rice,d_speed,19758.00472,3983,4.96058,4.90574,0.21253,0.81788
 15369,Sir'Jabari Rice,d_switch_per100,17,72,23.61111,27.3747,6.48158,0.56122
@@ -27070,8 +27070,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59475,Stan Okoye,d_post_per100,0,18,0,0.78775,2.35623,0.25746
 59475,Stan Okoye,d_rim_contest_per100,0,18,0,3.77987,5.00241,0.28898
 59475,Stan Okoye,d_scr_depth,0,0,,3.82554,Inf,0
-59475,Stan Okoye,d_scr_show_share,0,0,,0.40086,Inf,0
 59475,Stan Okoye,d_scr_drop_share,0,0,,0.42403,Inf,0
+59475,Stan Okoye,d_scr_show_share,0,0,,0.40086,Inf,0
 59475,Stan Okoye,d_scr_switch_share,0,0,,0.16916,Inf,0
 59475,Stan Okoye,d_speed,4303.21215,825,5.21601,4.92767,0.46697,0.48192
 59475,Stan Okoye,d_switch_per100,7,16,43.75,34.74724,13.7495,0.22132
@@ -27240,8 +27240,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59148,Stefan Lazarevic,d_post_per100,0,29,0,0.68065,1.85633,0.3584
 59148,Stefan Lazarevic,d_rim_contest_per100,1,29,3.44828,4.57702,3.9411,0.3957
 59148,Stefan Lazarevic,d_scr_depth,1.91982,1,1.91982,3.50435,2.92834,0.16854
-59148,Stefan Lazarevic,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59148,Stefan Lazarevic,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+59148,Stefan Lazarevic,d_scr_show_share,1,1,1,0.4552,0.48835,0.09069
 59148,Stefan Lazarevic,d_scr_switch_share,0,1,0,0.155,0.35988,0.08374
 59148,Stefan Lazarevic,d_speed,5310.19129,1162,4.56987,4.60865,0.39348,0.56713
 59148,Stefan Lazarevic,d_switch_per100,10,27,37.03704,33.76013,10.58437,0.32416
@@ -27410,8 +27410,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 34919,Theo Maledon,d_post_per100,1,55,1.81818,1.45046,1.34795,0.51443
 34919,Theo Maledon,d_rim_contest_per100,1,55,1.81818,3.37846,2.86177,0.55394
 34919,Theo Maledon,d_scr_depth,1.89833,3,0.63278,2.6182,1.69068,0.37815
-34919,Theo Maledon,d_scr_show_share,1,3,0.33333,0.38531,0.28195,0.2303
 34919,Theo Maledon,d_scr_drop_share,1,3,0.33333,0.4105,0.30649,0.14914
+34919,Theo Maledon,d_scr_show_share,1,3,0.33333,0.38531,0.28195,0.2303
 34919,Theo Maledon,d_scr_switch_share,1,3,0.33333,0.20449,0.20778,0.21518
 34919,Theo Maledon,d_speed,17691.1816,3537,5.00175,4.93312,0.22553,0.79952
 34919,Theo Maledon,d_switch_per100,24,48,50,40.38605,7.93828,0.46024
@@ -27540,8 +27540,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59115,Thomas Scrubb,d_post_per100,0,32,0,0.65632,1.76717,0.38134
 59115,Thomas Scrubb,d_rim_contest_per100,1,32,3.125,4.39703,3.75181,0.41946
 59115,Thomas Scrubb,d_scr_depth,3.53523,2,1.76762,3.23191,2.07065,0.28846
-59115,Thomas Scrubb,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59115,Thomas Scrubb,d_scr_drop_share,1,2,0.5,0.43198,0.37537,0.10463
+59115,Thomas Scrubb,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59115,Thomas Scrubb,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 59115,Thomas Scrubb,d_speed,6166.44989,1461,4.2207,4.38644,0.35091,0.62226
 59115,Thomas Scrubb,d_switch_per100,13,32,40.625,35.24608,9.72237,0.36243
@@ -27670,8 +27670,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59114,Tim Abromaitis,d_post_per100,0,45,0,0.56828,1.49021,0.46433
 59114,Tim Abromaitis,d_rim_contest_per100,6,45,13.33333,9.35668,3.1638,0.50399
 59114,Tim Abromaitis,d_scr_depth,-0.2402,2,-0.1201,2.68738,2.07065,0.28846
-59114,Tim Abromaitis,d_scr_show_share,2,2,1,0.5005,0.34531,0.1663
 59114,Tim Abromaitis,d_scr_drop_share,0,2,0,0.37967,0.37537,0.10463
+59114,Tim Abromaitis,d_scr_show_share,2,2,1,0.5005,0.34531,0.1663
 59114,Tim Abromaitis,d_scr_switch_share,0,2,0,0.14302,0.25447,0.15454
 59114,Tim Abromaitis,d_speed,5453.84746,1279,4.26415,4.42602,0.37505,0.59051
 59114,Tim Abromaitis,d_switch_per100,17,41,41.46341,36.09697,8.58925,0.42141
@@ -27800,8 +27800,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 34992,Timothe Luwawu-Cabarrot,d_post_per100,2,46,4.34783,2.60508,1.47392,0.4698
 34992,Timothe Luwawu-Cabarrot,d_rim_contest_per100,1,46,2.17391,3.71523,3.12923,0.50948
 34992,Timothe Luwawu-Cabarrot,d_scr_depth,20.13059,3,6.7102,4.91637,1.69068,0.37815
-34992,Timothe Luwawu-Cabarrot,d_scr_show_share,0,3,0,0.30854,0.28195,0.2303
 34992,Timothe Luwawu-Cabarrot,d_scr_drop_share,2,3,0.66667,0.46022,0.30649,0.14914
+34992,Timothe Luwawu-Cabarrot,d_scr_show_share,0,3,0,0.30854,0.28195,0.2303
 34992,Timothe Luwawu-Cabarrot,d_scr_switch_share,0,3,0,0.13276,0.20778,0.21518
 34992,Timothe Luwawu-Cabarrot,d_speed,13923.96504,3324,4.18892,4.28802,0.23264,0.78938
 34992,Timothe Luwawu-Cabarrot,d_switch_per100,10,44,22.72727,28.03768,8.29126,0.43871
@@ -27970,8 +27970,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59092,Toni Nakic,d_post_per100,0,79,0,0.42069,1.12471,0.60345
 59092,Toni Nakic,d_rim_contest_per100,2,79,2.53165,3.5319,2.38782,0.64078
 59092,Toni Nakic,d_scr_depth,24.50617,5,4.90123,4.36699,1.30959,0.50335
-59092,Toni Nakic,d_scr_show_share,3,5,0.6,0.46712,0.2184,0.33274
 59092,Toni Nakic,d_scr_drop_share,2,5,0.4,0.4186,0.2374,0.22609
+59092,Toni Nakic,d_scr_show_share,3,5,0.6,0.46712,0.2184,0.33274
 59092,Toni Nakic,d_scr_switch_share,0,5,0,0.11611,0.16094,0.31364
 59092,Toni Nakic,d_speed,15511.26101,4229,3.66783,3.83974,0.20625,0.82664
 59092,Toni Nakic,d_switch_per100,27,74,36.48649,34.62951,6.39339,0.56795
@@ -28100,8 +28100,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59160,Tornike Shengelia,d_post_per100,2,46,4.34783,2.60508,1.47392,0.4698
 59160,Tornike Shengelia,d_rim_contest_per100,2,46,4.34783,4.82279,3.12923,0.50948
 59160,Tornike Shengelia,d_scr_depth,21.74135,6,3.62356,3.7147,1.19549,0.54878
-59160,Tornike Shengelia,d_scr_show_share,2,6,0.33333,0.37558,0.19937,0.37438
 59160,Tornike Shengelia,d_scr_drop_share,1,6,0.16667,0.35723,0.21672,0.25957
+59160,Tornike Shengelia,d_scr_show_share,2,6,0.33333,0.37558,0.19937,0.37438
 59160,Tornike Shengelia,d_scr_switch_share,2,6,0.33333,0.2273,0.14692,0.35415
 59160,Tornike Shengelia,d_speed,11913.49331,3273,3.63993,3.8573,0.23445,0.7868
 59160,Tornike Shengelia,d_switch_per100,25,44,56.81818,42.99385,8.29126,0.43871
@@ -28270,8 +28270,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 31739,Trae Bell-Haynes,d_post_per100,0,125,0,0.31131,0.89413,0.70656
 31739,Trae Bell-Haynes,d_rim_contest_per100,3,125,2.4,3.1629,1.89828,0.73839
 31739,Trae Bell-Haynes,d_scr_depth,0,0,,3.82554,Inf,0
-31739,Trae Bell-Haynes,d_scr_show_share,0,0,,0.40086,Inf,0
 31739,Trae Bell-Haynes,d_scr_drop_share,0,0,,0.42403,Inf,0
+31739,Trae Bell-Haynes,d_scr_show_share,0,0,,0.40086,Inf,0
 31739,Trae Bell-Haynes,d_scr_switch_share,0,0,,0.16916,Inf,0
 31739,Trae Bell-Haynes,d_speed,34930.7315,6620,5.27655,5.20364,0.16485,0.88185
 31739,Trae Bell-Haynes,d_switch_per100,51,117,43.58974,39.8861,5.08457,0.67516
@@ -28400,8 +28400,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 28648,Travis Munnings,d_post_per100,0,32,0,0.65632,1.76717,0.38134
 28648,Travis Munnings,d_rim_contest_per100,1,32,3.125,4.39703,3.75181,0.41946
 28648,Travis Munnings,d_scr_depth,0,0,,3.82554,Inf,0
-28648,Travis Munnings,d_scr_show_share,0,0,,0.40086,Inf,0
 28648,Travis Munnings,d_scr_drop_share,0,0,,0.42403,Inf,0
+28648,Travis Munnings,d_scr_show_share,0,0,,0.40086,Inf,0
 28648,Travis Munnings,d_scr_switch_share,0,0,,0.16916,Inf,0
 28648,Travis Munnings,d_speed,6840.35514,1338,5.11237,4.93182,0.36668,0.60137
 28648,Travis Munnings,d_switch_per100,9,30,30,31.42761,10.04122,0.34765
@@ -28530,8 +28530,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 24268,Trent Forrest,d_post_per100,1,48,2.08333,1.55208,1.44289,0.48041
 24268,Trent Forrest,d_rim_contest_per100,3,48,6.25,5.80184,3.06334,0.52011
 24268,Trent Forrest,d_scr_depth,0,0,,3.82554,Inf,0
-24268,Trent Forrest,d_scr_show_share,0,0,,0.40086,Inf,0
 24268,Trent Forrest,d_scr_drop_share,0,0,,0.42403,Inf,0
+24268,Trent Forrest,d_scr_show_share,0,0,,0.40086,Inf,0
 24268,Trent Forrest,d_scr_switch_share,0,0,,0.16916,Inf,0
 24268,Trent Forrest,d_speed,15750.90566,3353,4.69756,4.68958,0.23163,0.79082
 24268,Trent Forrest,d_switch_per100,15,47,31.91489,32.06396,8.02228,0.45502
@@ -28660,8 +28660,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 34838,Trey Lyles,d_post_per100,2,48,4.16667,2.55294,1.44289,0.48041
 34838,Trey Lyles,d_rim_contest_per100,4,48,8.33333,6.8854,3.06334,0.52011
 34838,Trey Lyles,d_scr_depth,53.79173,11,4.89016,4.56052,0.88293,0.69037
-34838,Trey Lyles,d_scr_show_share,4,11,0.36364,0.38139,0.14724,0.52315
 34838,Trey Lyles,d_scr_drop_share,6,11,0.54545,0.47154,0.16006,0.39125
+34838,Trey Lyles,d_scr_show_share,4,11,0.36364,0.38139,0.14724,0.52315
 34838,Trey Lyles,d_scr_switch_share,1,11,0.09091,0.12993,0.10851,0.50132
 34838,Trey Lyles,d_speed,12879.94732,3359,3.83446,4.00679,0.23143,0.79111
 34838,Trey Lyles,d_switch_per100,17,44,38.63636,35.01722,8.29126,0.43871
@@ -28790,8 +28790,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59147,Tryggvi Hlinason,d_post_per100,0,63,0,0.47927,1.25946,0.54824
 59147,Tryggvi Hlinason,d_rim_contest_per100,10,63,15.87302,11.51517,2.6739,0.5872
 59147,Tryggvi Hlinason,d_scr_depth,292.02081,42,6.95288,6.62415,0.45185,0.89489
-59147,Tryggvi Hlinason,d_scr_show_share,7,42,0.16667,0.2118,0.07535,0.80728
 59147,Tryggvi Hlinason,d_scr_drop_share,33,42,0.78571,0.681,0.08191,0.71048
+59147,Tryggvi Hlinason,d_scr_show_share,7,42,0.16667,0.2118,0.07535,0.80728
 59147,Tryggvi Hlinason,d_scr_switch_share,1,42,0.02381,0.05385,0.05553,0.79332
 59147,Tryggvi Hlinason,d_speed,13498.6758,2995,4.50707,4.54188,0.24509,0.77153
 59147,Tryggvi Hlinason,d_switch_per100,18,59,30.50847,31.32872,7.16013,0.51174
@@ -29000,8 +29000,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 34896,Usman Garuba Alari,d_post_per100,0,22,0,0.74512,2.13129,0.29764
 34896,Usman Garuba Alari,d_rim_contest_per100,4,22,18.18182,9.58604,4.52485,0.33188
 34896,Usman Garuba Alari,d_scr_depth,78.55058,17,4.62062,4.44179,0.71023,0.77507
-34896,Usman Garuba Alari,d_scr_show_share,4,16,0.25,0.30812,0.12209,0.61476
 34896,Usman Garuba Alari,d_scr_drop_share,6,16,0.375,0.40034,0.13271,0.48316
+34896,Usman Garuba Alari,d_scr_show_share,4,16,0.25,0.30812,0.12209,0.61476
 34896,Usman Garuba Alari,d_scr_switch_share,6,16,0.375,0.2914,0.08997,0.59387
 34896,Usman Garuba Alari,d_speed,5982.73368,1213,4.93218,4.81699,0.38511,0.57764
 34896,Usman Garuba Alari,d_switch_per100,12,18,66.66667,40.54194,12.96316,0.24228
@@ -29170,8 +29170,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 36019,Walter Tavares,d_post_per100,0,59,0,0.49655,1.30145,0.53194
 36019,Walter Tavares,d_rim_contest_per100,5,59,8.47458,7.12029,2.76306,0.57122
 36019,Walter Tavares,d_scr_depth,337.41968,46,7.33521,6.99526,0.43176,0.90314
-36019,Walter Tavares,d_scr_show_share,10,46,0.21739,0.25023,0.072,0.82104
 36019,Walter Tavares,d_scr_drop_share,35,46,0.76087,0.66953,0.07827,0.72883
+36019,Walter Tavares,d_scr_show_share,10,46,0.21739,0.25023,0.072,0.82104
 36019,Walter Tavares,d_scr_switch_share,1,46,0.02174,0.05007,0.05306,0.80784
 36019,Walter Tavares,d_speed,15059.39249,3711,4.05804,4.17405,0.22018,0.80711
 36019,Walter Tavares,d_switch_per100,13,55,23.63636,27.96207,7.41593,0.49419
@@ -29340,8 +29340,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59093,Wilhelm Falk,d_post_per100,0,9,0,0.90413,3.33221,0.14775
 59093,Wilhelm Falk,d_rim_contest_per100,1,9,11.11111,6.29485,7.07448,0.16889
 59093,Wilhelm Falk,d_scr_depth,1.89063,2,0.94531,2.99471,2.07065,0.28846
-59093,Wilhelm Falk,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59093,Wilhelm Falk,d_scr_drop_share,0,2,0,0.37967,0.37537,0.10463
+59093,Wilhelm Falk,d_scr_show_share,1,2,0.5,0.41735,0.34531,0.1663
 59093,Wilhelm Falk,d_scr_switch_share,1,2,0.5,0.22029,0.25447,0.15454
 59093,Wilhelm Falk,d_speed,2211.06026,580,3.81217,4.32444,0.55694,0.39539
 59093,Wilhelm Falk,d_switch_per100,5,9,55.55556,35.40934,18.33267,0.13784
@@ -29550,8 +29550,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 34962,Willy Hernangomez,d_post_per100,0,32,0,0.65632,1.76717,0.38134
 34962,Willy Hernangomez,d_rim_contest_per100,2,32,6.25,5.70785,3.75181,0.41946
 34962,Willy Hernangomez,d_scr_depth,77.97394,19,4.10389,4.04651,0.67181,0.79387
-34962,Willy Hernangomez,d_scr_show_share,7,19,0.36842,0.37963,0.11203,0.65457
 34962,Willy Hernangomez,d_scr_drop_share,6,19,0.31579,0.36709,0.12179,0.5261
+34962,Willy Hernangomez,d_scr_show_share,7,19,0.36842,0.37963,0.11203,0.65457
 34962,Willy Hernangomez,d_scr_switch_share,6,19,0.31579,0.26221,0.08256,0.63456
 34962,Willy Hernangomez,d_speed,9976.98897,2240,4.45401,4.51228,0.2834,0.71636
 34962,Willy Hernangomez,d_switch_per100,14,31,45.16129,36.79542,9.87793,0.35513
@@ -29760,8 +29760,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 31918,Yankuba Sima,d_post_per100,1,19,5.26316,2.18679,2.29338,0.26793
 31918,Yankuba Sima,d_rim_contest_per100,0,19,0,3.72015,4.86899,0.30021
 31918,Yankuba Sima,d_scr_depth,26.9504,7,3.85006,3.83992,1.10681,0.58659
-31918,Yankuba Sima,d_scr_show_share,4,7,0.57143,0.47099,0.18458,0.41112
 31918,Yankuba Sima,d_scr_drop_share,3,7,0.42857,0.42535,0.20064,0.29027
+31918,Yankuba Sima,d_scr_show_share,4,7,0.57143,0.47099,0.18458,0.41112
 31918,Yankuba Sima,d_scr_switch_share,0,7,0,0.10316,0.13602,0.39015
 31918,Yankuba Sima,d_speed,4908.38284,1080,4.5448,4.59649,0.40814,0.54908
 31918,Yankuba Sima,d_switch_per100,4,17,23.52941,30.18,13.33898,0.23195
@@ -29890,8 +29890,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59100,Yannick Kraag,d_post_per100,0,77,0,0.42722,1.13922,0.5973
 59100,Yannick Kraag,d_rim_contest_per100,6,77,7.79221,6.88807,2.41864,0.63485
 59100,Yannick Kraag,d_scr_depth,14.46204,3,4.82068,4.20185,1.69068,0.37815
-59100,Yannick Kraag,d_scr_show_share,0,3,0,0.30854,0.28195,0.2303
 59100,Yannick Kraag,d_scr_drop_share,3,3,1,0.50993,0.30649,0.14914
+59100,Yannick Kraag,d_scr_show_share,0,3,0,0.30854,0.28195,0.2303
 59100,Yannick Kraag,d_scr_switch_share,0,3,0,0.13276,0.20778,0.21518
 59100,Yannick Kraag,d_speed,15555.12565,3754,4.14361,4.24219,0.21891,0.80889
 59100,Yannick Kraag,d_switch_per100,14,70,20,25.43278,6.57352,0.55427
@@ -30020,8 +30020,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59202,Yannick Nzosa,d_post_per100,0,1,0,1.04083,9.99663,0.0189
 59202,Yannick Nzosa,d_rim_contest_per100,0,1,0,5.19873,21.22345,0.02208
 59202,Yannick Nzosa,d_scr_depth,0,0,,3.82554,Inf,0
-59202,Yannick Nzosa,d_scr_show_share,0,0,,0.40086,Inf,0
 59202,Yannick Nzosa,d_scr_drop_share,0,0,,0.42403,Inf,0
+59202,Yannick Nzosa,d_scr_show_share,0,0,,0.40086,Inf,0
 59202,Yannick Nzosa,d_scr_switch_share,0,0,,0.16916,Inf,0
 59202,Yannick Nzosa,d_speed,0,0,,4.65944,Inf,0
 59202,Yannick Nzosa,d_switch_per100,0,0,,32.18841,Inf,0
@@ -30230,8 +30230,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59165,Youssoupha Fall,d_post_per100,0,37,0,0.61941,1.64344,0.41613
 59165,Youssoupha Fall,d_rim_contest_per100,0,37,0,2.89638,3.48911,0.45517
 59165,Youssoupha Fall,d_scr_depth,156.04133,28,5.5729,5.31115,0.5534,0.8502
-59165,Youssoupha Fall,d_scr_show_share,15,28,0.53571,0.50016,0.09229,0.73633
 59165,Youssoupha Fall,d_scr_drop_share,12,28,0.42857,0.42685,0.10032,0.62064
+59165,Youssoupha Fall,d_scr_show_share,15,28,0.53571,0.50016,0.09229,0.73633
 59165,Youssoupha Fall,d_scr_switch_share,1,28,0.03571,0.07321,0.06801,0.71902
 59165,Youssoupha Fall,d_speed,12204.33181,2437,5.00793,4.91495,0.2717,0.73317
 59165,Youssoupha Fall,d_switch_per100,23,36,63.88889,44.55356,9.16634,0.39006
@@ -30360,8 +30360,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 22847,Yves Pons,d_post_per100,0,75,0,0.43395,1.15431,0.59095
 22847,Yves Pons,d_rim_contest_per100,2,75,2.66667,3.65033,2.45067,0.62873
 22847,Yves Pons,d_scr_depth,29.39432,11,2.67221,3.02931,0.88293,0.69037
-22847,Yves Pons,d_scr_show_share,7,11,0.63636,0.52406,0.14724,0.52315
 22847,Yves Pons,d_scr_drop_share,4,11,0.36364,0.4004,0.16006,0.39125
+22847,Yves Pons,d_scr_show_share,7,11,0.63636,0.52406,0.14724,0.52315
 22847,Yves Pons,d_scr_switch_share,0,11,0,0.08436,0.10851,0.50132
 22847,Yves Pons,d_speed,18733.80148,4043,4.63364,4.63828,0.21094,0.8201
 22847,Yves Pons,d_switch_per100,20,69,28.98551,30.42454,6.62098,0.55071
@@ -30490,8 +30490,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 28247,Zach Hankins,d_post_per100,1,56,1.78571,1.43702,1.33586,0.51893
 28247,Zach Hankins,d_rim_contest_per100,6,56,10.71429,8.33041,2.8361,0.55839
 28247,Zach Hankins,d_scr_depth,73.55232,21,3.50249,3.56395,0.63902,0.80977
-28247,Zach Hankins,d_scr_show_share,8,21,0.38095,0.38739,0.10657,0.67684
 28247,Zach Hankins,d_scr_drop_share,11,21,0.52381,0.47901,0.11584,0.55096
+28247,Zach Hankins,d_scr_show_share,8,21,0.38095,0.38739,0.10657,0.67684
 28247,Zach Hankins,d_scr_switch_share,2,21,0.09524,0.12056,0.07853,0.65744
 28247,Zach Hankins,d_speed,12709.26949,2742,4.63504,4.641,0.25615,0.7556
 28247,Zach Hankins,d_switch_per100,14,54,25.92593,29.12227,7.48428,0.4896
@@ -30620,8 +30620,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 8673,Zach Hicks,d_post_per100,0,12,0,0.8617,2.88578,0.18775
 8673,Zach Hicks,d_rim_contest_per100,1,12,8.33333,5.95936,6.12668,0.21319
 8673,Zach Hicks,d_scr_depth,1.56263,1,1.56263,3.44415,2.92834,0.16854
-8673,Zach Hicks,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 8673,Zach Hicks,d_scr_drop_share,0,1,0,0.40062,0.53085,0.0552
+8673,Zach Hicks,d_scr_show_share,0,1,0,0.36451,0.48835,0.09069
 8673,Zach Hicks,d_scr_switch_share,1,1,1,0.23873,0.35988,0.08374
 8673,Zach Hicks,d_speed,2655.25849,674,3.93955,4.3486,0.51664,0.4318
 8673,Zach Hicks,d_switch_per100,5,12,41.66667,33.85387,15.87656,0.17571
@@ -30750,8 +30750,8 @@ pid,player,feature,num,den,raw,shrunk,noise_sd,reliability
 59158,Ziga Samar,d_post_per100,0,54,0,0.51999,1.36037,0.50985
 59158,Ziga Samar,d_rim_contest_per100,1,54,1.85185,3.41283,2.88815,0.5494
 59158,Ziga Samar,d_scr_depth,11.49336,4,2.87334,3.39918,1.46417,0.44776
-59158,Ziga Samar,d_scr_show_share,1,4,0.25,0.35784,0.24417,0.28517
 59158,Ziga Samar,d_scr_drop_share,2,4,0.5,0.43842,0.26543,0.18944
+59158,Ziga Samar,d_scr_show_share,1,4,0.25,0.35784,0.24417,0.28517
 59158,Ziga Samar,d_scr_switch_share,1,4,0.25,0.1908,0.17994,0.2677
 59158,Ziga Samar,d_speed,14025.85064,2765,5.07264,4.97229,0.25508,0.75714
 59158,Ziga Samar,d_switch_per100,17,51,33.33333,32.73263,7.70126,0.47533

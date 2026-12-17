@@ -3409,3 +3409,46 @@ The owner asked to rerun the six-setting history grid on the live model, since i
 - I checked other ways to measure frequency on the 81 handlers with 100+ direct ball screens. Per 100 possessions correlates −0.27 with the under share, the same attempts as a share of his field-goal attempts only −0.10. New bullet says so. I kept per 100 possessions on the chart
 - Section 10 still has its own volume scatter (raw 3P% colouring). Left in place
 - Rebuilt `build.R coverage`. Every other section is unchanged
+
+## 2026-12-16 — Reproducibility fixes from an outside review (owner's request)
+
+- `archetypes/01_scripts/build_features.R` and `cluster_archetypes.R` still sourced `play_viewer/R/data.R`, which moved to `play_viewer/01_app/R/data.R` in the 2026-11-12 restructure. Both failed on a fresh run. They now source the new path
+- Ran both. `build_features.R --force` rebuilt all ten games' counts, and every count cache and `features.rds` matches the earlier cache (`all.equal`). `cluster_archetypes.R` reproduces every committed membership, profile and component file. Only `feature_values.csv` changed, and only its row order (drop before show, from the soft → drop rename). Every value is the same
+- `cluster_archetypes.R` added to step 1 of `screen_coverage/01_scripts/README.md`, so `05_fold_positions.R` checks against a rebuilt `offense_membership.csv` instead of the committed copy
+- New `renv.lock` at the root with the 13 packages the pipeline loads and their dependencies (65 in all, R 4.4.2, CRAN), written with `renv::lockfile_create()` from this machine's library. renv is not activated for the project. The README and the rebuild guide now restore from it. The restore itself is untested on a clean library
+- The rebuild guide now gives the total run time (about 11 hours on one CPU thread) and says the GitHub workflow never runs the R pipeline
+- Not done here · a full rebuild from a fresh clone, checked against the 1,463 graded screens, the held-out predictions and the reported metrics
+
+## 2026-12-16 — README cut to about 900 words and LICENSE.md added (owner's request)
+
+- README cut from about 1,170 visible words to about 895 (rendered text with the results table and code block, URLs excluded), about 830 without the table and code. Both figures kept (Example Play image and results table)
+- The four Shields.io badges are now one row of text links (Play Viewer, Model Write-Up, SkillCorner Open Data, MIT License), so only the two research figures count toward the limit
+- Fixes · the repeated, unfinished "This project tests whether..." sentence removed. Grading now says the site shows −2 s to +1.5 s and grading covers −2 s to +1 s, with the main curve's weights spelled out. The overview says the screen and its four players are known in advance. Movement history is "small and uncertain", 0.007, 95% CI [−0.001, 0.017], better in 7 of 10 games. Finding 1 adds "lower in all 10 held-out games", as in the pitch script
+- Dropped for length · the input-importance finding, the same-possession switch limitation, the 33 ungraded screens, the repo-structure section, the 245-number and 2-layer details. All stay on the Model Write-Up
+- Every README number checked against `screen_coverage/03_outputs/model_comparison/` (scores, paired gains, defender accuracy) and `confusion/recall.csv`, and against `docs/project/pitch_script.md`. The recorded video itself was not checked
+- New `LICENSE.md` · MIT for the owner's original work, SkillCorner's copyright and notice kept for `data/` and upstream `docs/`, original `LICENSE` unchanged. The README's license link now resolves
+
+## 2026-12-16 — Submission scope cleanup and README data section (owner's request, from an outside review)
+
+- Untracked with `git rm --cached` and added to `.gitignore`, every file kept on disk · `.RData`, `.Rhistory`, `CLAUDE.md`, `CLAUDE.html`, `brainstorming.docx`, the 11 PDFs in `research/` and the root `zz_Archive/` (601 files). 617 staged deletions, nothing committed
+- Kept tracked · `archetypes/` (guard, wing and big groups for the live model), `kickout_transformer/` (`R/seq_transformer.R` sources its `01_scripts/R/transformer.R` for the attention layer), `screen_coverage/zz_Archive/` and `01_scripts/zz_Archive/` (live scripts read `film_check_4players.csv` and point to archived cache builders). The ignore rule is `/zz_Archive/`, root only
+- `research/README.md` lists the 10 papers as citations (the rebounding slides are the same work as the JQAS paper)
+- README section 08 is now "Data and Third-Party Resources" · upstream commit `4bbed2e`, tracking decompressed and otherwise unchanged (checked with `git diff 4bbed2e HEAD -- data`, only the 10 `.jsonl.gz` → `.jsonl`), the files used, own code with the reused attention layer, `renv.lock`, Vaswani et al. and glmnet
+- Trimmed to make room · the Play Viewer sentence and R package line in the overview, the calibration bullet, the site-folder sentence. README prose is about 866 words without the table and code block, about 933 with them
+- `data/` stays tracked. The outside review found no rule against keeping SkillCorner's public data in the fork
+
+## 2026-12-16 — README figure's right panel matches the play viewer card, Example Play linked (owner's request)
+
+- `04_site/08_readme_figure.R` · the five joint lines are replaced by the card's layout (`CoveragePanel.svelte`). Title "Model Probabilities", then "On Ball · Jefferson" (Over, Under, Switch) and "On Screen · Tobey" (Show, Drop, Switch), each a stacked trace from −2 s to +1 s in the card's colours, with a key beside it. Each option sums the joint coverages that share it
+- The key's percentages are at −0.4 s, the court panel's moment, marked by a solid line on each trace (dashed line at the pick frame). Over 70%, Under 10%, Switch 20%. Show 23%, Drop 57%, Switch 20%. The main-curve shading and the "court view" label are gone
+- README Example Play heading links to `#/play/possession-188630-1-16`, the possession holding pick-188630-1-12. Checked on the live site. The site's route names a possession, so the link opens the play at its start
+- README text still quotes the joint coverages (over + drop 50% at −0.4 s, under + drop 83% at the pick frame), as the pitch script does
+
+## 2026-12-16 — README leads with the pre-screen result (owner's request, from an outside review)
+
+- Key finding 1 is now the before-screen gain over the one-moment logistic · 0.075, 95% CI [0.056, 0.097], lower in all 10 held-out games (`model_comparison/paired_gains.csv`, before = −2 s to −0.04 s, every frame weighted evenly). Finding 2 gives the after-screen gap (0.301) and the main curve (0.104, 95% CI [0.092, 0.115])
+- Finding 3 frames history as a test of the added complexity · 0.004 before the screen, 95% CI [−0.002, 0.011], and 0.007 on the main curve, 95% CI [−0.001, 0.017]
+- Results table · Before screen is the first score column, and the caption says the defender columns use the main curve. The line under it now gives before-screen top-coverage accuracy (48.1% against 46.5% for the baseline and 34.0% for always over + show, `defender_accuracy.csv`). The one-moment transformer is 48.4% on the same measure
+- Grading step defines Before screen and After screen with their frame ranges, and calls the main curve "fixed before tuning" (`R/window_weights.R`)
+- Cut for length · the ballhandler's-defender accuracy sentence (68.2% against 67.0%), the guard-vs-big switch recall (48% against 18%) and the pick-frame accuracy line (70.0% against 63.8%). README prose about 898 words, about 965 with the table and code block
+- The pitch script still leads its results with the main curve (0.104) and the pick-frame accuracy. Unchanged here
