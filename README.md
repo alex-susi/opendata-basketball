@@ -5,7 +5,7 @@
 
 ## 01 - Overview
 
-An on-ball screen forces the defense to choose a coverage quickly, and a ballhandler who reads it early can pick his counter sooner. This project tests whether a model of the ten players' movement and positions can predict the coverage before the screen is set.
+The pick-and-roll is one of the most common plays in basketball. An on-ball screen forces the defense to choose a coverage quickly, and a ballhandler who reads it early can pick his counter sooner. This project tests whether a model of the ten players' movement and positions can predict the coverage before the screen is set.
 
 I built a transformer that takes the last 0.8 s of all ten players' movement and outputs a probability for each of five coverages every 0.04 s. The screen and its four players (ballhandler, screener and their two defenders) are known in advance, so the model predicts how a known screen will be defended.
 
