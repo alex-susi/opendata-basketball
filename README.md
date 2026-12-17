@@ -20,15 +20,15 @@ The **[Play Viewer](https://alex-susi.github.io/opendata-basketball/#/play/posse
 
 ## 02 - Key Findings
 
-1. The transformer beats a one-moment logistic baseline at every stage. Main-curve log loss is 0.104 lower, 95% CI [0.092, 0.115] from resampling whole games, and lower in all 10 games both before and after the screen.
+1. The transformer beats a logistic regression baseline at every stage. Log loss is 0.104 lower, 95% CI [0.092, 0.115] from resampling whole games.
 
-2. Most of that gain comes from the network at a single moment. The 0.8 s of movement history adds 0.007, 95% CI [−0.001, 0.017].
+2. Most of that gain comes from the network at a single moment. Including 0.8 s of movement history adds 0.007, 95% CI [−0.001, 0.017].
 
 3. The screener's defender is predictable early. Before the screen the model's top coverage for him is right 58.9% of the time, against 51.7% for the defense's in-game tendencies.
 
-4. For the ballhandler's defender, the model is right 68.2% of the time, against 67.0% for "always over".
+4. For the ballhandler's defender, the model is right 68.2% of the time, against 67.0% for always guessing "Over".
 
-5. The ball defender's gaps to the ballhandler, the screener and the screen spot are the inputs the baseline depends on most (log loss +0.101 when shuffled at −0.4 s). His **level**, distance from the hoop minus the screener's, ranks fourth.
+5. The ball defender's distances to the ballhandler, the screener, and the screen spot are the inputs the baseline depends on most (log loss +0.101 when shuffled at −0.4 s). His **level**, distance from the hoop minus the screener's, ranks fourth.
 
 6. Recall is low for switch (26%) and under + show (22%). A switch is positioned like over until the hand-over, a median 0.6 to 0.9 s after the pick frame. With a guard guarding the screener, switch recall is 48%, against 18% with a big.
 
