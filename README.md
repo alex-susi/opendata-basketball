@@ -13,7 +13,7 @@ I built a transformer that takes the last 0.8 s of all ten players' movement and
 
 ## 02 - Key Findings
 
-1. The transformer beats a logistic regression baseline before the screen is set, while the ballhandler can still choose his counter. Log loss is 0.075 lower, 95% CI [0.056, 0.097] from resampling whole games, and lower in all 10 held-out games.
+1. In the frames leading up to the screen, the transformer outperforms a logistic regression baseline. Log loss is 0.075 lower, 95% CI [0.056, 0.097] from resampling whole games, and lower in all 10 held-out games.
 
 2. The difference is 0.301 after the screen, once the coverage has started, and 0.104 on the main curve, 95% CI [0.092, 0.115].
 
