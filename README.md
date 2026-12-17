@@ -8,11 +8,11 @@
 
 ## 01 - Overview
 
-Over + show and over + drop are 67% of ball screens in these ten games, so "always over" is right on the ballhandler's defender two times in three. This project tests whether a model of the ten players' movement and positions predicts the coverage better than that **before** the screen is set.
+The pick-and-roll is one of the oldest and most common actions in basketball. An on-ball screen forces the defense to react quickly, and the ballhandler must respond quickly to create an advantage. If the ballhandler can read the coverage early, he can pick his counter sooner. This project builds a model that uses the ten players' movement and positions to predict the screen coverage before the screen is set. This project tests whether a model of the ten players' movement and positions predicts the coverage better than that **before** the screen is set.
 
-I built a transformer that takes the last 0.8 s of all ten players' movement and outputs a probability for each of five coverages every 0.04 s, from 2 s before the screen to 1.5 s after. Every input is past-only, no input contains when the screen will be set, and each game is predicted by a model trained without it. The intended user is a ballhandler, scout or coaching staff deciding how a screen will be defended, and how early the coverage can be predicted.
+I built a transformer that takes the last 0.8 s of all ten players' movement and outputs a probability for each of five coverages every 0.04 s, from 2 s before the screen to 1.5 s after. The intended user is a ballhandler, scout, or coaching staff deciding how a screen will be defended, and how early the coverage can be predicted.
 
-The **[Play Viewer](https://alex-susi.github.io/opendata-basketball/#/coverage-model)** shows the live prediction on every screen, with the full write-up on its Screen Coverage Model tab.
+The **[Play Viewer](https://alex-susi.github.io/opendata-basketball/#/play/possession-114243-1-0)** shows the live prediction on every screen, with the full write-up on its Screen Coverage Model tab.
 
 > SkillCorner open data, 10 Liga ACB 2025-26 games. Coverage labels are SkillCorner's (`bhrDefType`, `scrDefType`). Live model since 2026-12-05.
 
